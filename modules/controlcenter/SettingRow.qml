@@ -247,30 +247,10 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: Settings.spacing / 2
 
-                Repeater {
-                    model: recorder.recording ? [] : Shortcuts.keys(root.current)
-
-                    Rectangle {
-                        required property string modelData
-
-                        implicitWidth: Math.max(implicitHeight, capText.implicitWidth + Settings.spacing * 2)
-                        implicitHeight: Settings.buttonHeight.sm
-                        radius: Settings.radiusSm
-                        color: Qt.alpha(Colors.foreground, 0.1)
-                        border.width: 1
-                        border.color: Qt.alpha(Colors.foreground, 0.2)
-                        opacity: recorder.blocked ? 0.5 : 1
-
-                        StyledText {
-                            id: capText
-                            anchors.centerIn: parent
-                            text: parent.modelData
-                            color: Colors.text
-                            font.pixelSize: Settings.fontSize - Settings.px(2)
-                            font.family: Settings.fontFamily
-                            font.bold: true
-                        }
-                    }
+                KeyCaps {
+                    visible: !recorder.recording
+                    combo: root.current
+                    dimmed: recorder.blocked
                 }
 
                 StyledText {

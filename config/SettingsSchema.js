@@ -94,7 +94,9 @@ var entries = [
     { key: "shortcutLauncher", category: "Input", group: "Shortcuts", label: "App launcher", description: "Type > in it for commands", type: "shortcut" },
     { key: "shortcutSettings", category: "Input", group: "Shortcuts", label: "Settings", description: "Opens the settings", type: "shortcut" },
     { key: "shortcutWallpaper", category: "Input", group: "Shortcuts", label: "Change wallpaper", description: "Opens the wallpaper selector", type: "shortcut" },
-    { key: "shortcutDisplays", category: "Input", group: "Shortcuts", label: "Display settings", description: "Opens the display settings", type: "shortcut" }
+    { key: "shortcutDisplays", category: "Input", group: "Shortcuts", label: "Display settings", description: "Opens the display settings", type: "shortcut" },
+    { key: "shortcutAutoClicker", category: "Input", group: "Shortcuts", label: "Autoclicker", description: "Opens the autoclicker", type: "shortcut" },
+    { key: "shortcutAutoClickerToggle", category: "Input", group: "Shortcuts", label: "Start or stop clicking", description: "Runs the autoclicker with its last settings, or stops it", type: "shortcut" }
 ]
 
 // Symbol and emoji fonts render text unreadable, which would also hide the way back

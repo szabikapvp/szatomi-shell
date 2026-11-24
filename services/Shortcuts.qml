@@ -13,13 +13,15 @@ import qs.config
 Singleton {
     id: root
 
-    // Setting key of each shortcut, by the action the control center runs
+    // Setting key of each shortcut, by the action it runs. The control center opens pages, the autoclicker starts and stops
     readonly property var actions: ({
         controlcenter: "shortcutControlCenter",
         launcher: "shortcutLauncher",
         settings: "shortcutSettings",
         wallpaper: "shortcutWallpaper",
-        displays: "shortcutDisplays"
+        displays: "shortcutDisplays",
+        autoclicker: "shortcutAutoClicker",
+        autoclickertoggle: "shortcutAutoClickerToggle"
     })
 
     signal triggered(string action)
@@ -186,7 +188,7 @@ Singleton {
         if (parts.length == 2 && parts[0] == "SHIFT") return "Shift alone would get in the way of typing, add Super, Ctrl or Alt"
 
         const other = Object.values(actions).find(other => other != key && Settings[other] == combo)
-        if (other) return format(combo) + " already opens " + Settings.schema.entries.find(entry => entry.key == other).label.toLowerCase()
+        if (other) return format(combo) + " is already the shortcut for " + Settings.schema.entries.find(entry => entry.key == other).label.toLowerCase()
         if (usedByConfig(combo)) return format(combo) + " is already used in your Hyprland config"
         return ""
     }
@@ -253,7 +255,7 @@ Singleton {
     function display(name) {
         const names = {
             SUPER: "Super", CTRL: "Ctrl", ALT: "Alt", SHIFT: "Shift", RETURN: "Enter", KP_Enter: "Enter", SPACE: "Space",
-            TAB: "Tab", BACKSPACE: "Backspace", DELETE: "Delete", Page_Up: "Page Up", Page_Down: "Page Down",
+            TAB: "Tab", ESCAPE: "Esc", BACKSPACE: "Backspace", DELETE: "Delete", Page_Up: "Page Up", Page_Down: "Page Down",
             Left: "←", Right: "→", Up: "↑", Down: "↓", comma: ",", period: ".", slash: "/", minus: "-", equal: "=",
             semicolon: ";", apostrophe: "'", bracketleft: "[", bracketright: "]", backslash: "\\", grave: "`"
         }

@@ -31,6 +31,7 @@ PanelWindow {
     visible: showing || panel.progress > 0
 
     readonly property url launcherPage: Qt.resolvedUrl("LauncherPage.qml")
+    readonly property url autoClickerPage: Qt.resolvedUrl("AutoClickerPage.qml")
     readonly property bool launcherOpen: pageLoader.source.toString() === launcherPage.toString()
     // Kept until the panel hides or something outside it is clicked
     property bool keyboardGrabbed: false
@@ -63,6 +64,23 @@ PanelWindow {
     Connections {
         target: Shortcuts
         function onTriggered(action) { root.runShortcut(action) }
+    }
+
+    Connections {
+        target: AutoClicker
+
+        // Its shortcut couldn't start it, so the page shows why
+        function onAttentionNeeded() {
+            if (root.currentPage == root.autoClickerPage.toString()) return
+            root.keyboardGrabbed = true
+            root.togglePage(root.autoClickerPage)
+        }
+
+        // Out of the way while a point is picked on screen, then back where it was
+        function onPickingChanged() {
+            if (AutoClicker.picking) root.close()
+            else root.togglePage(root.autoClickerPage)
+        }
     }
 
     // Remembers the snap point across restarts
@@ -407,13 +425,18 @@ PanelWindow {
             return
         }
 
+        // Others, like starting the autoclicker, belong to their services
+        const page = ({
+            launcher: [launcherPage],
+            settings: [Qt.resolvedUrl("SettingsPage.qml")],
+            wallpaper: [Qt.resolvedUrl("WallpaperPage.qml")],
+            displays: [Qt.resolvedUrl("SettingsPage.qml"), { category: "Displays" }],
+            autoclicker: [autoClickerPage]
+        })[action]
+        if (!page) return
+
         keyboardGrabbed = true
-        switch (action) {
-            case "launcher": togglePage(launcherPage); break
-            case "settings": togglePage(Qt.resolvedUrl("SettingsPage.qml")); break
-            case "wallpaper": togglePage(Qt.resolvedUrl("WallpaperPage.qml")); break
-            case "displays": togglePage(Qt.resolvedUrl("SettingsPage.qml"), { category: "Displays" }); break
-        }
+        togglePage(page[0], page[1] ?? {})
     }
 
     function toggle() {

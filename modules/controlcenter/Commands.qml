@@ -15,6 +15,10 @@ QtObject {
         { keyword: "toggle-wifi", name: Network.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on", icon: Network.wifiEnabled ? "no-wifi" : "wifi-4", keywords: ["network", "internet", "airplane"], run: () => Network.toggleWifi() },
         { keyword: "bluetooth", name: "Connect Bluetooth device", icon: "bluetooth", keywords: ["headphones", "pair"], page: Qt.resolvedUrl("BluetoothPage.qml") },
         { keyword: "toggle-bluetooth", name: Bluetooth.enabled ? "Turn Bluetooth off" : "Turn Bluetooth on", icon: Bluetooth.enabled ? "bluetooth-off" : "bluetooth", keywords: ["airplane"], run: () => Bluetooth.toggle() },
+        { keyword: "autoclicker", name: "Autoclicker", icon: "autoclicker", keywords: ["click", "clicker", "mouse", "auto"], page: Qt.resolvedUrl("AutoClickerPage.qml") },
+        // Opens the page instead when it can't start, so the reason shows
+        Object.assign({ keyword: "toggle-autoclicker", name: AutoClicker.running ? "Stop clicking" : "Start clicking", icon: AutoClicker.running ? "stop" : "play", keywords: ["autoclicker", "click", "clicker", "mouse"] },
+            AutoClicker.running || AutoClicker.canStart ? { run: () => AutoClicker.toggle() } : { page: Qt.resolvedUrl("AutoClickerPage.qml") }),
         { keyword: "lock", name: "Lock", icon: "lock", keywords: ["power", "screen"], run: () => Power.run("lock") },
         { keyword: "sleep", name: "Sleep", icon: "sleep", keywords: ["power", "suspend"], run: () => Power.run("sleep") },
         { keyword: "logout", name: "Log out", icon: "logout", keywords: ["power", "exit", "session"], run: () => Power.run("logout"), confirm: true },
