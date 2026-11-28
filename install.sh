@@ -15,13 +15,16 @@ ARCH_PKGS=(
     hyprlock hyprpicker hyprshot kitty dolphin copyq kdeconnect
     pipewire wireplumber networkmanager bluez bluez-utils upower
     brightnessctl playerctl imagemagick python-pipx
+    gcc pkgconf
 )
 FEDORA_PKGS=(
     git curl hyprland xdg-desktop-portal-hyprland quickshell qt6-qtsvg
     hyprlock hyprpicker hyprshot kitty dolphin copyq kde-connect
     pipewire wireplumber NetworkManager NetworkManager-wifi bluez upower
     brightnessctl playerctl ImageMagick pywal
+    gcc-c++ pkgconf-pkg-config hyprland-devel
 )
+# gcc and pkgconf build the autoclicker's Hyprland plugin, against the headers Hyprland ships (hyprland-devel on Fedora)
 # From the HyprCapture README, vtk and hdf5 only work around a build failure there
 HYPRCAPTURE_PKGS=(
     base-devel cmake cpio nlohmann-json lua glib2 qt6-base qt6-svg qt6-wayland layer-shell-qt

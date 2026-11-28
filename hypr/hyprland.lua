@@ -41,9 +41,11 @@ hl.monitor({
 hl.on("hyprland.start", function()
     -- hyprpm plugins (hyprcapture) aren't loaded on login unless reloaded here
     hl.exec_cmd("hyprpm reload -n")
+    -- The shell's autoclicker plugin loads here too, since loading one reloads the config and can blink the displays
+    hl.exec_cmd("sh ~/.config/quickshell/services/autoclicker/build.sh login")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     -- `;` not `&&`: on a fresh install wal has no palette to restore yet, and the shell must start anyway
-    hl.exec_cmd("sh -c 'wal -R; sleep 0.2; qs -p ~/.config/quickshell'")
+    hl.exec_cmd("sh -c 'wal -R -s; sleep 0.2; qs -p ~/.config/quickshell'")
     hl.exec_cmd("kitty", { workspace = "1 silent" })
     hl.exec_cmd("copyq")
 end)

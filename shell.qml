@@ -85,4 +85,9 @@ ShellRoot {
         model: Quickshell.screens
         DisplayConfirm {}
     }
+
+    Variants {
+        model: Quickshell.screens
+        ClickPointPicker {}
+    }
 }

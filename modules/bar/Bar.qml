@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
+import "../../components"
 import "../../components/widgets"
 import "../controlcenter"
 
@@ -21,6 +22,7 @@ PanelWindow {
     property var menu
 
     readonly property url wifiPage: Qt.resolvedUrl("../controlcenter/WifiPage.qml")
+    readonly property url autoClickerPage: Qt.resolvedUrl("../controlcenter/AutoClickerPage.qml")
     readonly property url statsMenu: Qt.resolvedUrl("../barmenu/StatsMenu.qml")
     readonly property url batteryMenu: Qt.resolvedUrl("../barmenu/BatteryMenu.qml")
     readonly property url volumeMenu: Qt.resolvedUrl("../barmenu/VolumeMenu.qml")
@@ -125,6 +127,25 @@ PanelWindow {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 spacing: Settings.spacing
+
+                // Only while clicking, so it's never forgotten running. Left click opens it, right click stops it
+                BarButton {
+                    id: clickerButton
+                    visible: AutoClicker.running
+                    active: bar.controlCenter?.currentPage === bar.autoClickerPage.toString()
+                    tooltip: "Clicking " + AutoClicker.targetName + " · " + Number(AutoClicker.clicks).toLocaleString(Qt.locale(), "f", 0) + " clicks · Right click to stop"
+
+                    onClicked: (mouse) => {
+                        if (mouse.button == Qt.RightButton) AutoClicker.stop()
+                        else bar.controlCenter?.togglePage(bar.autoClickerPage)
+                    }
+
+                    // The accent would vanish on the accent fill
+                    Icon {
+                        icon: "autoclicker"
+                        color: clickerButton.active ? Colors.text : Colors.primary
+                    }
+                }
 
                 // Left click opens the Wi-Fi page, right click turns Wi-Fi on or off
                 BarButton {

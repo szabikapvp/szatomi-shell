@@ -29,7 +29,7 @@ Singleton {
     readonly property var apps: {
         const apps = {}
         const add = key => {
-            if (!apps[key]) apps[key] = { key: key, entry: findEntry(key), streams: [] }
+            if (!apps[key]) apps[key] = { key: key, entry: Apps.findEntry(key), streams: [] }
             return apps[key]
         }
 
@@ -198,13 +198,6 @@ Singleton {
     // Streams are grouped by the program behind them
     function appKey(stream) {
         return stream.properties["application.process.binary"] || stream.properties["application.name"] || ""
-    }
-
-    // Binaries don't always match their desktop entry, like brave for brave-origin
-    function findEntry(key) {
-        return DesktopEntries.heuristicLookup(key)
-            ?? DesktopEntries.applications.values.find(entry => entry.id.toLowerCase().startsWith(key.toLowerCase()))
-            ?? null
     }
 
     function appName(app) {

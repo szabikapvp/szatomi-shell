@@ -28,6 +28,18 @@ QtObject {
     property double hover: 1.5
     property double active: 2
 
+    // The 16 ANSI colors for terminals. Generated: pywal's. Custom: greys between the background and the text,
+    // each its own brightness so they stay apart, with the accent in place of red
+    readonly property list<color> terminal: generated
+        ? [...Array(16).keys()].map(i => pywal.colors["color" + i])
+        : [0, 1, 1, 0.83, 0.62, 0.69, 0.78, 0.74, 0.48, 1, 1, 0.92, 0.76, 0.82, 0.88, 1]
+            .map((level, i) => i == 1 ? primary : i == 9 ? Qt.lighter(primary, 1.25) : mix(background, text, level))
+
+    // b over a at the given strength, 0 to 1
+    function mix(a, b, amount) {
+        return Qt.tint(a, Qt.alpha(b, amount))
+    }
+
     property FileView pywalWatcher: FileView {
         path: Quickshell.env("HOME") + "/.cache/wal/colors.json"
         watchChanges: true

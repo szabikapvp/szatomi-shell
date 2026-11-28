@@ -131,6 +131,8 @@ QtObject {
     property string shortcutSettings: value("shortcutSettings", "SUPER + I")
     property string shortcutWallpaper: value("shortcutWallpaper", "SUPER + W")
     property string shortcutDisplays: value("shortcutDisplays", "SUPER + O")
+    property string shortcutAutoClicker: value("shortcutAutoClicker", "SUPER + A")
+    property string shortcutAutoClickerToggle: value("shortcutAutoClickerToggle", "SUPER + SHIFT + A")
     // Recording a new shortcut gives up after this long, handing the keyboard back to Hyprland
     property int shortcutRecordTimeout: 10000
 
@@ -172,6 +174,7 @@ QtObject {
     property int settingsPageSize: px(720)
     property int wifiRescanDelay: 1500
     property int bluetoothScanDuration: 20000
+    property int bluetoothAgentRestartDelay: 3000
 
     // LAUNCHER
 
@@ -219,6 +222,20 @@ QtObject {
     property int focusRingWidth: px(2)
     // Gap kept between a control reached with the keyboard and the edge of the list it scrolls into view in
     property int focusScrollMargin: spacing * 2
+
+    // AUTOCLICKER
+
+    property int autoClickerPageWidth: px(800)
+    // The live picture of what's clicked, which is also where the click point is picked
+    property int autoClickerPreviewHeight: px(240)
+    // Clicks per second the speed slider spans, it moves in equal ratios so slow speeds get as much room as fast ones
+    property real autoClickerMinCps: 0.1
+    property real autoClickerMaxCps: 1000
+    property real autoClickerDefaultCps: 10
+    // How often the click count is read while clicking
+    property int autoClickerStatusInterval: 500
+    // Marker on the preview where the clicks land
+    property int autoClickerMarkerSize: px(28)
 
     // SLIDERS
 

@@ -44,6 +44,13 @@ Singleton {
         return items.filter(item => textsOf(item).join(" ").toLowerCase().includes(text))
     }
 
+    // Binaries and window classes don't always match their desktop entry, like brave for brave-origin
+    function findEntry(key) {
+        return DesktopEntries.heuristicLookup(key)
+            ?? DesktopEntries.applications.values.find(entry => entry.id.toLowerCase().startsWith(key.toLowerCase()))
+            ?? null
+    }
+
     function count(id) {
         const launches = Object.assign({}, usage.launches)
         launches[id] = (launches[id] ?? 0) + 1
