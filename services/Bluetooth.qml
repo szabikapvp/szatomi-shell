@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import Quickshell.Bluetooth as QsBluetooth
 
@@ -109,6 +110,24 @@ Singleton {
     function forgetDevice(device): void {
         if (failedAddress === device.address) failedAddress = ""
         device.forget()
+    }
+
+    // Quickshell registers no BlueZ pairing agent, and without one bonds are never stored,
+    // so pairing drops after a second. bluetoothctl stays alive as the default agent while stdin is open.
+    Process {
+        id: agent
+
+        command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
+        stdinEnabled: true
+        running: true
+        onExited: agentRestart.restart()
+    }
+
+    // Brings the agent back after bluetoothd restarts, without spinning if bluetoothctl is missing
+    Timer {
+        id: agentRestart
+        interval: Settings.bluetoothAgentRestartDelay
+        onTriggered: agent.running = true
     }
 
     Timer {

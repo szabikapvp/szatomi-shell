@@ -28,6 +28,9 @@ Item {
     property string message
     property string messageIcon
 
+    // Changes when what's captured is resized
+    readonly property size captureSize: view.sourceSize
+
     signal picked(real x, real y)
 
     readonly property real radius: Settings.radiusSm

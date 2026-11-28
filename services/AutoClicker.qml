@@ -9,16 +9,19 @@ import qs.config
 
 // Clicks a window in the background, even one on another workspace, or the screen. Wayland gives no way to click
 // another app, so a small Hyprland plugin does it (autoclicker/plugin.cpp). It's built for the running Hyprland the
-// first time it's needed, and again only after Hyprland updates
+// first time it's needed, and again only after Hyprland updates. Loading it reloads the Hyprland config, which can
+// blink the displays, so the config's start hook loads it at login and the shell only does when clicking starts
 Singleton {
     id: root
 
     // PLUGIN
 
-    // "" until first needed, then "building", "ready" or "error"
+    // "" until first needed, then "building", "built" while it isn't loaded yet, "ready" or "error"
     property string pluginState: ""
     property string pluginError: ""
     readonly property bool ready: pluginState == "ready"
+    // Starting has to load it first, which can blink the displays
+    readonly property bool needsLoad: pluginState == "built"
     readonly property string buildScript: decodeURIComponent(Qt.resolvedUrl("autoclicker/build.sh").toString().replace(/^file:\/\//, ""))
 
     // CLICKING
@@ -63,6 +66,14 @@ Singleton {
     readonly property var pointScreen: Quickshell.screens.find(screen => screen.name == screenPoint.screen) ?? Displays.mainScreen
     // Fractions of the window, kept for each app
     readonly property var windowPoint: saved.windowPoints[target] ?? ({ x: 0.5, y: 0.5 })
+    // The window's size in the layout, which its point is measured in. Hyprland only tells it when asked
+    readonly property var targetSize: targetWindow?.lastIpcObject?.size ?? null
+
+    onTargetWindowChanged: refreshSize()
+
+    function refreshSize() {
+        if (targetWindow) Hyprland.refreshToplevels()
+    }
 
     FileView {
         id: file
@@ -156,6 +167,7 @@ Singleton {
             loadPlugin()
             return
         }
+        startPending = false
         if (!running) clicks = 0
         running = true
         apply()
@@ -281,25 +293,38 @@ Singleton {
 
     // PLUGIN BUILD
 
+    // Builds without loading, so starting later is quick. Compiling takes a few seconds after a Hyprland update
+    function prepare() {
+        if (pluginState == "ready" || pluginState == "built" || builder.running) return
+        runBuilder(false)
+    }
+
     function loadPlugin() {
         if (pluginState == "ready" || builder.running) return
+        runBuilder(true)
+    }
+
+    function runBuilder(load) {
         pluginState = "building"
         pluginError = ""
-        builder.running = true
+        builder.loads = load
+        builder.exec(["sh", buildScript, load ? "load" : "build"])
     }
 
     Process {
         id: builder
 
-        command: ["sh", root.buildScript, Quickshell.statePath("autoclicker")]
+        property bool loads: false
+
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 const result = lines[lines.length - 1]
-                root.pluginState = result == "ok" ? "ready" : "error"
+                root.pluginState = result != "ok" ? "error" : builder.loads ? "ready" : "built"
                 root.pluginError = result == "ok" ? "" : result || "The click plugin couldn't be loaded"
-                if (root.ready && root.startPending) root.start()
-                root.startPending = false
+                // A start asked for during a build only loads it once that's done
+                if (root.startPending && root.pluginState != "error") root.start()
+                else root.startPending = false
             }
         }
     }

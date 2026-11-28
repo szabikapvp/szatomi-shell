@@ -174,6 +174,7 @@ QtObject {
     property int settingsPageSize: px(720)
     property int wifiRescanDelay: 1500
     property int bluetoothScanDuration: 20000
+    property int bluetoothAgentRestartDelay: 3000
 
     // LAUNCHER
 

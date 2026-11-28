@@ -19,11 +19,19 @@ ColumnLayout {
     spacing: Settings.spacing * 2
 
     // Setting up takes a few seconds after a Hyprland update, so it starts as soon as the page opens
-    Component.onCompleted: AutoClicker.loadPlugin()
+    Component.onCompleted: {
+        AutoClicker.prepare()
+        AutoClicker.refreshSize()
+    }
 
     readonly property bool aimsAtPointer: AutoClicker.screenTarget && AutoClicker.followCursor
     readonly property bool preparing: AutoClicker.pluginState == "building"
     readonly property bool failed: AutoClicker.pluginState == "error"
+    // Width and height of what the point is measured in, null until known
+    readonly property var pointSpace: {
+        const size = AutoClicker.screenTarget ? [AutoClicker.pointScreen?.width, AutoClicker.pointScreen?.height] : AutoClicker.targetSize
+        return size?.[0] > 0 && size?.[1] > 0 ? size : null
+    }
 
     PageHeader {
         title: "Autoclicker"
@@ -171,10 +179,7 @@ ColumnLayout {
                     // Displays show their wallpaper, a live picture would show this panel inside itself
                     source: AutoClicker.targetWindow?.wayland ?? null
                     image: AutoClicker.screenTarget ? Wallpaper.forScreen(AutoClicker.pointScreen?.name ?? "") : ""
-                    aspect: {
-                        const size = AutoClicker.screenTarget ? [AutoClicker.pointScreen?.width, AutoClicker.pointScreen?.height] : AutoClicker.targetWindow?.lastIpcObject?.size
-                        return size?.[0] > 0 && size?.[1] > 0 ? size[0] / size[1] : 16 / 9
-                    }
+                    aspect: root.pointSpace ? root.pointSpace[0] / root.pointSpace[1] : 16 / 9
                     pointX: AutoClicker.screenTarget ? AutoClicker.screenPoint.x : AutoClicker.windowPoint.x
                     pointY: AutoClicker.screenTarget ? AutoClicker.screenPoint.y : AutoClicker.windowPoint.y
                     aiming: !root.aimsAtPointer && !AutoClicker.targetMissing
@@ -182,6 +187,8 @@ ColumnLayout {
                     messageIcon: AutoClicker.targetMissing ? "" : "cursor"
 
                     onPicked: (x, y) => AutoClicker.setPoint(x, y)
+                    // Hyprland doesn't announce resizes, a resized capture is the sign to ask again
+                    onCaptureSizeChanged: AutoClicker.refreshSize()
                 }
 
                 // Exact numbers, and on a display, the way to pick the point right on it
@@ -192,10 +199,11 @@ ColumnLayout {
                     spacing: Settings.spacing
 
                     StyledText {
+                        // Pixels from the top left of the window or display
                         text: {
-                            if (!AutoClicker.screenTarget) return Math.round(AutoClicker.windowPoint.x * 100) + "% across · " + Math.round(AutoClicker.windowPoint.y * 100) + "% down"
-                            const screen = AutoClicker.pointScreen
-                            return "X " + Math.round(AutoClicker.screenPoint.x * (screen?.width ?? 0)) + " · Y " + Math.round(AutoClicker.screenPoint.y * (screen?.height ?? 0))
+                            const point = AutoClicker.screenTarget ? AutoClicker.screenPoint : AutoClicker.windowPoint
+                            const size = root.pointSpace
+                            return size ? Math.round(point.x * size[0]) + " " + Math.round(point.y * size[1]) : ""
                         }
                         color: Qt.alpha(Colors.text, 0.6)
                         font.pixelSize: Settings.fontSize - Settings.px(2)
@@ -344,6 +352,7 @@ ColumnLayout {
                         : root.preparing ? "Setting up clicking for this version of Hyprland"
                         : AutoClicker.targetMissing ? "Open it, or pick something else to click"
                         : AutoClicker.notice != "" ? AutoClicker.notice
+                        : AutoClicker.needsLoad ? "The first start this session sets up clicking, the screen may blink once"
                         : "Start here, or from anywhere with"
                     color: Qt.alpha(Colors.text, 0.6)
                     font.pixelSize: Settings.fontSize - Settings.px(2)
@@ -355,7 +364,7 @@ ColumnLayout {
                 KeyCaps {
                     id: shortcutCaps
 
-                    visible: !root.failed && !AutoClicker.running && !root.preparing && !AutoClicker.targetMissing && AutoClicker.notice == ""
+                    visible: !root.failed && !AutoClicker.running && !root.preparing && !AutoClicker.targetMissing && AutoClicker.notice == "" && !AutoClicker.needsLoad
                     combo: Settings.shortcutAutoClickerToggle
                 }
 
@@ -375,7 +384,7 @@ ColumnLayout {
             Layout.fillWidth: false
 
             onClicked: {
-                if (root.failed) AutoClicker.loadPlugin()
+                if (root.failed) AutoClicker.prepare()
                 else if (stopping) AutoClicker.stop()
                 else AutoClicker.start()
             }
