@@ -1,4 +1,3 @@
-import Quickshell
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts
@@ -8,7 +7,7 @@ import qs.config
 Item {
     id: root
 
-    property string color: Colors.text
+    property color color: Colors.text
     property string icon: "disk" 
     property int size: Settings.px(18)
 

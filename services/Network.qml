@@ -9,7 +9,6 @@ import qs.services.network
 Singleton {
     id: root
 
-    property bool wifi: true
     property bool ethernet: false
 
     property bool wifiEnabled: false
@@ -26,10 +25,10 @@ Singleton {
         ? "lan"
         : (root.wifiEnabled && root.wifiStatus === "connected") 
             ? (
-                Network.networkStrength > 80 ? "wifi-4" :
-                Network.networkStrength > 60 ? "wifi-3" :
-                Network.networkStrength > 40 ? "wifi-2" :
-                Network.networkStrength > 20 ? "wifi-1" :
+                root.networkStrength > 80 ? "wifi-4" :
+                root.networkStrength > 60 ? "wifi-3" :
+                root.networkStrength > 40 ? "wifi-2" :
+                root.networkStrength > 20 ? "wifi-1" :
                 "wifi-0"
             )
             : (root.wifiStatus === "connecting")
@@ -88,10 +87,6 @@ Singleton {
 
     Process {
         id: connectProc
-/*         environment: ({
-            LANG: "C",
-            LC_ALL: "C"
-        }) */
         stdout: SplitParser {
             onRead: line => {
                 getNetworks.running = true
@@ -99,7 +94,6 @@ Singleton {
         }
         stderr: SplitParser {
             onRead: line => {
-                // print("err:", line)
                 if (line.includes("Secrets were required")) {
                     root.wifiConnectTarget.askingPassword = true
                 }
@@ -171,40 +165,23 @@ Singleton {
             const connectivity = lines.pop() // none, limited, full
 
             let hasEthernet = false;
-            let hasWifi = false;
             let wifiStatus = "disconnected";
 
+            // TYPE:STATE per device. States can carry a note, like "connected (externally)", and "disconnected"
+            // contains "connected", so they're matched from the start
             lines.forEach(line => {
-
-                if (line.includes("ethernet") && line.includes("connected"))
-                    hasEthernet = true;
-                else if (line.includes("wifi:")) {
-
-                    if (line.includes("disconnected")) {
-                        wifiStatus = "disconnected"
-                    }
-                    else if (line.includes("connected")) {
-                        
-                        hasWifi = true;
-                        wifiStatus = "connected"
-
-                        if (connectivity === "limited") {
-                            hasWifi = false;
-                            wifiStatus = "limited"
-                        }
-                    }
-                    else if (line.includes("connecting")) {
-                        wifiStatus = "connecting"
-                    }
-                    else if (line.includes("unavailable")) {
-                        wifiStatus = "disabled"
-                    }
+                const [type, state] = line.split(":")
+                if (type == "ethernet") {
+                    if (state.startsWith("connected")) hasEthernet = true
+                } else if (type == "wifi") {
+                    if (state.startsWith("connected")) wifiStatus = connectivity == "limited" ? "limited" : "connected"
+                    else if (state.startsWith("connecting")) wifiStatus = "connecting"
+                    else if (state.startsWith("unavailable")) wifiStatus = "disabled"
                 }
             });
 
             root.wifiStatus = wifiStatus;
             root.ethernet = hasEthernet;
-            root.wifi = hasWifi;
         }
     }
 
@@ -249,10 +226,8 @@ Singleton {
         id: getNetworks
         running: true
         command: ["nmcli", "-g", "ACTIVE,SIGNAL,FREQ,SSID,BSSID,SECURITY", "d", "w"]
-/*         environment: ({
-            LANG: "C",
-            LC_ALL: "C"
-        }) */
+        // ACTIVE is translated otherwise ("igen" in Hungarian), UTF-8 keeps names with accents intact
+        environment: ({ LC_ALL: "C.UTF-8" })
         stdout: StdioCollector {
             onStreamFinished: {
                 

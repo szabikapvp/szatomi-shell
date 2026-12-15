@@ -40,8 +40,4 @@ Singleton {
         repeat: true
         onTriggered: proc.running = true
     }
-
-    function getUsage() {
-        return usage
-    }
 }

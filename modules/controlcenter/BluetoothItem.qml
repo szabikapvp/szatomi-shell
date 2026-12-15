@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
 import QtQuick.Controls
 import qs.services
@@ -17,8 +16,8 @@ Item {
 
     property string type: "ghost"
     property string size: "md"
-    property string color: Colors.foreground
-    property string textColor: Colors.text
+    property color color: Colors.foreground
+    property color textColor: Colors.text
 
     property int radius: Settings.radiusMd
     property bool disabled: false
