@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 
 import "SettingsSchema.js" as Schema
@@ -41,7 +42,9 @@ QtObject {
     property int fontSize: px(value("fontSize", 16))
     property string fontFamily: value("fontFamily", "Space Grotesk")
 
-    property int windowSpacing: px(value("windowSpacing", 8))
+    // Hyprland's gaps_out, so floating panels line up with windows. In real pixels like Hyprland's, so not scaled.
+    // When its sides differ, the first (top) one
+    property int windowSpacing: 0
     property int spacing: px(10)
 
     // Scales every corner radius together
@@ -282,7 +285,40 @@ QtObject {
 
     // Reading the text forces the first load right away. It is queued otherwise, so the shell would start
     // with the defaults and then jump
-    Component.onCompleted: file.text()
+    Component.onCompleted: {
+        file.text()
+        gapsReader.running = true
+    }
+
+    // HYPRLAND
+
+    readonly property Process gapsReader: Process {
+        id: gapsReader
+
+        command: ["hyprctl", "getoption", "general:gaps_out", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let gap
+                try {
+                    // Newer Hyprland names it "css", older "custom"
+                    const option = JSON.parse(text)
+                    gap = parseInt(option.css ?? option.custom)
+                } catch (error) {
+                    return
+                }
+                if (!isNaN(gap)) root.windowSpacing = gap
+            }
+        }
+    }
+
+    // A changed config can change the gap
+    readonly property Connections hyprlandEvents: Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            if (event.name == "configreloaded") gapsReader.running = true
+        }
+    }
 
     // Defaults as declared above, noted down as each setting is read
     readonly property var defaults: ({})
