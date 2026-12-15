@@ -81,7 +81,7 @@ hl.env("HYPRSHOT_DIR", os.getenv("HOME") .. "/Pictures/screenshots")
 hl.config({
     general = {
         gaps_in = 1,
-        gaps_out = 2,
+        gaps_out = 4,
         border_size = 0,
         -- Set to true enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = false,
