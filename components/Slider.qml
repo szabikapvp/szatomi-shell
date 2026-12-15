@@ -10,7 +10,7 @@ Item {
     property var prop: volumeLevel
 
     Layout.fillWidth: true
-    height: Settings.px(6)
+    implicitHeight: Settings.px(6)
 
     Rectangle {
         anchors.fill: parent

@@ -10,6 +10,8 @@ QtObject {
     readonly property var panelSizes: [[2, 2], [2, 3], [3, 2], [4, 2], [2, 4]]
     // Wide enough for its placeholder first, a lone icon only when nothing else fits
     readonly property var searchSizes: buttonSizes.slice(1).concat(buttonSizes.slice(0, 1))
+    // A cover with room for a title beside it, never a lone icon
+    readonly property var musicSizes: [[2, 2], [4, 2], [3, 2], [2, 3]].concat(buttonSizes.slice(1).reverse())
 
     readonly property var entries: [
         { type: "wifi", name: "Wi-Fi", icon: "wifi-4", tile: Qt.resolvedUrl("WifiTile.qml"), page: Qt.resolvedUrl("../WifiPage.qml"), sizes: buttonSizes },
@@ -17,6 +19,7 @@ QtObject {
         { type: "settings", name: "Settings", icon: "settings", tile: Qt.resolvedUrl("SettingsTile.qml"), page: Qt.resolvedUrl("../SettingsPage.qml"), sizes: buttonSizes },
         { type: "power", name: "Power", icon: "power", tile: Qt.resolvedUrl("PowerTile.qml"), page: Qt.resolvedUrl("../PowerPage.qml"), sizes: buttonSizes },
         { type: "autoclicker", name: "Autoclicker", icon: "autoclicker", tile: Qt.resolvedUrl("AutoClickerTile.qml"), page: Qt.resolvedUrl("../AutoClickerPage.qml"), sizes: buttonSizes },
+        { type: "music", name: "Music", icon: "music", tile: Qt.resolvedUrl("MusicTile.qml"), page: Qt.resolvedUrl("../MusicPage.qml"), sizes: musicSizes },
         { type: "search", name: "Search", icon: "search", tile: Qt.resolvedUrl("SearchTile.qml"), page: Qt.resolvedUrl("../LauncherPage.qml"), sizes: searchSizes },
         { type: "volume", name: "Volume", icon: "volume-2", tile: Qt.resolvedUrl("VolumeTile.qml"), page: Qt.resolvedUrl("../SettingsPage.qml"), pageProperties: { category: "Audio" }, sizes: sliderSizes },
         { type: "brightness", name: "Brightness", icon: "brightness-3", tile: Qt.resolvedUrl("BrightnessTile.qml"), sizes: sliderSizes },

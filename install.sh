@@ -15,6 +15,7 @@ ARCH_PKGS=(
     hyprlock hyprpicker hyprshot kitty dolphin copyq kdeconnect
     pipewire wireplumber networkmanager bluez bluez-utils upower
     brightnessctl playerctl imagemagick python-pipx
+    qt6-multimedia qt6-multimedia-ffmpeg ffmpeg python
     gcc pkgconf
 )
 FEDORA_PKGS=(
@@ -22,8 +23,10 @@ FEDORA_PKGS=(
     hyprlock hyprpicker hyprshot kitty dolphin copyq kde-connect
     pipewire wireplumber NetworkManager NetworkManager-wifi bluez upower
     brightnessctl playerctl ImageMagick pywal
+    qt6-qtmultimedia ffmpeg-free python3
     gcc-c++ pkgconf-pkg-config hyprland-devel
 )
+# Qt Multimedia plays the music player's songs, ffmpeg reads their tags and covers
 # gcc and pkgconf build the autoclicker's Hyprland plugin, against the headers Hyprland ships (hyprland-devel on Fedora)
 # From the HyprCapture README, vtk and hdf5 only work around a build failure there
 HYPRCAPTURE_PKGS=(
