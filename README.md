@@ -40,3 +40,14 @@ Open it with `Super + A`, from the launcher (`>autoclicker`), or add its widget 
 - **Button** and **speed**, from 0.1 to 1000 clicks per second.
 
 Wayland doesn't let one app click another, so the clicks come from a small Hyprland plugin in `services/autoclicker`. The shell builds it with `g++` the first time it's needed and again after each Hyprland update. Loading a plugin makes Hyprland reload its config, which can blink the displays, so the Hyprland config's start hook loads it at login. In a session that started without it, the first start loads it. Nothing is clicked while the screen is locked, and clicks in the background wait while you hold a mouse button, so they never pull a drag away.
+
+## Music player
+
+Plays the songs in `~/Music/player` (change it in Settings → Audio). Open it with `Super + M`, from the launcher (`>music`, or `>songs`, `>playlist`, `>player`), or add its widget to the control center. A click on the widget plays or pauses, a right click opens the player.
+
+- **Playlists** are the folders inside `playlists`, like `~/Music/player/playlists/christmas`. **All songs** holds everything in the music folder.
+- **Library**: the button next to the title swaps the player for the songs and playlists. Type to search, Enter plays, Left and Right move between the two lists.
+- **Shuffle**, and **loop** the playlist or the song: the buttons on each side of the controls. Space plays and pauses.
+- **Tags and covers** come from the files. A cover can also be an image next to the song with the same name, or a `cover.jpg` in its folder. Without one, a note stands in.
+
+Any format FFmpeg plays works: mp3, flac, opus, ogg, m4a, aac, wav and more.

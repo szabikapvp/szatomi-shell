@@ -78,6 +78,7 @@ var entries = [
     { key: "audioMixer", category: "Audio", group: "Apps", label: "Volume mixer", description: "Apps that play or can play sound. Quiet ones start at the volume set here", type: "mixer" },
     { key: "audioOutputs", category: "Audio", group: "Devices", label: "Output devices", description: "Pick one to set its volume, balance, profile and port", type: "devices" },
     { key: "audioInputs", category: "Audio", group: "Devices", label: "Input devices", description: "Pick one to set its volume, profile and port, or test its level", type: "devices", input: true },
+    { key: "musicFolder", category: "Audio", group: "Music", label: "Music folder", description: "Where the music player finds songs. Folders in its playlists folder become playlists", type: "path" },
 
     // ANIMATIONS
     { key: "animationSpeed", category: "Animations", group: "Motion", label: "Speed", description: "How quickly everything moves, higher is faster", type: "int", min: 50, max: 200, step: 10, unit: "%" },
@@ -96,7 +97,8 @@ var entries = [
     { key: "shortcutWallpaper", category: "Input", group: "Shortcuts", label: "Change wallpaper", description: "Opens the wallpaper selector", type: "shortcut" },
     { key: "shortcutDisplays", category: "Input", group: "Shortcuts", label: "Display settings", description: "Opens the display settings", type: "shortcut" },
     { key: "shortcutAutoClicker", category: "Input", group: "Shortcuts", label: "Autoclicker", description: "Opens the autoclicker", type: "shortcut" },
-    { key: "shortcutAutoClickerToggle", category: "Input", group: "Shortcuts", label: "Start or stop clicking", description: "Runs the autoclicker with its last settings, or stops it", type: "shortcut" }
+    { key: "shortcutAutoClickerToggle", category: "Input", group: "Shortcuts", label: "Start or stop clicking", description: "Runs the autoclicker with its last settings, or stops it", type: "shortcut" },
+    { key: "shortcutMusic", category: "Input", group: "Shortcuts", label: "Music player", description: "Opens the music player", type: "shortcut" }
 ]
 
 // Symbol and emoji fonts render text unreadable, which would also hide the way back

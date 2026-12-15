@@ -316,6 +316,20 @@ Rectangle {
                 onTriggered: Audio.refreshClients()
             }
 
+            // The shell's own player, always listed so it can be set before anything plays. Its sound doesn't
+            // say which app it's from, so Pipewire never lists it among the apps below
+            AudioAppItem {
+                name: "Music"
+                icon: "music"
+                playing: Music.playing
+                media: Music.current?.title ?? ""
+                volume: Music.volume
+                muted: Music.muted
+
+                onMoved: (volume) => Music.setVolume(volume)
+                onMuteClicked: Music.setMuted(!Music.muted)
+            }
+
             Repeater {
                 // Matched by app, so a row stays put while its streams come and go
                 model: ScriptModel {
@@ -325,13 +339,22 @@ Rectangle {
 
                 AudioAppItem {
                     required property var modelData
-                    app: modelData
+
+                    name: Audio.appName(modelData)
+                    image: Audio.appIcon(modelData)
+                    playing: modelData.streams.length > 0
+                    media: Audio.appMedia(modelData)
+                    volume: Audio.appVolume(modelData)
+                    muted: Audio.appMuted(modelData)
+
+                    onMoved: (volume) => Audio.setAppVolume(modelData, volume)
+                    onMuteClicked: Audio.setAppMuted(modelData, !muted)
                 }
             }
 
             StyledText {
                 visible: Audio.apps.length === 0
-                text: "No apps are using sound"
+                text: "No other apps are using sound"
                 color: Qt.alpha(Colors.text, 0.6)
                 font.pixelSize: Settings.fontSize - Settings.px(2)
                 font.family: Settings.fontFamily

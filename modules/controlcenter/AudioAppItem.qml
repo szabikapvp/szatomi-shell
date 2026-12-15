@@ -4,15 +4,24 @@ import "../../components"
 import "../../components/widgets"
 
 import qs.config
-import qs.services
 
-// One app in the mixer. Quiet apps can be set too, their volume applies once they play
+// One app in the mixer: its icon, name, what it plays, and its volume. Quiet apps can be set too, their volume
+// applies once they play. The mixer fills it in, from Pipewire for apps and from the shell for its own player
 ColumnLayout {
     id: root
 
-    required property var app
-    readonly property string appIcon: Audio.appIcon(app)
-    readonly property bool playing: app.streams.length > 0
+    property string name
+    // An icon from the theme, or one of the shell's own when there's none
+    property string image
+    property string icon: "speaker"
+    property bool playing: false
+    // What's playing, empty while quiet
+    property string media
+    property real volume: 1
+    property bool muted: false
+
+    signal moved(real volume)
+    signal muteClicked()
 
     Layout.fillWidth: true
     spacing: Settings.spacing / 2
@@ -22,8 +31,8 @@ ColumnLayout {
         spacing: Settings.spacing
 
         Image {
-            visible: root.appIcon != ""
-            source: root.appIcon
+            visible: root.image != ""
+            source: root.image
             sourceSize.width: Settings.buttonIconSize
             sourceSize.height: Settings.buttonIconSize
             Layout.preferredWidth: Settings.buttonIconSize
@@ -33,9 +42,10 @@ ColumnLayout {
         }
 
         Icon {
-            visible: root.appIcon == ""
-            icon: "speaker"
+            visible: root.image == ""
+            icon: root.icon
             size: Settings.buttonIconSize
+            opacity: root.playing ? 1 : 0.6
         }
 
         ColumnLayout {
@@ -43,7 +53,7 @@ ColumnLayout {
             spacing: 0
 
             StyledText {
-                text: Audio.appName(root.app)
+                text: root.name
                 color: Colors.text
                 font.pixelSize: Settings.fontSize
                 font.family: Settings.fontFamily
@@ -53,7 +63,7 @@ ColumnLayout {
             }
 
             StyledText {
-                text: root.playing ? Audio.appMedia(root.app) || "Playing" : "Not playing"
+                text: root.playing ? root.media || "Playing" : "Not playing"
                 color: Qt.alpha(Colors.text, 0.6)
                 font.pixelSize: Settings.fontSize - Settings.px(4)
                 font.family: Settings.fontFamily
@@ -64,10 +74,10 @@ ColumnLayout {
     }
 
     VolumeSlider {
-        volume: Audio.appVolume(root.app)
-        muted: Audio.appMuted(root.app)
+        volume: root.volume
+        muted: root.muted
 
-        onMoved: (volume) => Audio.setAppVolume(root.app, volume)
-        onMuteClicked: Audio.setAppMuted(root.app, !muted)
+        onMoved: (volume) => root.moved(volume)
+        onMuteClicked: root.muteClicked()
     }
 }

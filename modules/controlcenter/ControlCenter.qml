@@ -431,7 +431,8 @@ PanelWindow {
             settings: [Qt.resolvedUrl("SettingsPage.qml")],
             wallpaper: [Qt.resolvedUrl("WallpaperPage.qml")],
             displays: [Qt.resolvedUrl("SettingsPage.qml"), { category: "Displays" }],
-            autoclicker: [autoClickerPage]
+            autoclicker: [autoClickerPage],
+            music: [Qt.resolvedUrl("MusicPage.qml")]
         })[action]
         if (!page) return
 

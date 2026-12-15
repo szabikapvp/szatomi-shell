@@ -21,7 +21,8 @@ Singleton {
         wallpaper: "shortcutWallpaper",
         displays: "shortcutDisplays",
         autoclicker: "shortcutAutoClicker",
-        autoclickertoggle: "shortcutAutoClickerToggle"
+        autoclickertoggle: "shortcutAutoClickerToggle",
+        music: "shortcutMusic"
     })
 
     signal triggered(string action)

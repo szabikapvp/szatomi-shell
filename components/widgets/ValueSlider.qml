@@ -11,6 +11,8 @@ Item {
     property real from: 0
     property real to: 100
     property real stepSize: 1
+    // How far an arrow press moves, for values whose keyboard steps are coarser than the drag's precision
+    property real keyStep: stepSize
     property real value: 0
     property bool live: false
 
@@ -27,16 +29,16 @@ Item {
     implicitHeight: Settings.buttonIconSize
     Layout.fillWidth: true
 
-    // Left and Right move a step, Page Up and Down ten, Home and End to the ends.
+    // Left and Right move a key step, Page Up and Down ten, Home and End to the ends.
     // Up and Down are left to move between controls
     activeFocusOnTab: true
     Keys.onPressed: (event) => {
         let target
         switch (event.key) {
-            case Qt.Key_Right: target = value + stepSize; break
-            case Qt.Key_Left: target = value - stepSize; break
-            case Qt.Key_PageUp: target = value + stepSize * 10; break
-            case Qt.Key_PageDown: target = value - stepSize * 10; break
+            case Qt.Key_Right: target = value + keyStep; break
+            case Qt.Key_Left: target = value - keyStep; break
+            case Qt.Key_PageUp: target = value + keyStep * 10; break
+            case Qt.Key_PageDown: target = value - keyStep * 10; break
             case Qt.Key_Home: target = from; break
             case Qt.Key_End: target = to; break
             default: return

@@ -133,6 +133,7 @@ QtObject {
     property string shortcutDisplays: value("shortcutDisplays", "SUPER + O")
     property string shortcutAutoClicker: value("shortcutAutoClicker", "SUPER + A")
     property string shortcutAutoClickerToggle: value("shortcutAutoClickerToggle", "SUPER + SHIFT + A")
+    property string shortcutMusic: value("shortcutMusic", "SUPER + M")
     // Recording a new shortcut gives up after this long, handing the keyboard back to Hyprland
     property int shortcutRecordTimeout: 10000
 
@@ -236,6 +237,24 @@ QtObject {
     property int autoClickerStatusInterval: 500
     // Marker on the preview where the clicks land
     property int autoClickerMarkerSize: px(28)
+
+    // MUSIC
+
+    // Every song in it plays, folders in its playlists folder are the playlists
+    property string musicFolder: value("musicFolder", "~/Music/player")
+    // Files the player lists, everything Qt's FFmpeg backend plays
+    property list<string> musicExtensions: ["mp3", "flac", "opus", "ogg", "oga", "m4a", "mp4", "aac", "alac", "wav", "wv",
+        "aif", "aiff", "ape", "wma", "mka", "webm", "mpc", "tta", "spx", "dsf", "caf"]
+    property int musicPageWidth: px(720)
+    // As tall as the wallpaper selector, with the cover filling that height
+    property int musicPlayerHeight: wallpaperThumbHeight
+    // The library replaces the player and needs room for its lists
+    property int musicLibraryHeight: px(520)
+    property int musicCoverThumbSize: px(40)
+    // Going back past this far into a song starts it over instead of going to the previous one
+    property int musicRestartThreshold: 3000
+    // How far arrow keys move on the seek bar, Page Up and Down move ten times as far
+    property int musicSeekStep: 5000
 
     // SLIDERS
 
