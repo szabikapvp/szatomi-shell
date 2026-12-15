@@ -14,28 +14,32 @@ Item {
     property bool tooltipReady: false
     // What it opens is showing
     property bool active: false
+    // Always filled with the accent, as a square the bar's content height with small corners
+    property bool square: false
 
     signal clicked(var mouse)
     // One per notch, positive when scrolling up
     signal scrolled(real notches)
 
-    implicitWidth: row.implicitWidth + Settings.barButtonPadding * 2
+    implicitWidth: square ? height : row.implicitWidth + Settings.barButtonPadding * 2
     Layout.fillHeight: true
 
     // Sinks the moment it's pressed, before the click lands
     scale: area.pressed ? Settings.pressScale : 1
     Behavior on scale { Anim { fast: true } }
 
-    // Reaches a little past the bar's padding, so it doesn't hug what's inside
+    // Reaches a little past the bar's padding, so it doesn't hug what's inside. A square is inset evenly
+    // instead, so the gap around it is the same on every side
     Rectangle {
         id: highlight
 
         anchors.fill: parent
-        anchors.topMargin: -Settings.barButtonPadding / 2
-        anchors.bottomMargin: -Settings.barButtonPadding / 2
-        radius: height / 2
+        anchors.margins: root.square ? Settings.barSquareInset : 0
+        anchors.topMargin: root.square ? Settings.barSquareInset : -Settings.barButtonPadding / 2
+        anchors.bottomMargin: root.square ? Settings.barSquareInset : -Settings.barButtonPadding / 2
+        radius: root.square ? Settings.barSquareRadius : height / 2
 
-        color: root.active
+        color: root.active || root.square
             ? (area.pressed ? Colors.primaryActive : area.containsMouse ? Colors.primaryHover : Colors.primary)
             : Qt.alpha(Colors.foreground, area.pressed ? 0.2 : area.containsMouse ? 0.1 : 0)
 
