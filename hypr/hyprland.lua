@@ -39,8 +39,8 @@ hl.monitor({
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function()
-    -- hyprpm plugins (hyprcapture) aren't loaded on login unless reloaded here
-    hl.exec_cmd("hyprpm reload -n")
+    -- hyprpm plugins (hyprcapture) aren't loaded on login unless reloaded here; after an update it opens a terminal to rebuild them
+    hl.exec_cmd("sh ~/.config/hypr/hyprpm.sh")
     -- The shell's autoclicker plugin loads here too, since loading one reloads the config and can blink the displays
     hl.exec_cmd("sh ~/.config/quickshell/services/autoclicker/build.sh login")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
@@ -266,11 +266,6 @@ hl.bind(mainMod .. " + " .. "mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + " .. "mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
--- TODO(verify): I could not confirm hl.dsp.window.drag()/window.resize() or the
--- { mouse = true } bind option against the official dispatcher docs (this maps
--- from the old bindm + movewindow/resizewindow combo). Test these binds after
--- reload; if they don't work, check the Binds and Dispatchers pages on
--- wiki.hypr.land for the current mouse-drag equivalent.
 
 hl.bind(mainMod .. " + " .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true })
@@ -297,7 +292,11 @@ hl.bind("SHIFT + ALT + C", hl.dsp.exec_cmd("hyprpicker"))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + " .. "L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + " .. "V", hl.dsp.exec_cmd("copyq toggle"))
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "S", hl.plugin.hyprcapture.open)
+-- Plugin functions are looked up on keypress, not at load: plugins load after the config, and indexing a missing
+-- one would abort the rest of the config
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "S", function()
+    hl.plugin.hyprcapture.open()
+end, { description = "Open HyprCapture" })
 hl.bind("ALT + TAB", function()
     hl.plugin.overview.toggle()
 end, { description = "Toggle Hyprspace overview" })

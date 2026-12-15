@@ -18,7 +18,10 @@ headers="$(sed -n 's/.*GIT_COMMIT_HASH *"\([0-9a-f]*\)".*/\1/p' /usr/include/hyp
 [ "$running" = "$headers" ] || { echo "Hyprland was updated, log out and back in to use the new version"; exit 1; }
 command -v g++ >/dev/null || { echo "Building the click plugin needs g++, install gcc"; exit 1; }
 
-so="$out/autoclicker-$running.so"
+# Keyed by the whole version.h, not just the commit: distro rebuilds against newer hyprutils/hyprgraphics/... keep the
+# commit but change the plugin API hash, and Hyprland refuses a build made for the old one
+key="$running-$(cksum < /usr/include/hyprland/src/version.h | cut -d' ' -f1)"
+so="$out/autoclicker-$key.so"
 loaded() { hyprctl plugin list | grep -q "^Plugin autoclicker "; }
 
 if [ ! -f "$so" ] || [ "$dir/plugin.cpp" -nt "$so" ]; then
