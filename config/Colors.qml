@@ -15,7 +15,6 @@ QtObject {
     property color background: generated ? pywal.special.background : Settings.colorBackground
     property color foreground: generated ? pywal.special.foreground : Settings.colorForeground
     property color primary: generated ? readable(accent(pywal.colors), pywal.special.foreground) : Settings.colorPrimary
-    property color secondary: pywal?.colors.color6 ?? "#f38ba8"
     property color text: generated ? pywal.special.foreground : Settings.colorText
 
     // lighter() can't brighten pure black, so tint with the foreground instead

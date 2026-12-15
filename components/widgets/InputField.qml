@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
 import QtQuick.Controls
 
@@ -14,7 +13,7 @@ FocusScope {
     property string size: "lg"
     property string icon: ""
     property string rightIcon: ""
-    property string textColor: Colors.text
+    property color textColor: Colors.text
     property color backgroundColor: Qt.lighter(Colors.background, 1.8)
 
     property alias text: field.text

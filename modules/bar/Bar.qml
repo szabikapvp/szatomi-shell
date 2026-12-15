@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import "../../components"
 import "../../components/widgets"
-import "../controlcenter"
 
 import qs.config
 import qs.utils

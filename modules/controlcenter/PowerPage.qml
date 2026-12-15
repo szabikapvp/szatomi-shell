@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import "../../components/widgets"
 import "widgets"
 import "../../components"
 

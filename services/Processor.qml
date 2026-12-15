@@ -25,21 +25,21 @@ Singleton {
         stdout: SplitParser {
             onRead: data => {
                 if (!data) return
-                var parts = data.trim().split(/\s+/)
-                var user = parseInt(parts[1]) || 0
-                var nice = parseInt(parts[2]) || 0
-                var system = parseInt(parts[3]) || 0
-                var idle = parseInt(parts[4]) || 0
-                var iowait = parseInt(parts[5]) || 0
-                var irq = parseInt(parts[6]) || 0
-                var softirq = parseInt(parts[7]) || 0
+                const parts = data.trim().split(/\s+/)
+                const user = parseInt(parts[1]) || 0
+                const nice = parseInt(parts[2]) || 0
+                const system = parseInt(parts[3]) || 0
+                const idle = parseInt(parts[4]) || 0
+                const iowait = parseInt(parts[5]) || 0
+                const irq = parseInt(parts[6]) || 0
+                const softirq = parseInt(parts[7]) || 0
 
-                var total = user + nice + system + idle + iowait + irq + softirq
-                var idleTime = idle + iowait
+                const total = user + nice + system + idle + iowait + irq + softirq
+                const idleTime = idle + iowait
 
                 if (lastCpuTotal > 0) {
-                    var totalDiff = total - lastCpuTotal
-                    var idleDiff = idleTime - lastCpuIdle
+                    const totalDiff = total - lastCpuTotal
+                    const idleDiff = idleTime - lastCpuIdle
                     if (totalDiff > 0) {
                         usage = Math.round(100 * (totalDiff - idleDiff) / totalDiff)
                     }
@@ -75,13 +75,5 @@ Singleton {
             usageProc.running = true
             tempProc.running = true
         }
-    }
-
-    function getUsage() {
-        return usage
-    }
-    
-    function getTemp() {
-        return temp
     }
 }

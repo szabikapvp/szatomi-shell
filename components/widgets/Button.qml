@@ -1,7 +1,5 @@
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
-import QtQuick.Controls
 
 import qs.config
 import qs.utils
@@ -14,8 +12,8 @@ Item {
     property string size: "lg" 
     property string icon: "no-wifi"
     property string text: "Placeholder"
-    property string color: Colors.foreground
-    property string textColor: Colors.background
+    property color color: Colors.foreground
+    property color textColor: Colors.background
     
     property int radius:  999 //(size == "lg" || size == "md") ? Settings.radiusMd : Settings.radiusSm
     property bool bold: true
@@ -110,7 +108,6 @@ Item {
 
             x: root.centered ? (root.width - implicitWidth) / 2 : root.paddingLeft
             anchors.verticalCenter: parent.verticalCenter
-            // width: parent.width - (root.spacing * 2) - (root.rightSide ? Settings.buttonIconSize + root.spacing : 0)
 
             spacing: Settings.spacing * (size == "lg" ? 2 : 1)
 
