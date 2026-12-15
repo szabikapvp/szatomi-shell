@@ -23,7 +23,6 @@ PanelWindow {
 
     readonly property url wifiPage: Qt.resolvedUrl("../controlcenter/WifiPage.qml")
     readonly property url autoClickerPage: Qt.resolvedUrl("../controlcenter/AutoClickerPage.qml")
-    readonly property url statsMenu: Qt.resolvedUrl("../barmenu/StatsMenu.qml")
     readonly property url batteryMenu: Qt.resolvedUrl("../barmenu/BatteryMenu.qml")
     readonly property url volumeMenu: Qt.resolvedUrl("../barmenu/VolumeMenu.qml")
     readonly property url volumeOptions: Qt.resolvedUrl("../barmenu/VolumeOptions.qml")
@@ -69,18 +68,15 @@ PanelWindow {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 spacing: Settings.spacing
-                
+
+                // The control center for mouse-only use, otherwise only on a shortcut
                 BarButton {
-                    id: statsButton
-                    active: bar.menu?.currentPage === bar.statsMenu.toString()
-                    tooltip: "CPU load " + Processor.usage + "%"
+                    square: true
+                    active: bar.controlCenter?.showing ?? false
+                    tooltip: "Control center"
 
-                    onClicked: bar.menu?.toggle(bar.statsMenu, statsButton)
-
-                    CpuTemp {}
+                    onClicked: bar.controlCenter?.toggle()
                 }
-                //CpuUsage {}
-                //MemoryUsage {}
             }
 
             // CENTER

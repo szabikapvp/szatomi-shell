@@ -145,6 +145,10 @@ QtObject {
     property int tooltipDelay: 500
     // Room around a bar button's content, which its hover highlight fills
     property int barButtonPadding: px(8)
+    // Corners of the square accent buttons, like the one opening the control center
+    property int barSquareRadius: radiusSm / 2
+    // Pulled in from the bar's padding on every side, so it sits a little smaller than the bar's content
+    property int barSquareInset: px(1)
     // The date and time keep these widths, so their proportional digits don't resize the bar as they tick
     property int barDateWidth: fontSize * 5.25
     property int barTimeWidth: fontSize * 4.5
