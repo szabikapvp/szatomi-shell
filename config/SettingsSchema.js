@@ -90,6 +90,7 @@ var entries = [
 
     // INPUT
     { key: "naturalScroll", category: "Input", group: "Scrolling", label: "Natural scrolling", description: "Match the compositor's touchpad setting", type: "bool" },
+    { key: "closeConfirm", category: "Input", group: "Windows", label: "Confirm closing windows", description: "Press the close shortcut twice to close a window. The first press outlines it in red", type: "bool" },
     { key: "shortcutControlCenter", category: "Input", group: "Shortcuts", label: "Control center", description: "Opens or closes the control center", type: "shortcut" },
     { key: "shortcutLauncher", category: "Input", group: "Shortcuts", label: "App launcher", description: "Type > in it for commands", type: "shortcut" },
     { key: "shortcutSettings", category: "Input", group: "Shortcuts", label: "Settings", description: "Opens the settings", type: "shortcut" },

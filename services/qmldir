@@ -16,3 +16,4 @@ singleton Shortcuts Shortcuts.qml
 singleton Displays Displays.qml
 singleton AutoClicker AutoClicker.qml
 singleton Music Music.qml
+singleton CloseConfirm CloseConfirm.qml

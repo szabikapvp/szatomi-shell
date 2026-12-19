@@ -26,6 +26,8 @@ QtObject {
     property color colorForeground: value("colorForeground", "#f4f1f2")
     property color colorPrimary: value("colorPrimary", "#d71921")
     property color colorText: value("colorText", "#f4f1f2")
+    // Warnings, like the outline on a window about to close. Red whatever the palette, since it means danger
+    property color colorDanger: "#ff3b30"
 
     property int wallpaperPageWidth: px(1200)
     property int wallpaperThumbHeight: px(200)
@@ -45,6 +47,8 @@ QtObject {
     // Hyprland's gaps_out, so floating panels line up with windows. In real pixels like Hyprland's, so not scaled.
     // When its sides differ, the first (top) one
     property int windowSpacing: 0
+    // Hyprland's decoration:rounding, so outlines drawn on windows follow their corners. Real pixels too, so not scaled
+    property int windowRounding: 0
     property int spacing: px(10)
 
     // Scales every corner radius together
@@ -139,6 +143,14 @@ QtObject {
     property string shortcutMusic: value("shortcutMusic", "SUPER + M")
     // Recording a new shortcut gives up after this long, handing the keyboard back to Hyprland
     property int shortcutRecordTimeout: 10000
+
+    // WINDOWS
+
+    // Closing a window takes the close shortcut twice: the first press outlines it, a second one closes it
+    property bool closeConfirm: value("closeConfirm", true)
+    // The outline goes away after this long, and the next press only warns again
+    property int closeConfirmTimeout: 2000
+    property int closeOutlineWidth: px(3)
 
     // BAR
 
@@ -311,6 +323,7 @@ QtObject {
     Component.onCompleted: {
         file.text()
         gapsReader.running = true
+        roundingReader.running = true
     }
 
     // HYPRLAND
@@ -334,12 +347,31 @@ QtObject {
         }
     }
 
-    // A changed config can change the gap
+    readonly property Process roundingReader: Process {
+        id: roundingReader
+
+        command: ["hyprctl", "getoption", "decoration:rounding", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let rounding
+                try {
+                    rounding = parseInt(JSON.parse(text).int)
+                } catch (error) {
+                    return
+                }
+                if (!isNaN(rounding)) root.windowRounding = rounding
+            }
+        }
+    }
+
+    // A changed config can change the gap and the rounding
     readonly property Connections hyprlandEvents: Connections {
         target: Hyprland
 
         function onRawEvent(event) {
-            if (event.name == "configreloaded") gapsReader.running = true
+            if (event.name != "configreloaded") return
+            gapsReader.running = true
+            roundingReader.running = true
         }
     }
 

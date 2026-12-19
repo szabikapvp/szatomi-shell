@@ -213,6 +213,7 @@ local mainMod = "SUPER"
 -- Sets "Windows" key as main modifier
 
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
+-- While the shell's "Confirm closing windows" setting is on, it takes this over and hands it back when it quits
 hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + " .. "End", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("dolphin"))

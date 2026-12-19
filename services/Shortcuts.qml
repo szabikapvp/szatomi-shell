@@ -27,7 +27,10 @@ Singleton {
 
     signal triggered(string action)
 
-    // Binds from Hyprland's config as { modmask, key, keycode }, read with hyprctl. Ours are left out
+    // Every bind Hyprland has, as hyprctl lists them
+    property var binds: []
+    // Binds from Hyprland's config as { modmask, key, keycode }. The shell's shortcuts are left out, a config bind
+    // taken over by the shell, like the close confirmation's, still counts as the config's
     property var configBinds: []
     property bool configRead: false
     // Combos bound right now, so a change can unbind the old one
@@ -88,12 +91,13 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.configBinds = JSON.parse(text)
-                        .filter(bind => bind.submap == "" && !bind.description.startsWith("quickshell:"))
-                        .map(bind => ({ modmask: bind.modmask, key: bind.key.toLowerCase(), keycode: bind.keycode }))
+                    root.binds = JSON.parse(text)
                 } catch (error) {
                     return
                 }
+                root.configBinds = root.binds
+                    .filter(bind => bind.submap == "" && !Object.keys(root.actions).some(action => bind.description == "quickshell:" + action))
+                    .map(bind => ({ modmask: bind.modmask, key: bind.key.toLowerCase(), keycode: bind.keycode }))
                 root.configRead = true
                 root.apply()
             }
@@ -197,11 +201,21 @@ Singleton {
     function usedByConfig(combo) {
         const parts = combo.split(" + ")
         const name = parts.pop().toLowerCase()
-        const modmask = parts.reduce((mask, modifier) => mask | ({ SHIFT: 1, CTRL: 4, ALT: 8, SUPER: 64 })[modifier], 0)
+        const modmask = parts.reduce((mask, modifier) => mask | modmasks[modifier], 0)
         return configBinds.some(bind => bind.modmask == modmask && (bind.key == name || name == "code:" + bind.keycode))
     }
 
     // NAMES
+
+    // Hyprland's bit for each modifier
+    readonly property var modmasks: ({ SUPER: 64, CTRL: 4, ALT: 8, SHIFT: 1 })
+
+    // A bind as hyprctl lists it, written the way Hyprland binds it
+    function comboOf(bind) {
+        return Object.keys(modmasks).filter(modifier => bind.modmask & modmasks[modifier])
+            .concat([bind.keycode ? "code:" + bind.keycode : bind.key])
+            .join(" + ")
+    }
 
     function modifierName(key) {
         switch (key) {

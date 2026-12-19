@@ -90,4 +90,9 @@ ShellRoot {
         model: Quickshell.screens
         ClickPointPicker {}
     }
+
+    Variants {
+        model: Quickshell.screens
+        CloseOutline {}
+    }
 }
