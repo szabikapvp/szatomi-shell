@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// How busy the graphics card is. AMD says it directly, Intel only says how long it was idle, Nvidia has its own program
+// How busy the graphics card is. AMD says it directly, on Intel every program says it for itself, Nvidia has its own program
 Singleton {
     id: root
 
@@ -14,8 +14,6 @@ Singleton {
     property var history: []
 
     property string kind: ""
-    property real lastIdle: -1
-    property real lastTime: 0
 
     Process {
         running: true
@@ -23,8 +21,8 @@ Singleton {
             for d in /sys/class/drm/card*/device; do
                 [ -r "$d/gpu_busy_percent" ] && echo "amd $d/gpu_busy_percent $(ls $d/hwmon/hwmon*/temp1_input 2>/dev/null | head -1)" && exit
             done
-            for f in /sys/class/drm/card*/gt/gt0/rc6_residency_ms /sys/class/drm/card*/device/tile0/gt0/gtidle/idle_residency_ms; do
-                [ -r "$f" ] && echo "intel $f" && exit
+            for d in /sys/class/drm/card*/device/driver; do
+                case $(readlink "$d") in */i915|*/xe) echo intel && exit;; esac
             done
             command -v nvidia-smi > /dev/null && echo "nvidia"
         `]
@@ -34,6 +32,7 @@ Singleton {
                 root.kind = parts[0]
                 if (parts[1]) busy.path = parts[1]
                 if (parts[2]) heat.path = parts[2]
+                if (root.kind == "intel") intel.running = true
                 if (root.kind == "nvidia") nvidia.running = true
             }
         }
@@ -42,18 +41,16 @@ Singleton {
     FileView {
         id: busy
         printErrors: false
-        onLoaded: {
-            const value = parseFloat(text())
-            if (root.kind == "amd") return root.record(value)
-            const now = Date.now()
-            if (root.lastIdle >= 0 && now > root.lastTime) root.record(100 * (1 - (value - root.lastIdle) / (now - root.lastTime)))
-            root.lastIdle = value
-            root.lastTime = now
-        }
+        onLoaded: root.record(parseFloat(text()))
     }
     FileView { id: heat; printErrors: false; onLoaded: root.temp = Math.round(parseInt(text()) / 1000) || 0 }
 
-    // Says a line every two seconds by itself
+    // Both say a line every two seconds by themselves
+    Process {
+        id: intel
+        command: ["bash", decodeURIComponent(Qt.resolvedUrl("gpu-load.sh").toString().replace(/^file:\/\//, ""))]
+        stdout: SplitParser { onRead: line => root.record(parseFloat(line)) }
+    }
     Process {
         id: nvidia
         command: ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits", "-l", "2"]
