@@ -17,7 +17,7 @@ PanelWindow {
     property var before: null
     readonly property int away: Settings.panelGap
     readonly property var choices: Wallpaper.choices
-    readonly property int at: choices.findIndex(choice => choice.value == (Wallpaper.file || Wallpaper.selected))
+    readonly property int at: choices.findIndex(choice => Wallpaper.meant(choice.value) == (Wallpaper.file || Wallpaper.selected))
     readonly property bool dotted: Wallpaper.selected.startsWith("dots")
     readonly property var displays: Displays.current.filter(config => !config.disabled)
 
@@ -50,7 +50,7 @@ PanelWindow {
         Wallpaper.set(value)
     }
     // Square dots stay on from one picture to the next
-    function take(value, x, y) { pick(value.startsWith("/") && Wallpaper.dotted ? "photo:" + value : value, x, y) }
+    function take(value, x, y) { pick(value.startsWith("/") && Wallpaper.dotted ? "photo:" + value : Wallpaper.meant(value), x, y) }
     function step(by) {
         const next = Math.max(0, Math.min(choices.length - 1, at + by))
         const place = row.itemAtIndex(next)?.mapToItem(null, Settings.px(78), Settings.px(44))
@@ -117,7 +117,7 @@ PanelWindow {
                             model: root.dotted ? Wallpaper.signs : []
                             Button {
                                 required property string modelData
-                                    still: true
+                                still: true
                                 glyph: modelData
                                 kind: Wallpaper.selected == "dots:" + modelData ? "main" : "quiet"
                                 Accessible.name: modelData.replace(/-/g, " ")
@@ -173,7 +173,7 @@ PanelWindow {
                             height: Settings.px(88)
                             radius: Settings.radiusMd
                             color: Colors.surface
-                            WallpaperPicture { anchors.fill: parent; file: one.on ? Wallpaper.selected : one.modelData.value; waits: true }
+                            WallpaperPicture { anchors.fill: parent; file: one.on ? Wallpaper.selected : Wallpaper.meant(one.modelData.value); waits: true }
                         }
                         // On a ground this light a plain one couldn't be seen
                         Rectangle { width: parent.width; height: Settings.px(88); radius: Settings.radiusMd; color: "transparent"; border.width: Settings.hairline; border.color: area.containsMouse ? Colors.text : Colors.plain.line }
@@ -196,13 +196,7 @@ PanelWindow {
                     }
 
                     // The wheel goes along the row
-                    WheelHandler {
-                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onWheel: event => {
-                            const by = event.pixelDelta.x || event.pixelDelta.y ? event.pixelDelta.x || event.pixelDelta.y : (event.angleDelta.y || event.angleDelta.x) / 120 * (Settings.px(156) + row.spacing)
-                            row.contentX = Math.max(0, Math.min(Math.max(0, row.contentWidth - row.width), row.contentX - by))
-                        }
-                    }
+                    Wheel { view: row; sideways: true; step: Settings.px(156) + row.spacing }
                 }
             }
         }

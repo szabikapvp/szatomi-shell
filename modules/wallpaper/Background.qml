@@ -15,8 +15,7 @@ PanelWindow {
 
     required property var modelData
     readonly property string wanted: Wallpaper.forScreen(modelData.name)
-    property string last: ""
-    readonly property bool ready: under.ready
+    readonly property bool ready: front.loaded
 
     screen: modelData
     color: Colors.bg
@@ -34,36 +33,61 @@ PanelWindow {
     readonly property int away: Settings.space3
     readonly property int barred: Settings.barGap + Settings.bar
 
-    Component.onCompleted: last = wanted
-    onWantedChanged: if (last != "") cover.show(wanted)
-
-    WallpaperPicture { id: under; anchors.fill: parent; waits: true; file: root.last || root.wanted }
-    Squares {
-        id: cover
+    // Two pictures that take turns: the new one comes over the other, which stays below until it's covered. So nothing is
+    // ever read again while it can be seen
+    component Side: Squares {
+        id: side
+        property string file: ""
+        property bool due: false
+        readonly property bool loaded: picture.item?.ready ?? false
         anchors.fill: parent
         shown: false
+        z: root.front == side ? 1 : 0
         from: Wallpaper.display == root.modelData.name ? Wallpaper.from : Qt.point(width / 2, height / 2)
-        property string file: ""
-        // Waits until the new picture is read
-        property bool due: false
-        function show(what) { if (shown) root.last = file; shown = false; file = what; due = true; start() }
-        function start() { if (due && (next.item?.ready ?? false)) { due = false; shown = true } }
-        onSettled: if (shown) { root.last = file; Qt.callLater(rest) }
-        function rest() { if (!due) { ready = false; shown = false; ready = true; file = "" } }
-        Loader { id: next; anchors.fill: parent; active: cover.file != ""; onLoaded: cover.start(); sourceComponent: WallpaperPicture { file: cover.file; waits: true; onReadyChanged: cover.start() } }
+        onLoadedChanged: root.start()
+        onSettled: if (shown && root.front == side) root.behind.clear()
+        function clear() { put(false); file = "" }
+        Loader { id: picture; anchors.fill: parent; active: side.file != ""; sourceComponent: WallpaperPicture { file: side.file; waits: true } }
     }
+    Item {
+        anchors.fill: parent
+        Side { id: one }
+        Side { id: two }
+    }
+    property Side front: one
+    readonly property Side behind: front == one ? two : one
+
+    Component.onCompleted: { one.file = wanted; one.put(true) }
+    onWantedChanged: if (one.file != "" || two.file != "") show(wanted)
+    function show(what) {
+        // One that is still being read is simply another one now
+        if (front.due) { front.file = what; start(); return }
+        front.put(true)
+        front = behind
+        front.put(false)
+        front.file = what
+        front.due = true
+        start()
+    }
+    // Waits until the new picture is read
+    function start() { if (front.due && front.loaded) { front.due = false; front.shown = true } }
 
     Loader {
         active: root.main && (root.arranges || Settings.wallpaperWidgets.length > 0)
         visible: root.arranges || !root.covered && !Wallpaper.choosing
-        // As many cells as fit, in the middle of what the bar leaves
+        // As many cells as fit in what the bar leaves. What is left over is shared by the gaps, and the edge is as wide as
+        // they are on average, so it's the same on all four sides
         readonly property int pitch: Settings.cell + Settings.space3
-        readonly property int across: Math.floor((root.width - root.away * 2 + Settings.space3) / pitch)
-        readonly property int down: Math.floor((root.height - root.barred - root.away * 2 + Settings.space3) / pitch)
-        width: across * pitch - Settings.space3
-        height: down * pitch - Settings.space3
-        x: Math.round((root.width - width) / 2)
-        y: Math.round((root.height - root.barred - height) / 2) + (Settings.barOnTop ? root.barred : 0)
+        readonly property int free: root.height - root.barred
+        readonly property int across: Math.max(2, Math.floor((root.width - root.away * 2 + Settings.space3) / pitch))
+        readonly property int down: Math.max(2, Math.floor((free - root.away * 2 + Settings.space3) / pitch))
+        readonly property real sideways: (root.width - across * Settings.cell) / (across - 1)
+        readonly property real upright: (free - down * Settings.cell) / (down - 1)
+        readonly property int edge: Math.round((sideways + upright) / 2 / (1 + 1 / (across - 1) + 1 / (down - 1)))
+        width: root.width - edge * 2
+        height: free - edge * 2
+        x: edge
+        y: edge + (Settings.barOnTop ? root.barred : 0)
 
         sourceComponent: FocusScope {
             focus: true
@@ -76,8 +100,10 @@ PanelWindow {
                 id: board
                 anchors.fill: parent
                 free: true
-                columns: Math.max(4, parent.parent.across)
-                most: Math.max(2, parent.parent.down)
+                columns: parent.parent.across
+                most: parent.parent.down
+                across: (parent.width - columns * cell) / (columns - 1)
+                down: (parent.height - most * cell) / (most - 1)
                 saved: Array.from(Settings.wallpaperWidgets)
                 arranging: Wallpaper.arranging
                 onArrangingChanged: { if (Wallpaper.arranging != arranging) Wallpaper.arranging = arranging; if (arranging) parent.forceActiveFocus() }

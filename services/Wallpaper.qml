@@ -30,14 +30,16 @@ Singleton {
     function choose() { arranging = false; read(); choosing = true }
     function arrange() { choosing = false; arranging = true }
 
-    // { value, text }: the drawn ones first, then the pictures of the folder
+    // { value, text }: the drawn ones first, then the pictures of the folder. Which icon the square dots have isn't in it,
+    // so another icon doesn't make a new list
     property var pictures: []
     readonly property var choices: [
         { value: "ascii", text: "Characters" },
-        { value: "dots:" + sign, text: "Square dots" },
+        { value: "dots", text: "Square dots" },
         { value: "logo", text: "Logo" },
         { value: "plain", text: "Plain" }
     ].concat(pictures)
+    function meant(value) { return value == "dots" ? "dots:" + sign : value }
     // The icon that is drawn in square dots
     readonly property string sign: selected.startsWith("dots:") ? selected.slice(5) : lastSign
     property string lastSign: "leaf-one"

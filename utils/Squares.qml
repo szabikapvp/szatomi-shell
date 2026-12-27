@@ -24,6 +24,9 @@ Item {
         clock.start()
     }
 
+    // There or not, at once
+    function put(on) { ready = false; clock.stop(); progress = 1; shown = on; ready = true }
+
     FrameAnimation {
         id: clock
         onTriggered: {
