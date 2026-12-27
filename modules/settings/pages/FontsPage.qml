@@ -68,16 +68,20 @@ Page {
                 required property int index
                 readonly property string used: modelData.family == "Geist" ? ", used by the shell" : modelData.family == "Geist Mono" ? ", used in the terminal" : ""
                 width: parent.width
-                height: Settings.px(40) * Settings.textScale / 100
+                // Without room beside the name, what is known about it goes below
+                readonly property bool under: name.implicitWidth + about.implicitWidth + end.width + Settings.space3 * 2 > width
+                height: Settings.px(40) * Settings.textScale / 100 + (under ? about.height : 0)
                 Divider { visible: row.index > 0; width: parent.width }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; width: parent.width - end.width - Settings.space3; elide: Text.ElideRight; font.family: row.modelData.family; font.variableAxes: ({}); font.pixelSize: Math.round(20 * Settings.textFactor); lineHeightMode: Text.ProportionalHeight; lineHeight: 1; text: row.modelData.family }
-                Row {
+                StyledText { id: name; y: (parent.height - height - (row.under ? about.height : 0)) / 2; width: parent.width - end.width - Settings.space3 - (row.under ? 0 : about.implicitWidth + Settings.space3); elide: Text.ElideRight; font.family: row.modelData.family; font.variableAxes: ({}); font.pixelSize: Math.round(20 * Settings.textFactor); lineHeightMode: Text.ProportionalHeight; lineHeight: 1; text: row.modelData.family }
+                StyledText { id: about; x: row.under ? 0 : parent.width - end.width - (end.width > 0 ? Settings.space2 : 0) - width; y: row.under ? name.y + name.height : (parent.height - height) / 2; quiet: true; text: root.styles(row.modelData.styles.length) + row.used }
+                Item {
                     id: end
+                    readonly property bool there: row.modelData.own && row.used == ""
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Settings.space2
-                    StyledText { anchors.verticalCenter: parent.verticalCenter; quiet: true; text: root.styles(row.modelData.styles.length) + row.used }
-                    Button { visible: row.modelData.own && row.used == ""; glyph: "delete"; tip: "Remove"; onClicked: FontFiles.remove(row.modelData) }
+                    width: there ? remove.width : 0
+                    height: remove.height
+                    Button { id: remove; visible: end.there; glyph: "delete"; tip: "Remove"; onClicked: FontFiles.remove(row.modelData) }
                 }
             }
         }

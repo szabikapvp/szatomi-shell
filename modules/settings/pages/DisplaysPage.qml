@@ -80,8 +80,8 @@ Page {
                     event.accepted = true
                 }
 
-                StyledText { x: Settings.space3; y: Settings.space2; width: parent.width - x * 2; elide: Text.ElideRight; kind: "action"; tone: tile.tone; text: tile.config?.label ?? "" }
-                StyledText { visible: Displays.mainScreen?.name == tile.config?.name; x: Settings.space3; y: parent.height - height - Settings.space2; width: parent.width - x * 2; elide: Text.ElideRight; quiet: true; tone: tile.tone; text: "The bar is here" }
+                StyledText { id: name; x: Settings.space3; y: Settings.space2; width: parent.width - x * 2; elide: Text.ElideRight; kind: "action"; tone: tile.tone; text: tile.config?.label ?? "" }
+                StyledText { visible: Displays.mainScreen?.name == tile.config?.name && y >= name.y + name.height; x: Settings.space3; y: parent.height - height - Settings.space2; width: parent.width - x * 2; elide: Text.ElideRight; quiet: true; tone: tile.tone; text: "The bar is here" }
 
                 Dimension { y: -height - Settings.space1; width: parent.width; text: tile.config ? String(tile.turned ? tile.config.height : tile.config.width) : "" }
                 // On the outer side, so it isn't on the next display

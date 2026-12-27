@@ -19,9 +19,10 @@ Page {
     Group {
         title: "Performance"
         SetRow {
+            id: profile
             label: "Profile"
             detail: ({ quiet: "Slower and quieter. Nothing in the shell moves.", balanced: "As fast as needed.", performance: "As fast as it can, and louder." })[Power.profile]
-            Options { options: Power.profiles; current: Power.profile; onPicked: value => Power.setProfile(value) }
+            Choice { room: profile.width; options: Power.profiles; current: Power.profile; onPicked: value => Power.setProfile(value) }
         }
     }
     Groups { page: "lock"; only: ["When nobody is there"] }

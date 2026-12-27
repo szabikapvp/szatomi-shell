@@ -36,7 +36,7 @@ SetRow {
     }
 
     Component { id: onOff; Switch { on: root.value; onToggle: root.put(!root.value); Accessible.name: root.label } }
-    Component { id: few; Options { options: root.options; current: root.value; onPicked: value => root.put(value) } }
+    Component { id: few; Choice { room: root.width; options: root.options; current: root.value; onPicked: value => root.put(value) } }
     Component { id: many; Dropdown { width: Settings.wide(160); options: root.options; current: root.value; onPicked: value => root.put(value) } }
     Component { id: drawn; Drawings { width: root.width; options: root.options; current: root.value; onPicked: value => root.put(value) } }
     Component {
@@ -109,11 +109,13 @@ SetRow {
             onRightClicked: { Shortcuts.stopRecording(); root.put("") }
             onActiveFocusChanged: if (!activeFocus && listening) Shortcuts.stopRecording()
             background: Rectangle { radius: caps.radius; color: caps.listening ? Colors.inverse : caps.lit ? Colors.plain.controlHover : "transparent" }
+            // Below its name the words line up with it, not the box around them
+            readonly property int edge: listening || root.value == "" ? Settings.padding : Settings.space1
+            x: root.under ? -edge : 0
             contentItem: Item {
                 Row {
                     id: inside
-                    anchors.right: parent.right
-                    anchors.rightMargin: caps.listening || root.value == "" ? Settings.padding : Settings.space1
+                    x: root.under ? caps.edge : parent.width - width - caps.edge
                     anchors.verticalCenter: parent.verticalCenter
                     StyledText { visible: caps.listening || root.value == ""; kind: caps.listening ? "action" : "bodySm"; quiet: !caps.listening; color: caps.listening ? Colors.textOnInverse : Colors.muted; text: caps.listening ? "Press the keys" : "None" }
                     KeyCaps { visible: !caps.listening && root.value != ""; tone: Colors.plain; keys: root.value == "" ? [] : Shortcuts.keys(root.value) }

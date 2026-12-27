@@ -9,7 +9,8 @@ Rectangle {
     property string title: ""
     property int spacing: 0
     default property alias content: column.data
-    readonly property int inner: width - Settings.space4 * 2
+    // Not below 0 while the window has no size yet: what counts by its width would count backwards
+    readonly property int inner: Math.max(0, width - Settings.space4 * 2)
 
     width: parent?.width ?? 0
     implicitHeight: column.height + Settings.space3 * 2

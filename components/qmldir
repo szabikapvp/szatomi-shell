@@ -5,6 +5,7 @@ Ascii Ascii.qml
 Block Block.qml
 Button Button.qml
 Check Check.qml
+Choice Choice.qml
 Dial Dial.qml
 DotChart DotChart.qml
 DotIcon DotIcon.qml
