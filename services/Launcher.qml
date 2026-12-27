@@ -96,7 +96,7 @@ Singleton {
 
         const found = []
         const timer = Calculator.timer(text)
-        if (timer) found.push({ key: "timer", glyph: "timer", name: `Timer for ${Timers.text(timer.minutes * 60000)}` + (timer.name ? ", " + timer.name : ""), kind: "Timer", actions: [
+        if (timer) found.push({ key: "timer", glyph: "hourglass", name: `Timer for ${Timers.text(timer.minutes * 60000)}` + (timer.name ? ", " + timer.name : ""), kind: "Timer", actions: [
             { text: "Start", keys: ["Enter"], run: () => Timers.start(timer.minutes, timer.name) }] })
 
         const number = Calculator.calculate(text)

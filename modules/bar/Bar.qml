@@ -31,7 +31,8 @@ PanelWindow {
     screen: modelData
     color: "transparent"
     implicitHeight: Settings.bar
-    exclusiveZone: implicitHeight + Settings.barGap
+    // Hyprland adds the margin itself, and its own gap between this and the windows
+    exclusiveZone: implicitHeight
     anchors { left: true; right: true; bottom: !Settings.barOnTop; top: Settings.barOnTop }
     margins {
         left: Settings.barGap; right: Settings.barGap
@@ -44,7 +45,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Colors.bg
-        radius: Settings.barFloating ? Settings.radiusFloat : 0
+        radius: Settings.barFloating ? Settings.windowRadius : 0
     }
 
     FocusScope {
@@ -79,7 +80,7 @@ PanelWindow {
                 focusPolicy: Qt.NoFocus
                 tip: Panels.isOpen("control", bar.display) ? "" : "Control center"
                 tipKeys: Shortcuts.keys(Settings.value("shortcutControlCenter"))
-                width: Settings.px(30)
+                width: Settings.control
                 height: Settings.control
                 onClicked: Panels.toggle("control", bar.display)
                 contentItem: Item {
@@ -87,7 +88,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         width: Settings.px(20)
                         height: width
-                        radius: Settings.px(6)
+                        radius: Settings.radiusBarButton
                         color: control.lit ? Colors.accentHover : Colors.accent
                         Behavior on color { ColorAnim {} }
                     }
@@ -150,7 +151,7 @@ PanelWindow {
             anchors.rightMargin: Settings.px(6)
             anchors.verticalCenter: parent.verticalCenter
 
-            // Live: a red square and its time
+            // Live: a red square for what others can see, an icon for the rest, and the time
             Repeater {
                 model: Live.entries
                 Pressable {
@@ -168,7 +169,8 @@ PanelWindow {
                             id: words
                             anchors.centerIn: parent
                             spacing: Settings.space2
-                            Mark { anchors.verticalCenter: parent.verticalCenter; kind: "red"; live: true }
+                            Mark { visible: live.modelData.glyph == ""; anchors.verticalCenter: parent.verticalCenter; kind: "red"; live: true }
+                            Icon { visible: live.modelData.glyph != ""; anchors.verticalCenter: parent.verticalCenter; tone: Colors.ground; name: live.modelData.glyph }
                             StyledText { anchors.verticalCenter: parent.verticalCenter; tone: Colors.ground; text: live.modelData.text() }
                         }
                     }
@@ -179,7 +181,7 @@ PanelWindow {
                 visible: Updates.count > 0
                 focusPolicy: Qt.NoFocus
                 tip: Updates.count == 1 ? "1 update" : Updates.count + " updates"
-                width: Settings.px(28)
+                width: Settings.control
                 height: Settings.control
                 onClicked: Shortcuts.triggered("updates")
                 contentItem: Item { Mark { anchors.centerIn: parent; tone: Colors.ground } }
@@ -201,7 +203,7 @@ PanelWindow {
 
             BarButton {
                 visible: Settings.barLanguage && Keyboard.layouts.length > 1
-                implicitWidth: code.width + Settings.space3
+                implicitWidth: Math.max(Settings.control, code.width + Settings.space2 * 2)
                 says: Keyboard.name
                 onClicked: Keyboard.next()
                 StyledText { id: code; anchors.centerIn: parent; kind: "label"; tone: Colors.ground; text: Keyboard.code }
@@ -228,16 +230,7 @@ PanelWindow {
                 onMiddleClicked: Audio.toggleMute()
                 choices: () => Audio.outputs.map(node => ({ icon: Audio.isDefault(node) ? "checkmark" : Audio.nodeIcon(node), text: Audio.nodeName(node), run: () => Audio.setDefault(node) }))
                     .concat([{ icon: "settings", text: "Sound settings", run: () => Shortcuts.triggered("audio") }])
-                WheelHandler {
-                    property real rolled: 0
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: event => {
-                        rolled += event.angleDelta.y
-                        const notches = Math.trunc(rolled / 120)
-                        rolled -= notches * 120
-                        if (notches) Audio.adjust(notches * 5)
-                    }
-                }
+                Notches { onTurned: notches => Audio.adjust(notches * 5) }
             }
 
             BarButton {
@@ -245,7 +238,8 @@ PanelWindow {
                 visible: Settings.barBattery && Battery.available
                 open: Panels.isOpen("battery", bar.display)
                 says: Battery.level + "%, " + Battery.status
-                implicitWidth: squares.width + Settings.space3
+                // As far from the sides as from the top and the bottom
+                implicitWidth: squares.width + height - squares.height
                 onClicked: Panels.toggle("battery", bar.display)
                 DotRow { id: squares; anchors.centerIn: parent; count: 5; dot: 6; value: Battery.level / 100; color: Battery.critical ? Colors.error : battery.ink }
             }

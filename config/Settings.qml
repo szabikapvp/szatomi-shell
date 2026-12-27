@@ -113,14 +113,14 @@ QtObject {
     // The text inside needs more room when it is larger, about half as much
     readonly property int cell: px(Szatomi.cell * (1 + (textScale - 100) / 200))
     readonly property int bar: Math.max(px(Szatomi.bar), control + px(8))
-    // A floating bar stands as far from the edge as windows do from each other, times two
-    readonly property int barGap: barFloating ? space1 : 0
     readonly property int ring: px(Szatomi.panelRing)
     // Between a panel and the bar or the edge of the screen, the same for all of them. A ring lies outside of it
     readonly property int panelGap: space3 - ring
     // Real pixels, because Hyprland's gaps are too
     readonly property int windowGap: Szatomi.windowGap
     readonly property int windowRadius: Szatomi.radiusWindow
+    // A floating bar is like a window: as far from the edge, with the same corners
+    readonly property int barGap: barFloating ? windowGap : 0
     readonly property int hairline: Math.max(1, Math.floor(scaleFactor))
     readonly property int focusRing: px(2)
 
@@ -135,6 +135,8 @@ QtObject {
     readonly property int radiusLg: corner(Szatomi.radiusLg)
     readonly property int radiusFloat: corner(Szatomi.radiusFloat)
     readonly property int radiusBox: corner(Szatomi.radiusBox)
+    // The red square of the control center
+    readonly property int radiusBarButton: corner(4)
     // Counted from the inside out: the box and the space around it
     readonly property int radiusBoard: radiusBox + space3
 

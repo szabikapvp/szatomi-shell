@@ -20,7 +20,8 @@ Pressable {
     tip: open ? "" : says
     tone: Colors.ground
     implicitHeight: Settings.control
-    implicitWidth: glyph != "" ? icon.width + Settings.space3 : implicitContentWidth + Settings.space2 * 2
+    // An icon alone has the same space on all four sides
+    implicitWidth: glyph != "" ? implicitHeight : implicitContentWidth + Settings.space2 * 2
 
     onRightClicked: (x, y) => { if (choices) { menu.entries = choices(); menu.openAt(x, y) } }
     Menu { id: menu; target: root }
