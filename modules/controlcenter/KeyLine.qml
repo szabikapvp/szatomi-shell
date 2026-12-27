@@ -8,6 +8,9 @@ Flow {
     id: root
     property var actions: []
     spacing: Settings.space3
+    // How high it is with one line, also when there is nothing to press
+    readonly property real line: one.implicitHeight
+    KeyCaps { id: one; visible: false; keys: ["Enter"] }
 
     Repeater {
         model: root.actions

@@ -321,6 +321,7 @@ PanelWindow {
 
                     // The field, or the head of a page
                     Rectangle {
+                        id: search
                         visible: root.view != "page"
                         width: parent.width
                         height: Math.max(Settings.rowTall, field.implicitHeight + Settings.space3 * 2)
@@ -375,19 +376,24 @@ PanelWindow {
 
                     Answer { visible: root.view == "answer"; width: parent.width }
 
+                    // While something is typed it's as high as a full list, so the field stays where it is from letter to letter.
+                    // Keys that need a second line take it from the list
                     Results {
                         id: found
-                        visible: (root.searching || root.view == "answer") && found.results.length > 0
+                        visible: root.searching || (root.view == "answer" && found.results.length > 0)
                         width: parent.width
                         results: root.searching || root.view == "answer" ? root.rows : []
-                        settling: root.searching && Launcher.searching
+                        readonly property real spare: root.room.height - Settings.space3 * 2 - search.height - body.spacing * 2 - keys.line
+                        fixed: root.searching ? Math.max(Settings.row, Math.min(Settings.row * 7.5, spare) - Math.max(0, keys.implicitHeight - keys.line)) : 0
                         onPicked: index => { if (!(root.searching && Launcher.old)) root.act(found.results[index], 0) }
+
+                        StyledText { visible: root.searching && Launcher.nothing; x: glass.x; height: Settings.row; verticalAlignment: Text.AlignVCenter; quiet: true; tone: Colors.ground; text: "Nothing found." }
                     }
 
-                    StyledText { visible: root.searching && Launcher.nothing; leftPadding: glass.x; bottomPadding: Settings.space1; quiet: true; tone: Colors.ground; text: "Nothing found." }
-
                     KeyLine {
-                        visible: actions.length > 0 && (root.searching || root.view == "answer")
+                        id: keys
+                        visible: root.searching || (root.view == "answer" && actions.length > 0)
+                        height: Math.max(line, implicitHeight)
                         width: parent.width
                         leftPadding: glass.x
                         actions: root.asking ? [{ text: root.asking.sure, keys: ["Enter"] }, { text: "No", keys: ["Esc"] }]

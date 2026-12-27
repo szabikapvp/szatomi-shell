@@ -29,14 +29,9 @@ Item {
         else if (row.y + row.height > view.contentY + view.height) view.contentY = row.y + row.height - view.height
     }
 
-    // More may still come, so it doesn't get shorter until it's sure
-    property bool settling: false
-    readonly property real needed: Math.min(list.height, Settings.row * 7.5)
-    property real held: 0
-    onNeededChanged: if (!settling) held = needed
-    onSettlingChanged: held = settling ? implicitHeight : needed
-
-    implicitHeight: settling ? Math.max(needed, held) : needed
+    // Above 0 it's always this high, however many there are
+    property real fixed: 0
+    implicitHeight: fixed > 0 ? fixed : Math.min(list.height, Settings.row * 7.5)
 
     Scroller {
         id: view
