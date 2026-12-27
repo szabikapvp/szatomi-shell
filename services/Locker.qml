@@ -76,8 +76,8 @@ Singleton {
     function share() {
         look.setText(JSON.stringify({ version: 1, values: looks }))
         const picture = Wallpaper.current
-        lookScreens.setText(JSON.stringify({ all: picture.includes("/") ? "/var/lib/szatomi-login/wallpaper" : picture }))
-        if (picture.includes("/")) Quickshell.execDetached(["ln", "-sfn", picture, Quickshell.statePath("login-wallpaper")])
+        lookScreens.setText(JSON.stringify({ all: Wallpaper.path(picture) ? picture.replace(Wallpaper.path(picture), "/var/lib/szatomi-login/wallpaper") : picture }))
+        if (Wallpaper.path(picture)) Quickshell.execDetached(["ln", "-sfn", Wallpaper.path(picture), Quickshell.statePath("login-wallpaper")])
         if (Look.layout != "") lookKeyboard.setText(`hl.config({ input = {${Look.layout} } })\n`)
     }
 

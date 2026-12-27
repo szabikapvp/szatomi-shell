@@ -17,7 +17,7 @@ PanelWindow {
     property var before: null
     readonly property int away: Settings.space3
     readonly property var choices: Wallpaper.choices
-    readonly property int at: choices.findIndex(choice => choice.value == Wallpaper.selected)
+    readonly property int at: choices.findIndex(choice => choice.value == (Wallpaper.file || Wallpaper.selected))
     readonly property bool dotted: Wallpaper.selected.startsWith("dots")
     readonly property var displays: Displays.current.filter(config => !config.disabled)
 
@@ -49,10 +49,12 @@ PanelWindow {
         Wallpaper.from = Qt.point(x, y)
         Wallpaper.set(value)
     }
+    // Square dots stay on from one picture to the next
+    function take(value, x, y) { pick(value.startsWith("/") && Wallpaper.dotted ? "photo:" + value : value, x, y) }
     function step(by) {
         const next = Math.max(0, Math.min(choices.length - 1, at + by))
         const place = row.itemAtIndex(next)?.mapToItem(null, Settings.px(78), Settings.px(44))
-        pick(choices[next].value, place?.x ?? width / 2, place?.y ?? height)
+        take(choices[next].value, place?.x ?? width / 2, place?.y ?? height)
     }
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: root.leave() }
@@ -128,6 +130,14 @@ PanelWindow {
                         id: right
                         anchors.right: parent.right
                         spacing: Settings.space2
+                        StyledText { visible: Wallpaper.photo; height: Settings.control; text: "In square dots" }
+                        Switch {
+                            visible: Wallpaper.photo
+                            y: Math.round((Settings.control - height) / 2)
+                            on: Wallpaper.dotted
+                            Accessible.name: "In square dots"
+                            onToggle: { const place = mapToItem(null, width / 2, height / 2); root.pick((on ? "" : "photo:") + Wallpaper.file, place.x, place.y); keys.forceActiveFocus() }
+                        }
                         Button {  kind: "quiet"; glyph: "folder"; tip: "Open the folder"; onClicked: { Quickshell.execDetached(["xdg-open", Wallpaper.folder]); root.leave() } }
                         Button {  text: "Widgets"; onClicked: Wallpaper.arrange() }
                     }
@@ -163,7 +173,7 @@ PanelWindow {
                             height: Settings.px(88)
                             radius: Settings.radiusMd
                             color: Colors.surface
-                            WallpaperPicture { anchors.fill: parent; file: one.modelData.value; waits: true }
+                            WallpaperPicture { anchors.fill: parent; file: one.on ? Wallpaper.selected : one.modelData.value; waits: true }
                         }
                         // On a ground this light a plain one couldn't be seen
                         Rectangle { width: parent.width; height: Settings.px(88); radius: Settings.radiusMd; color: "transparent"; border.width: Settings.hairline; border.color: area.containsMouse ? Colors.text : Colors.plain.line }
@@ -181,7 +191,7 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: mouse => { const place = mapToItem(null, mouse.x, mouse.y); root.pick(one.modelData.value, place.x, place.y); keys.forceActiveFocus() }
+                            onClicked: mouse => { const place = mapToItem(null, mouse.x, mouse.y); root.take(one.modelData.value, place.x, place.y); keys.forceActiveFocus() }
                         }
                     }
 

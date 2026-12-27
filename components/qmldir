@@ -49,3 +49,4 @@ Logo Logo.qml
 Cipher Cipher.qml
 PasswordField PasswordField.qml
 WallpaperPicture WallpaperPicture.qml
+DotPhoto DotPhoto.qml

@@ -11,7 +11,7 @@ Singleton {
     id: root
 
     readonly property string folder: Settings.wallpaperFolder
-    // For every display: a file, or the name of a wallpaper the shell draws itself
+    // For every display: a file, "photo:" and a file for one in square dots, or the name of a wallpaper the shell draws itself
     readonly property string all: Settings.wallpaper
     // The main display's
     readonly property string current: of(Displays.current.find(config => config.name == Displays.mainScreen?.name)?.key ?? "")
@@ -43,6 +43,13 @@ Singleton {
     property string lastSign: "leaf-one"
     onSelectedChanged: if (selected.startsWith("dots:")) lastSign = selected.slice(5)
     readonly property var signs: ["leaf-one", "weather-moon", "weather-sunny", "cloud", "tree-evergreen", "animal-cat", "animal-dog", "music-note-2", "guitar", "games", "rocket", "airplane", "globe", "heart", "star", "drink-coffee"]
+
+    // Whether the chosen picture of the folder is drawn in square dots
+    readonly property bool dotted: selected.startsWith("photo:")
+    readonly property string file: path(selected)
+    readonly property bool photo: file != ""
+    // The file of a wallpaper, empty for the ones the shell draws itself
+    function path(value) { return value.includes("/") ? value.slice(value.indexOf("/")) : "" }
 
     function read() { search.running = true }
     Process {

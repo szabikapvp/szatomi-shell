@@ -102,7 +102,8 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 
 - **While choosing a wallpaper** it is in front of the windows, otherwise it couldn't be seen changing. Esc brings the last one back.
 - **The names in the selector** are Characters, Square dots, Logo and Plain, then your own pictures by their file names.
-- **The icon in square dots** can be one of sixteen. A photo in square dots isn't there yet.
+- **The icon in square dots** can be one of sixteen.
+- **How a photo becomes square dots** isn't described. Made: a switch above the pictures. All squares are the same size and gray, they are only closer together where the photo is light on black, or dark on cream. The corner of the lock screen's clock stays empty. A photo with one clear shape works best.
 - **Widgets** are only on the main display. They are arranged on a grid over the whole wallpaper and rest while windows cover them.
 - **The prompt and the start screen** come after the user's own shell settings and change nothing in them. `SZATOMI_PROMPT=off` and `SZATOMI_WELCOME=off` in them keep their own.
 - **The start screen's three facts** are the system, the free space and how long the computer has been on. A small window doesn't show it.
