@@ -134,7 +134,7 @@ PointerPanel {
                             highlighted: index == root.marked
                             text: root.title(modelData.text)
                             onClicked: root.write(modelData.id)
-                            StyledText { visible: !row.hovered; anchors.verticalCenter: parent.verticalCenter; kind: "label"; quiet: true; text: Clock.ago(new Date(row.modelData.time)) }
+                            StyledText { visible: !row.hovered; anchors.verticalCenter: parent.verticalCenter; kind: "label"; quiet: true; text: Clock.ago(row.modelData.time) }
                             Button { visible: row.hovered || hovered; anchors.verticalCenter: parent.verticalCenter; focusPolicy: Qt.NoFocus; small: true; kind: "quiet"; glyph: "delete"; tip: "Delete"; onClicked: root.drop(row.modelData.id) }
                         }
                     }

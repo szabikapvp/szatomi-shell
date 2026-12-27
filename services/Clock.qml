@@ -16,8 +16,9 @@ Singleton {
 
     SystemClock { id: clock; precision: root.watchers > 0 ? SystemClock.Seconds : SystemClock.Minutes }
 
-    // When something happened: just now, 5 min ago, 3 h ago, then its date in numbers
-    function ago(when) {
+    // When something happened: just now, 5 min ago, 3 h ago, then its date in numbers. A date, or its milliseconds
+    function ago(time) {
+        const when = new Date(time)
         const minutes = Math.floor((now - when) / 60000)
         if (minutes < 1) return "just now"
         if (minutes < 60) return minutes + " min ago"

@@ -28,13 +28,14 @@ Singleton {
     property bool thinking: false
     property var talk: []
 
-    // What it may suggest, by the words it writes
-    readonly property var actions: ({
-        "quiet": { text: "Switch to quiet", glyph: "battery-saver", verb: "Switch", run: () => Power.setProfile("quiet") },
-        "do not disturb": { text: "Do not disturb", glyph: "alert-off", verb: "Turn on", run: () => Settings.set("doNotDisturb", true) },
-        "dark": { text: "Dark mode", glyph: "dark-theme", verb: "Switch", run: () => Settings.set("dark", true) },
-        "light": { text: "Light mode", glyph: "dark-theme", verb: "Switch", run: () => Settings.set("dark", false) },
-        "mute": { text: "Mute the sound", glyph: "speaker-mute", verb: "Mute", run: () => { if (!Audio.isMuted) Audio.toggleMute() } },
+    // What it may suggest, by the words it writes. Only what this computer has and what would change something
+    readonly property var actions: Object.keys(all).filter(name => all[name].there !== false).reduce((some, name) => Object.assign(some, { [name]: all[name] }), {})
+    readonly property var all: ({
+        "quiet": { text: "Switch to quiet", glyph: "battery-saver", verb: "Switch", there: Battery.available, run: () => Power.setProfile("quiet") },
+        "do not disturb": { text: "Do not disturb", glyph: "alert-off", verb: "Turn on", there: !Settings.doNotDisturb, run: () => Settings.set("doNotDisturb", true) },
+        "dark": { text: "Dark mode", glyph: "dark-theme", verb: "Switch", there: !Settings.dark, run: () => Settings.set("dark", true) },
+        "light": { text: "Light mode", glyph: "dark-theme", verb: "Switch", there: Settings.dark, run: () => Settings.set("dark", false) },
+        "mute": { text: "Mute the sound", glyph: "speaker-mute", verb: "Mute", there: !Audio.isMuted, run: () => { if (!Audio.isMuted) Audio.toggleMute() } },
         "displays": { text: "Open display settings", glyph: "desktop", verb: "Open", run: () => Panels.settings("displays") },
         "audio": { text: "Open sound settings", glyph: "speaker-2", verb: "Open", run: () => Panels.settings("audio") },
         "network": { text: "Open network settings", glyph: "wifi-1", verb: "Open", run: () => Panels.settings("network") },
