@@ -70,13 +70,18 @@ Page {
         visible: Bluetooth.enabled
         title: "New"
         Repeater { model: root.fresh; DeviceRow {} }
-        Row {
-            // Away from the row above, which can be filled
-            topPadding: root.fresh.length > 0 ? Settings.space3 : 0
-            spacing: Settings.space2
-            Wait { running: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter }
-            StyledText { visible: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter; quiet: true; text: "Looking for devices" }
-            Button { visible: !Bluetooth.discovering; text: "Look again"; onClicked: Bluetooth.startScan() }
+        // Away from the row above, which can be filled
+        Item {
+            width: parent.width
+            height: search.y + search.height
+            Row {
+                id: search
+                y: root.fresh.length > 0 ? Settings.space3 : 0
+                spacing: Settings.space2
+                Wait { running: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter }
+                StyledText { visible: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter; quiet: true; text: "Looking for devices" }
+                Button { visible: !Bluetooth.discovering; text: "Look again"; onClicked: Bluetooth.startScan() }
+            }
         }
     }
 }

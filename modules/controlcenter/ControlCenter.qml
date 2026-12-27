@@ -349,14 +349,19 @@ PanelWindow {
                         MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.IBeamCursor; onClicked: field.forceActiveFocus() }
                     }
 
-                    Row {
+                    // The button of a page is 24 from the corner of the panel: 32 less 24 is the 8 it is round
+                    Item {
                         visible: root.view == "page"
-                        // Its button is 24 from the corner of the panel: 32 less 24 is the 8 it is round
-                        leftPadding: Settings.space3
-                        topPadding: Settings.space3
-                        spacing: Settings.space2
-                        Button { id: arrow; tone: Colors.ground; glyph: "arrow-left"; tip: "Back"; onClicked: root.back() }
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; tone: Colors.ground; text: root.page == "load" ? "Processor and memory" : Settings.schema.pages.find(page => page.id == root.page)?.name ?? "" }
+                        width: parent.width
+                        height: head.y + head.height
+                        Row {
+                            id: head
+                            x: Settings.space3
+                            y: Settings.space3
+                            spacing: Settings.space2
+                            Button { id: arrow; tone: Colors.ground; glyph: "arrow-left"; tip: "Back"; onClicked: root.back() }
+                            StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; tone: Colors.ground; text: root.page == "load" ? "Processor and memory" : Settings.schema.pages.find(page => page.id == root.page)?.name ?? "" }
+                        }
                     }
 
                     Results {
