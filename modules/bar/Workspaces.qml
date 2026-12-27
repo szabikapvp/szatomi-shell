@@ -80,14 +80,5 @@ Item {
         }
     }
 
-    WheelHandler {
-        property real rolled: 0
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => {
-            rolled += event.angleDelta.y
-            const notches = Math.trunc(rolled / 120)
-            rolled -= notches * 120
-            if (notches) root.go(Math.max(1, root.current - notches))
-        }
-    }
+    Notches { onTurned: notches => root.go(Math.max(1, root.current - notches)) }
 }

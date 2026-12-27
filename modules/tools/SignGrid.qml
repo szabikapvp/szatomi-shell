@@ -46,7 +46,7 @@ Item {
         cellHeight: Settings.wide(30)
         model: root.shown
         T.ScrollBar.vertical: ScrollBar {}
-        WheelHandler { onWheel: event => grid.contentY = Math.max(0, Math.min(Math.max(0, grid.contentHeight - grid.height), grid.contentY - (event.pixelDelta.y || event.angleDelta.y / 120 * grid.cellHeight * 3))) }
+        Wheel { view: grid }
         delegate: Item {
             id: cell
             required property var modelData

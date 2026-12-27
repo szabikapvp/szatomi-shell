@@ -22,15 +22,7 @@ Item {
 
     implicitHeight: column.height
 
-    WheelHandler {
-        property real rolled: 0
-        onWheel: event => {
-            rolled += event.angleDelta.y
-            const notches = Math.trunc(rolled / 120)
-            rolled -= notches * 120
-            if (notches) root.go(-notches)
-        }
-    }
+    Notches { onTurned: notches => root.go(-notches) }
 
     Column {
         id: column

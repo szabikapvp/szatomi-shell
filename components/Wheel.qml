@@ -3,25 +3,36 @@ import QtQuick
 import qs.config
 import qs.utils
 
-// The wheel over a list: three rows for a notch, as a small thing. A touchpad moves it directly
+// The wheel over a list: three rows for a notch, as a small thing. A touchpad moves it directly. `sideways` is for a row
+// that goes to the right, and `step` is how far a notch goes
 WheelHandler {
     id: root
 
     required property Flickable view
-    readonly property real furthest: Math.max(0, view.contentHeight - view.height)
+    property bool sideways: false
+    property real step: Settings.row * 3
+    readonly property real furthest: Math.max(0, sideways ? view.contentWidth - view.width : view.contentHeight - view.height)
+    // When two fingers moved it last
+    property real touched: 0
 
-    readonly property Spring glide: Spring { onValueChanged: if (running) root.view.contentY = value }
+    readonly property Spring glide: Spring { onValueChanged: if (running) root.put(value) }
+    function put(to) { if (sideways) view.contentX = to; else view.contentY = to }
 
+    // Qt calls every wheel on Wayland a touchpad, and its pixels come late. Only the angle is right: 120 for a notch, 8 for
+    // each pixel of two fingers. Those rarely make exactly 120, and never without other numbers just before
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
     onWheel: event => {
-        if (event.pixelDelta.y != 0) {
+        const angle = sideways && event.angleDelta.x != 0 ? event.angleDelta.x : event.angleDelta.y
+        const now = Date.now(), at = sideways ? view.contentX : view.contentY
+        if (angle % 120 != 0 || now - touched < 150) {
+            touched = now
             glide.stop()
-            view.contentY = Math.max(0, Math.min(furthest, view.contentY - event.pixelDelta.y))
+            put(Math.max(0, Math.min(furthest, at - angle / 8)))
             return
         }
-        const from = glide.running ? glide.to : view.contentY
-        if (!glide.running) glide.value = view.contentY
-        glide.to = Math.max(0, Math.min(furthest, from - event.angleDelta.y / 120 * Settings.row * 3))
+        const from = glide.running ? glide.to : at
+        if (!glide.running) glide.value = at
+        glide.to = Math.max(0, Math.min(furthest, from - angle / 120 * step))
         glide.animate()
     }
 }

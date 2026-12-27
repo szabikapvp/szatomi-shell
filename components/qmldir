@@ -21,6 +21,7 @@ KeyCaps KeyCaps.qml
 MainButton MainButton.qml
 Mark Mark.qml
 Menu Menu.qml
+Notches Notches.qml
 NumberField NumberField.qml
 Options Options.qml
 Person Person.qml

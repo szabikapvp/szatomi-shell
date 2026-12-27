@@ -33,7 +33,7 @@ T.Control {
         interactive: clip
         contentWidth: row.implicitWidth
         boundsBehavior: Flickable.StopAtBounds
-        WheelHandler { enabled: flick.clip; onWheel: event => flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, flick.contentX - (event.angleDelta.y || event.angleDelta.x) / 2)) }
+        Wheel { view: flick; sideways: true; enabled: flick.clip; step: Settings.px(60) }
         Row {
             id: row
             spacing: Settings.space1
