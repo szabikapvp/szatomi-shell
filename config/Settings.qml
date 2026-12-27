@@ -80,6 +80,8 @@ QtObject {
     readonly property string dateFormat: value("dateFormat")
     readonly property int firstWeekday: value("firstWeekday")
 
+    readonly property var autostart: value("autostart")
+
     readonly property bool updateChecks: value("updateChecks")
     readonly property bool firstStartDone: value("firstStartDone")
 
@@ -245,7 +247,7 @@ QtObject {
 
     // STORING
 
-    readonly property var schema: ({ entries: Schema.entries, find: Schema.find })
+    readonly property var schema: ({ entries: Schema.entries, find: Schema.find, pages: Schema.pages })
 
     readonly property FileView store: FileView {
         id: file
@@ -324,9 +326,11 @@ QtObject {
     }
 
     function isChanged(key) {
-        return saved.values?.[key] !== undefined
+        return JSON.stringify(value(key)) !== JSON.stringify(Schema.find(key).value)
     }
 
+    // The width of something that holds words, so it grows with the text too
+    function wide(size) { return Math.round(px(size) * textScale / 100) }
     function px(size) {
         return Math.round(size * scaleFactor)
     }

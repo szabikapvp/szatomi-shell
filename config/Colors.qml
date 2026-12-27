@@ -34,6 +34,9 @@ QtObject {
     readonly property color accentHover: stockAccent ? Szatomi.accentHover : Qt.darker(accent, 1.2)
     readonly property color textOnAccent: contrast(accent, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a"
 
+    // Both modes at once, for the small drawings to choose from. The same values as in Szatomi
+    function of(isDark) { return isDark ? { bg: "#000000", surface: "#151514", desktop: "#4a4a47" } : { bg: "#efeeea", surface: "#ffffff", desktop: "#c9c8c2" } }
+
     // Errors and deleting are always red
     readonly property color error: Szatomi.accent
     readonly property color errorHover: Szatomi.accentHover

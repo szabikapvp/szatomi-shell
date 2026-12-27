@@ -70,7 +70,6 @@ Singleton {
         ] }
     }
 
-    readonly property var schemaPages: Schema.pages
     readonly property var pages: Schema.pages.map(page => ({ page: page, words: [page.name].concat(page.words ?? []) }))
 
     function askResult(text) {

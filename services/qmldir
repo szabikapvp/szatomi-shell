@@ -34,3 +34,8 @@ singleton Habits Habits.qml
 singleton Assistant Assistant.qml
 singleton Launcher Launcher.qml
 singleton Projects Projects.qml
+singleton System System.qml
+singleton FontFiles FontFiles.qml
+singleton Defaults Defaults.qml
+singleton Autostart Autostart.qml
+singleton Storage Storage.qml

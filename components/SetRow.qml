@@ -13,13 +13,19 @@ Item {
     property string normal: ""
     // Controls that always want the whole width
     property bool below: false
+    // The faint line above it, for every row but the first
+    property bool line: false
     default property alias control: place.data
-    readonly property bool under: below || words.implicitWidth + place.width + Settings.space4 > width && place.width > Settings.px(60)
+    readonly property bool under: below || wanted + place.width + Settings.space4 > width && place.width > Settings.px(60)
+    // The name needs its line, an explanation can wrap
+    readonly property real wanted: Math.max(name.implicitWidth, Math.min(why.implicitWidth, Settings.px(200)))
 
     signal reset()
 
     width: parent?.width ?? 0
-    implicitHeight: (under ? words.height + Settings.space2 + place.height + Settings.space2 : Math.max(detail != "" ? Settings.rowTall : Settings.row, words.height, place.height))
+    implicitHeight: (under ? words.height + Settings.space2 + place.height + Settings.space2 : Math.max(detail != "" ? Settings.rowTall : Settings.row, words.height, place.height + Settings.space1))
+
+    Divider { visible: root.line; width: parent.width }
 
     Pressable {
         id: mark
@@ -38,13 +44,14 @@ Item {
         width: root.under ? root.width : root.width - place.width - Settings.space4
         y: root.under ? Settings.space2 : (root.height - height) / 2
         StyledText { id: name; width: parent.width; elide: Text.ElideRight; text: root.label }
-        StyledText { visible: root.detail != ""; width: parent.width; wrapMode: Text.Wrap; kind: "label"; quiet: true; text: root.detail }
+        StyledText { id: why; visible: root.detail != ""; width: parent.width; wrapMode: Text.Wrap; kind: "label"; quiet: true; text: root.detail }
     }
 
     Item {
         id: place
-        width: root.below ? root.width : childrenRect.width
-        height: childrenRect.height
+        // Not childrenRect: it changes while it's being read when a control wraps
+        width: root.below ? root.width : Array.from(children).reduce((most, child) => child.visible ? Math.max(most, child.width) : most, 0)
+        height: Array.from(children).reduce((most, child) => child.visible ? Math.max(most, child.height) : most, 0)
         x: root.under ? 0 : root.width - width
         y: root.under ? words.y + words.height + Settings.space2 : (root.height - height) / 2
     }

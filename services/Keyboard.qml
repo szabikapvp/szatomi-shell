@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property bool caps: false
+    property bool touchpad: false
     property var layouts: []
     property int index: 0
     // The language in words, and in two letters for the bar
@@ -27,7 +28,9 @@ Singleton {
             onStreamFinished: {
                 let board
                 try {
-                    const boards = JSON.parse(text).keyboards
+                    const devices = JSON.parse(text)
+                    root.touchpad = devices.mice.some(one => /touchpad|trackpad/i.test(one.name))
+                    const boards = devices.keyboards
                     board = boards.find(one => one.main) ?? boards[0]
                 } catch (error) { return }
                 if (!board) return

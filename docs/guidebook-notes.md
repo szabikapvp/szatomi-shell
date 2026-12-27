@@ -36,3 +36,18 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **Music in three columns** has no cover, there is no room for the buttons beside it.
 - **Order of results:** a name that starts with the words, a word in the name or a keyword of a page, then the rest. Files come after programs, settings and commands.
 - **What a computer lacks** isn't in the list either: Wi-Fi, Bluetooth, brightness, battery, graphics.
+
+## 23 Settings: missing or decided while building
+
+- **The page for theme and appearance** is one, called Theme. Size, text size, corners and the accent are on it.
+- **A window narrower than 680 px** shows only the icons of the pages. Controls without room beside their name go below it.
+- **What the search shows** isn't drawn. Made: the pages by their name, then every setting that fits with its control, so it can be changed right there.
+- **A display that is off, or shows the picture of another,** isn't in the plan. It has a row below, with a button to turn it on.
+- **Names on the displays** while the page is open are at the lower left, because the upper left of the window is where the pages are.
+- **Moving a display** doesn't ask to keep it, nothing can go dark from it. Resolution, refresh rate, size, rotation and turning off do.
+- **"Forget these changes"** goes back to the displays of the Hyprland config.
+- **More than three new fonts:** three are shown in their own letters, the rest by name.
+- **A removed font** is only moved aside, and the notification has Undo.
+- **Default apps, apps that start by themselves and storage** aren't drawn. Made from the usual rows. Emptying the trash needs a held button.
+- **Your servers** are edited on the control center page. The list is empty at first.
+- **A shortcut that is taken** says who has it below its name, and keeps listening.

@@ -32,7 +32,7 @@ Pressable {
     }
 
     contentItem: Item {
-        Icon { id: icon; visible: root.glyph != ""; anchors.verticalCenter: parent.verticalCenter; name: root.glyph; filled: root.on; color: root.ink }
+        Icon { id: icon; visible: root.glyph != ""; x: root.text == "" ? (parent.width - width) / 2 : 0; anchors.verticalCenter: parent.verticalCenter; name: root.glyph; filled: root.on; color: root.ink }
         Row { id: front; anchors.verticalCenter: parent.verticalCenter }
         Column {
             x: icon.visible ? icon.width + Settings.space2 : front.width > 0 ? front.width + Settings.space3 : 0

@@ -51,8 +51,8 @@ Page {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Settings.space3
-                    StyledText { width: Settings.px(56); horizontalAlignment: Text.AlignRight; quiet: true; text: program.modelData.memory >= 1 ? program.modelData.memory.toFixed(1) + " GB" : Math.round(program.modelData.memory * 1000) + " MB" }
-                    StyledText { width: Settings.px(36); horizontalAlignment: Text.AlignRight; text: Math.round(program.modelData.cpu) + "%" }
+                    StyledText { width: Settings.wide(56); horizontalAlignment: Text.AlignRight; quiet: true; text: program.modelData.memory >= 1 ? program.modelData.memory.toFixed(1) + " GB" : Math.round(program.modelData.memory * 1000) + " MB" }
+                    StyledText { width: Settings.wide(36); horizontalAlignment: Text.AlignRight; text: Math.round(program.modelData.cpu) + "%" }
                 }
             }
         }

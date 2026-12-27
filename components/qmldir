@@ -43,3 +43,5 @@ Dimension Dimension.qml
 Signal Signal.qml
 Group Group.qml
 SetRow SetRow.qml
+Drawings Drawings.qml
+Logo Logo.qml

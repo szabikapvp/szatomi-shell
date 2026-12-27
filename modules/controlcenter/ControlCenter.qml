@@ -342,7 +342,7 @@ PanelWindow {
                         visible: root.view == "page"
                         spacing: Settings.space2
                         Button { id: arrow; tone: Colors.ground; glyph: "arrow-left"; tip: "Back"; onClicked: root.back() }
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; tone: Colors.ground; text: root.page == "load" ? "Processor and memory" : Launcher.schemaPages.find(page => page.id == root.page)?.name ?? "" }
+                        StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; tone: Colors.ground; text: root.page == "load" ? "Processor and memory" : Settings.schema.pages.find(page => page.id == root.page)?.name ?? "" }
                     }
 
                     Results {

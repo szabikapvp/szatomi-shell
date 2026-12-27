@@ -53,12 +53,12 @@ var pages = [
 
 var entries = [
     // THEME
-    { key: "dark", value: true, page: "theme", group: "Colors", label: "Mode", type: "choice", options: pick({ value: false, text: "Light" }, { value: true, text: "Dark" }) },
-    { key: "accent", value: "#d71921", page: "theme", group: "Colors", label: "Accent", description: "What is live, today and the control center button. Errors stay red.", type: "color" },
+    { key: "dark", value: true, page: "theme", group: "Colors", label: "Mode", type: "choice", drawn: true, options: pick({ value: false, text: "Light", draw: { dark: false } }, { value: true, text: "Dark", draw: { dark: true } }) },
+    { key: "accent", value: "#d71921", page: "theme", group: "Colors", label: "Accent", description: "What is live, today and the control center button. Errors stay red.", type: "color", colors: ["#d71921", "#e2622b", "#c98a00", "#1f8a4c", "#1d6fd1", "#7a4bd6", "#c2408f", "#6b6a66"] },
     { key: "themeApps", value: true, page: "theme", group: "Colors", label: "Other apps follow", description: "Files, the terminal and GTK apps get the same colors and font.", type: "bool" },
     { key: "scale", value: 100, page: "theme", group: "Size", label: "Size", description: "Makes everything in the shell larger or smaller.", type: "choice", options: pick(...[75, 100, 125, 150, 175, 200].map(value => ({ value: value, text: value + "%" }))) },
     { key: "textScale", value: 100, page: "theme", group: "Size", label: "Text", type: "choice", options: pick(...[100, 115, 130, 150].map(value => ({ value: value, text: value + "%" }))) },
-    { key: "corners", value: "normal", page: "theme", group: "Shape", label: "Corners", type: "choice", options: pick({ value: "small", text: "Small" }, { value: "normal", text: "Normal" }, { value: "large", text: "Large" }) },
+    { key: "corners", value: "normal", page: "theme", group: "Shape", label: "Corners", type: "choice", drawn: true, options: pick({ value: "small", text: "Small", draw: { corner: 0.5 } }, { value: "normal", text: "Normal", draw: { corner: 1 } }, { value: "large", text: "Large", draw: { corner: 1.3 } }) },
     { key: "dimWindows", value: true, page: "theme", group: "Windows", label: "Darken other windows", description: "Windows you aren't using get darker.", type: "bool" },
     { key: "titleBars", value: true, page: "theme", group: "Windows", label: "Title bars on floating windows", type: "bool" },
     { key: "pointerSize", value: 24, page: "theme", group: "Pointer", label: "Pointer size", type: "choice", options: pick(16, 24, 32, 48) },
@@ -75,7 +75,7 @@ var entries = [
     { key: "brightnessMin", value: 5, page: "displays", label: "Lowest brightness", type: "int", min: 1, max: 30, hidden: true },
 
     // BAR
-    { key: "barPosition", value: "bottom", page: "bar", group: "Place", label: "Position", type: "choice", options: pick({ value: "bottom", text: "Bottom" }, { value: "top", text: "Top" }) },
+    { key: "barPosition", value: "bottom", page: "bar", group: "Place", label: "Position", type: "choice", drawn: true, options: pick({ value: "top", text: "Top", draw: { top: true } }, { value: "bottom", text: "Bottom", draw: { top: false } }) },
     { key: "barFloating", value: false, page: "bar", group: "Place", label: "Floating", description: "Leaves a little space between the bar and the edge of the screen.", type: "bool" },
     { key: "barEverywhere", value: false, page: "bar", group: "Place", label: "On every display", description: "Otherwise it is only on the main one.", type: "bool" },
     { key: "barMusic", value: true, page: "bar", group: "What it shows", label: "Music", type: "bool" },
@@ -154,6 +154,9 @@ var entries = [
     shortcut("shortcutDisplays", "SUPER + O", "desktop", "Displays"),
     shortcut("shortcutLock", "SUPER + L", "lock-closed", "Lock"),
     shortcut("shortcutPower", "SUPER + ESCAPE", "power", "Power menu"),
+
+    // APPS THAT START BY THEMSELVES
+    { key: "autostart", value: [], page: "autostart", label: "Apps", type: "data", hidden: true },
 
     // DATE AND TIME
     { key: "timeFormat", value: "HH:mm", page: "datetime", group: "Clock", label: "Time", type: "choice", options: pick({ value: "HH:mm", text: "21:45" }, { value: "h:mm AP", text: "9:45 PM" }) },
