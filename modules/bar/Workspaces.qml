@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Hyprland
 
 import qs.components
@@ -15,40 +16,65 @@ Item {
     readonly property var used: Hyprland.workspaces.values.filter(space => space.id > 0 && space.toplevels.values.length > 0).map(space => space.id)
     readonly property int last: Math.max(1, current, ...used)
 
+    // What each square should be: how wide from 0 to 1, whether it's there, and how strong. All of them move with one
+    // value, so what one gives the other gets, and the spaces between them never change
+    readonly property var goal: Array.from({ length: last }, (_, i) => [i + 1 == current ? 1 : 0, 1, i + 1 == current || used.includes(i + 1) ? 1 : 0.14])
+    property var from: []
+    property var to: []
+    property real part: 1
+    function look(i) {
+        const a = from[i] ?? [0, 0, 0], b = to[i] ?? [0, 0, 0]
+        return a.map((value, k) => value + (b[k] - value) * part)
+    }
+    Component.onCompleted: { from = goal; to = goal }
+    onGoalChanged: {
+        if (to.length == 0 || JSON.stringify(goal) == JSON.stringify(to)) return
+        const now = Array.from({ length: Math.max(from.length, to.length) }, (_, i) => look(i))
+        moves.stop()
+        part = 0
+        from = now
+        to = goal
+        moves.start()
+    }
+    Anim { id: moves; target: root; property: "part"; from: 0; to: 1; onFinished: root.from = root.to }
+
     function go(id) { Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`) }
 
-    implicitWidth: row.width
+    // Where a square starts, all counted from the same moment
+    readonly property int space: Settings.px(6)
+    readonly property int small: Settings.dot(8)
+    readonly property int wide: Settings.dot(22)
+    function size(i) { const now = look(i); return small * now[1] + (wide - small) * now[0] }
+    function start(i) { let x = 0; for (let k = 0; k < i; k++) x += size(k) + space; return x }
+
+    implicitWidth: start(squares.count)
     implicitHeight: Settings.control
 
-    Row {
-        id: row
-        Repeater {
-            model: root.last
+    Repeater {
+        id: squares
+        // Those that go stay until they are gone
+        model: ScriptModel { values: Array.from({ length: Math.max(root.from.length, root.to.length) }, (_, i) => i + 1) }
 
-            // The space around a square belongs to it, so it's easy to hit
-            Pressable {
-                id: space
-                required property int index
-                readonly property int number: index + 1
-                readonly property bool on: number == root.current
-                focusPolicy: Qt.NoFocus
-                tip: "Workspace " + number
-                width: square.width + Settings.px(6)
-                height: Settings.control
-                onClicked: root.go(number)
-                Behavior on width { Anim {} }
+        // The space around a square belongs to it, so it's easy to hit
+        Pressable {
+            id: one
+            required property int modelData
+            focusPolicy: Qt.NoFocus
+            tip: "Workspace " + modelData
+            x: root.start(modelData - 1)
+            width: root.size(modelData - 1) + root.space
+            height: Settings.control
+            onClicked: root.go(modelData)
 
-                contentItem: Item {
-                    Rectangle {
-                        id: square
-                        anchors.centerIn: parent
-                        width: Settings.dot(space.on ? 22 : 8)
-                        height: Settings.dot(8)
-                        radius: Settings.radiusMark
-                        color: Colors.text
-                        opacity: space.on || root.used.includes(space.number) ? 1 : 0.14
-                        Behavior on width { Anim {} }
-                    }
+            contentItem: Item {
+                Rectangle {
+                    x: Math.floor(root.space / 2)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: one.width - root.space
+                    height: root.small
+                    radius: Settings.radiusMark
+                    color: Colors.text
+                    opacity: root.look(one.modelData - 1)[2]
                 }
             }
         }
