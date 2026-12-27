@@ -16,6 +16,10 @@ Singleton {
     property string kind: ""
     property string mode: "area"
     property bool ready: false
+    // What is on the screen now. One value, so no tool is there for a moment while the others change
+    readonly property string shown: ready ? kind : ""
+    // Whatever was open would keep the pointer. It's in the picture, so it can close
+    onShownChanged: if (shown != "") Panels.close()
     property int stamp: 0
     // The display with the keyboard and the toolbar
     property string display: ""

@@ -137,7 +137,7 @@ PanelWindow {
         // says how large the area is
         Rectangle {
             id: tools
-            readonly property int edge: Settings.bar + Settings.barGap * 2 + Settings.space3
+            readonly property int edge: Settings.bar + Settings.barGap + Settings.space3
             readonly property int far: parent.height - height - Settings.space3
             readonly property int below: root.chosen.y + root.chosen.height + Settings.space3 + (across.under ? across.height + Settings.space2 : 0)
             readonly property int above: root.chosen.y - height - Settings.space3 - (across.over ? Settings.px(24) : 0)

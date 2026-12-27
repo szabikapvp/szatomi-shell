@@ -64,6 +64,7 @@ Singleton {
             onRead: line => {
                 if (line == "lock") Locker.lock(true)
                 else if (line == "sleep") {
+                    Devices.rest()
                     root.asked = true
                     if (!Locker.foreign) Locker.lock(true)
                     root.answer()

@@ -22,7 +22,7 @@ ShellRoot {
     id: shell
 
     // Services nobody else asks for, which have to run from the start
-    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted, Clipboard.entries, Passwords.flow, Sharing.active, Scene.phase, Locker.locked, Idle.awake]
+    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted, Clipboard.entries, Passwords.flow, Sharing.active, Scene.phase, Devices.known, Locker.locked, Idle.awake]
     Component.onCompleted: Autostart.run()
 
     readonly property var barScreens: Quickshell.screens.filter(screen => Settings.barEverywhere || screen.name == Displays.mainScreen?.name)
@@ -101,11 +101,11 @@ ShellRoot {
     // TOOLS
 
     Variants {
-        model: Capture.ready && Capture.kind != "color" ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
+        model: ["shot", "record"].includes(Capture.shown) ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
         Selector {}
     }
     Variants {
-        model: Capture.ready && Capture.kind == "color" ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
+        model: Capture.shown == "color" ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
         ColorPicker {}
     }
     LazyLoader { active: Capture.waiting != null; Corner {} }

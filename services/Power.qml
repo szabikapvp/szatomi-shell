@@ -40,11 +40,13 @@ Singleton {
 
     // They come back with the pointer or a key
     function displaysOff() {
+        Devices.rest()
         if (test) console.log("displays off, not done in a test")
         else Quickshell.execDetached(["hyprctl", "eval", `hl.dispatch(hl.dsp.dpms({ action = "off" }))`])
     }
 
     function displaysOn() {
+        Devices.wake()
         if (test) console.log("displays on, not done in a test")
         else Quickshell.execDetached(["hyprctl", "eval", `hl.dispatch(hl.dsp.dpms({ action = "on" }))`])
     }

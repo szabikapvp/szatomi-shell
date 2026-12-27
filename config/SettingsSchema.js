@@ -110,7 +110,7 @@ var entries = [
     sound("Screenshot", "A screenshot"),
     sound("Charger", "The charger"),
     sound("LowBattery", "A low battery"),
-    sound("Devices", "Devices"),
+    sound("Devices", "A device coming or going"),
     sound("Recording", "Recording"),
     sound("Lock", "Locking and unlocking"),
     sound("Startup", "Startup"),

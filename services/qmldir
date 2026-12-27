@@ -27,6 +27,7 @@ singleton Updates Updates.qml
 singleton Clock Clock.qml
 singleton Live Live.qml
 singleton Keyboard Keyboard.qml
+singleton Devices Devices.qml
 singleton Disk Disk.qml
 singleton Servers Servers.qml
 singleton Notes Notes.qml
