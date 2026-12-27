@@ -20,14 +20,13 @@ PanelWindow {
     readonly property int edge: Settings.barGap + Settings.bar + away
     readonly property int most: height - edge - away
 
+    // Asks Panels itself, because `open` may not have followed yet. Closing looks for the button again, it may have moved
     function update() {
-        if (!open) return
-        from = bar.rectOf(Panels.open)
-        page = Panels.open
+        if (Panels.display == bar.display && pages[Panels.open] !== undefined) page = Panels.open
+        if (page != "") from = bar.rectOf(page)
     }
     property rect from
-    onOpenChanged: update()
-    Connections { target: Panels; function onOpenChanged() { root.update() } }
+    Connections { target: Panels; function onOpenChanged() { root.update() } function onDisplayChanged() { root.update() } }
 
     screen: bar.screen
     visible: grow.showing

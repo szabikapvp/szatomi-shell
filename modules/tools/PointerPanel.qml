@@ -54,7 +54,6 @@ PanelWindow {
         id: grow
         anchors.fill: parent
         open: root.open
-        bounces: false
         ring: Settings.ring
         from: Qt.rect(root.pointer.x, root.pointer.y, 1, 1)
         onShowingChanged: if (!showing && root.placed && !root.open) root.finished()

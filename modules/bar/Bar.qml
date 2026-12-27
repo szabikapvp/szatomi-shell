@@ -19,14 +19,13 @@ PanelWindow {
     readonly property bool covered: Fullscreen.active(screen)
 
     // Where a menu grows out of: its button, in the coordinates of the screen
-    readonly property var buttons: ({ time: clock, battery: battery, volume: volume, network: network, control: control })
+    readonly property var buttons: ({ time: clock, battery: battery, volume: volume, network: network, music: music, control: control })
 
     function rectOf(name) {
-        const button = buttons[name]
-        if (!button) return Qt.rect(width / 2, 0, 1, 1)
-        const at = button.mapToItem(null, 0, 0)
+        // By its middle, which stays where it is while the button is pressed and a little smaller
+        const button = buttons[name], at = button.mapToItem(null, button.width / 2, button.height / 2)
         const top = Settings.barOnTop ? Settings.barGap : screen.height - height - Settings.barGap
-        return Qt.rect(at.x + Settings.barGap, at.y + top, button.width, button.height)
+        return Qt.rect(at.x - button.width / 2 + Settings.barGap, at.y - button.height / 2 + top, button.width, button.height)
     }
 
     screen: modelData

@@ -4,8 +4,8 @@ import qs.config
 import qs.utils
 
 // The button turns into the panel. It starts with the place, size and corners of `from` and grows to `goal`, both in
-// this item's coordinates. What's inside keeps its size and is uncovered. Closing is the same backwards, faster and
-// without a bounce. A new goal while it's open slides the same panel over. With less movement it fades in where it is
+// this item's coordinates. What's inside keeps its size and is uncovered. Closing is the same backwards and faster.
+// Nothing this large bounces, only what a hand threw. A new goal while it's open slides the same panel over. With less movement it fades in where it is
 Item {
     id: root
 
@@ -17,8 +17,6 @@ Item {
     // The cream ring that keeps a white panel visible over a window
     property int ring: 0
     property bool open: false
-    // Only large panels bounce on the way in
-    property bool bounces: true
     default property alias content: inside.data
     property alias box: box
 
@@ -30,8 +28,9 @@ Item {
 
     Spring {
         id: part
-        to: root.open ? 1 : 0
-        kind: root.open ? (root.bounces ? "bounce" : "panel") : "panelClose"
+        // A window that was just made has no size yet, and its places would be wrong
+        to: root.open && root.width > 0 && root.height > 0 ? 1 : 0
+        kind: root.open ? "panel" : "panelClose"
         epsilon: 0.002
     }
 
@@ -54,7 +53,7 @@ Item {
     }
 
     component Side: Spring {
-        kind: root.landing || (root.bounces ? "bounce" : "panel")
+        kind: root.landing || "panel"
         instant: Settings.still || part.value == 0
         onSettled: if (!root.held && !left.running && !up.running) root.landing = ""
     }
