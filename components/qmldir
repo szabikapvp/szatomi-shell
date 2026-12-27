@@ -47,3 +47,4 @@ Drawings Drawings.qml
 Logo Logo.qml
 Cipher Cipher.qml
 PasswordField PasswordField.qml
+WallpaperPicture WallpaperPicture.qml

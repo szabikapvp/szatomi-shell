@@ -45,3 +45,6 @@ singleton Spaces Spaces.qml
 singleton Clipboard Clipboard.qml
 singleton Passwords Passwords.qml
 singleton Sharing Sharing.qml
+singleton Scene Scene.qml
+singleton Locker Locker.qml
+singleton Idle Idle.qml

@@ -2,6 +2,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Services.UPower
 
 import qs.config
@@ -19,6 +21,18 @@ Singleton {
         logout: ["hyprctl", "dispatch", "hl.dsp.exit()"]
     })
 
+    // Not every computer lets the system restart into it
+    property bool hasFirmware: false
+    Process {
+        running: true
+        command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanRebootToFirmwareSetup"]
+        stdout: StdioCollector { onStreamFinished: root.hasFirmware = /"(yes|challenge)"/.test(text) }
+    }
+
+    // What would be lost. Editors put a mark in the title of a window with changes that aren't saved
+    readonly property int unsaved: Hyprland.toplevels.values.filter(window => /^\s*[*●•]|[*●•]\s*$| [●•] /.test(window.title ?? "")).length
+    readonly property string warning: Live.recording ? "The screen is being recorded." : unsaved == 1 ? "1 file isn't saved." : unsaved > 1 ? unsaved + " files aren't saved." : ""
+
     function run(action) {
         if (test) console.log("power action, not run in a test:", action)
         else Quickshell.execDetached(commands[action])
@@ -28,6 +42,11 @@ Singleton {
     function displaysOff() {
         if (test) console.log("displays off, not done in a test")
         else Quickshell.execDetached(["hyprctl", "eval", `hl.dispatch(hl.dsp.dpms({ action = "off" }))`])
+    }
+
+    function displaysOn() {
+        if (test) console.log("displays on, not done in a test")
+        else Quickshell.execDetached(["hyprctl", "eval", `hl.dispatch(hl.dsp.dpms({ action = "on" }))`])
     }
 
     // PROFILES

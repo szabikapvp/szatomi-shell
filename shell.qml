@@ -1,3 +1,4 @@
+//@ pragma ShellId szatomi
 //@ pragma IconTheme Adwaita
 //@ pragma UseQApplication
 
@@ -11,18 +12,24 @@ import "modules/bar"
 import "modules/barmenu"
 import "modules/controlcenter"
 import "modules/settings"
+import "modules/lock"
 import "modules/tools"
+import "modules/wallpaper"
 
 ShellRoot {
     id: shell
 
     // Services nobody else asks for, which have to run from the start
-    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted, Clipboard.entries, Passwords.flow, Sharing.active]
+    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted, Clipboard.entries, Passwords.flow, Sharing.active, Scene.phase, Locker.locked, Idle.awake]
     Component.onCompleted: Autostart.run()
 
     readonly property var barScreens: Quickshell.screens.filter(screen => Settings.barEverywhere || screen.name == Displays.mainScreen?.name)
 
     LazyLoader { active: Power.test; source: "tests/ipc.qml" }
+
+    Variants { id: wallpapers; model: Quickshell.screens; Background {} }
+    Startup { wallpaper: wallpapers.instances.length > 0 && wallpapers.instances.every(one => one.ready) }
+    Variants { model: Scene.phase == "" ? [] : Quickshell.screens; ScreenSquares {} }
 
     // The bar of each display, by its name
     property var bars: ({})
@@ -104,6 +111,10 @@ ShellRoot {
         property string page: "clipboard"
         ClipboardPanel { page: clipboard.page; onFinished: clipboard.active = false }
     }
+    Variants { model: Idle.screensaver ? Quickshell.screens : []; ScreensaverWindow {} }
+    LazyLoader { id: power; PowerMenu { onFinished: power.active = false } }
+    // Locked with its shortcut while the menu is open, it wouldn't be wanted afterwards
+    Connections { target: Locker; function onLockedChanged() { if (Locker.locked) power.active = false } }
     LazyLoader { active: Passwords.flow != null; PasswordPrompt {} }
     LazyLoader { active: Sharing.request != null; SharePrompt {} }
     LazyLoader { id: overview; Overview { onFinished: overview.active = false } }
@@ -121,6 +132,8 @@ ShellRoot {
                 if (clipboard.active) clipboard.item.leave()
                 else { clipboard.page = action; clipboard.active = true }
             }
+            else if (action == "lock") Locker.lock(false)
+            else if (action == "power") power.active = !power.active
             else if (action == "overview") overview.active = !overview.active
             else if (action == "settings") shell.openSettings("")
             else if (Settings.schema.pages.some(one => one.id == action) && action != "wallpaper" && action != "power" && action != "lock") shell.openSettings(action)

@@ -157,6 +157,8 @@ QtObject {
         action: { font: Szatomi.textAction, line: 18 },
         label: { font: Szatomi.textLabel, line: 16 },
         num: { font: Szatomi.textNum, line: 44 },
+        // Only on the lock screen
+        clock: { font: Qt.font({ family: "Geist", pixelSize: 168, weight: 500, letterSpacing: -10 }), line: 130 },
         numLg: { font: Szatomi.textNumLg, line: 66 },
         numXl: { font: Szatomi.textNumXl, line: 80 },
         mono: { font: Szatomi.textMono, line: 18 },
@@ -175,6 +177,7 @@ QtObject {
     readonly property bool fades: lessMotion && !powerSaver
     readonly property real motionFactor: ({ slow: 1.5, normal: 1, fast: 0.67 })[animationSpeed]
     readonly property int colorTime: powerSaver ? 0 : Math.round(Szatomi.motionColor * motionFactor)
+    readonly property int squaresTime: Math.round(575 * motionFactor)
     readonly property int fadeTime: fades ? Szatomi.motionReduced : 0
 
     readonly property var springs: ({
@@ -204,6 +207,8 @@ QtObject {
 
     readonly property list<string> terminal: ["kitty", "-e"]
     readonly property string home: Quickshell.env("HOME")
+    // For what is only true while this desktop runs. Two desktops at once don't get in each other's way
+    readonly property string runtime: `${Quickshell.env("XDG_RUNTIME_DIR")}/szatomi-${(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "0").split("_").pop()}`
     // A finger or mouse has to move this far before it drags
     readonly property int dragDistance: px(4)
     readonly property int holdBoxTime: 500
@@ -249,7 +254,7 @@ QtObject {
 
     readonly property var schema: ({ entries: Schema.entries, find: Schema.find, pages: Schema.pages })
 
-    readonly property FileView store: FileView {
+    readonly property FileView saving: FileView {
         id: file
 
         path: Quickshell.statePath("config.json")
@@ -309,7 +314,14 @@ QtObject {
         return Schema.sanitize(entry, own) ?? entry.value
     }
 
+    // Changes that something happens around, by key: a function that gets the change and makes it at the right moment
+    property var around: ({})
     function set(key, newValue) {
+        if (around[key] && newValue !== value(key)) { around[key](() => store(key, newValue)); return true }
+        return store(key, newValue)
+    }
+
+    function store(key, newValue) {
         const entry = Schema.find(key)
         const safe = entry ? Schema.sanitize(entry, newValue) : undefined
         if (safe === undefined) return false

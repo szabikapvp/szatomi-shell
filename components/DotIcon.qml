@@ -10,7 +10,9 @@ Canvas {
     property int size: 144
     property color ink: Colors.text
     readonly property int grid: 18
-    readonly property int cell: Settings.dot(size / grid)
+    // The size of a cell in real pixels, for wallpapers
+    property int fine: 0
+    readonly property int cell: fine > 0 ? fine : Settings.dot(size / grid)
     // A quarter of a cell stays empty
     readonly property int gap: Math.max(1, Math.round(cell / 4))
     property var dots: []

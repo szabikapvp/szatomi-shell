@@ -52,6 +52,21 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **Your servers** are edited on the control center page. The list is empty at first.
 - **A shortcut that is taken** says who has it below its name, and keeps listening.
 
+## 24 Lock and power: missing or decided while building
+
+- **The words of the power menu** are 66 px as the text says. The picture shows them larger.
+- **Unsaved files** are guessed from the titles of the windows, no program says it. A running recording is said too.
+- **"Restart into BIOS"** is only there when the computer can do it.
+- **A password that isn't finished** is forgotten after 30 seconds, and Esc brings the clock back at once.
+- **Caps lock** is said in a box above the password.
+- **What the computer says about the password,** like how long an account is locked, is shown as it says it.
+- **On a narrow or enlarged screen** the box with the music goes to the top, and away while a password is typed.
+- **The screensaver stays** over the lock screen until someone comes.
+- **A recording or a shared screen** keeps the computer awake, like a video does.
+- **The names on the login screen** are only there when more than one person can log in. Another session is chosen by clicking its name.
+- **The squares at startup** stand for the wallpaper, the displays and the programs. What is missing is said after 2 seconds, and after 10 the desktop comes anyway.
+- **Startup is shown once** after logging in, not when only the shell starts again.
+
 ## 25 Tools: missing or decided while building
 
 - **The clipboard opens at the pointer.** On Wayland no program is told where the text cursor of another one is.

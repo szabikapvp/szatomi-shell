@@ -89,6 +89,11 @@ hl.config({
         force_default_wallpaper = 0,
         -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo = true,
+        -- If the lock screen ever crashes, a new one may take its place. Without this only another terminal opens it
+        allow_session_lock_restore = true,
+        -- A display that is off comes back with any movement or key
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
         -- If true disables the random hyprland logo / anime girl background. :(
     },
 })
@@ -216,7 +221,6 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 -- CUSTOM
 
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + " .. "L", hl.dsp.exec_cmd("hyprlock"))
 
 --#############################
 
