@@ -41,6 +41,7 @@ if [ -f "$own/login-wallpaper" ]; then
 fi
 [ -f "$own/login-keyboard.lua" ] && install -o greeter -g greeter -m 600 "$own/login-keyboard.lua" "$saved/keyboard.lua"
 printf 'hl.env("XCURSOR_THEME", "%s")\n' "$pointer" > "$saved/pointer.lua"
+[ $pointer != macOS ] || echo 'hl.config({ misc = { background_color = "0xffefeeea" } })' >> "$saved/pointer.lua"
 chown greeter:greeter "$saved/pointer.lua"
 
 # What was there before, for off.sh. Only the first time, so running this twice doesn't lose it

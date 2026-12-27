@@ -83,7 +83,9 @@ if [ -z "$links" ]; then
         install gpu-screen-recorder
     fi
     if [ -n "$(missing "${phone[@]}")" ] && ask "KDE Connect, to share files and the clipboard with a phone?"; then install "${phone[@]}"; fi
-    if [ -n "$(missing "${boot[@]}")" ] && ask "Plymouth, a picture instead of text while the computer starts? It needs a change of the boot settings by hand."; then install "${boot[@]}"; fi
+    # Alone, Plymouth prints warnings of the kernel in yellow, so it's only offered where login/boot-on.sh can finish it
+    if ! grep -qs /etc/kernel/cmdline_fb /usr/lib/kernel/install.d/90-loaderentry-fallback.install; then note "The logo while the computer starts needs systemd-boot with dracut as EndeavourOS sets it up. That isn't here, so it stays as it is."
+    elif [ -n "$(missing "${boot[@]}")" ] && ask "The logo instead of text while the computer starts? It installs Plymouth, and you switch it on yourself afterwards."; then install "${boot[@]}"; fi
 
     if [ -z "$try" ]; then
         still=$(missing "${wanted[@]}" | paste -sd' ')
@@ -202,4 +204,7 @@ fi
 say "Done"
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then note "Log out and in again to start the shell."
 else note "Choose Hyprland on the login screen to start it."; fi
+if has plymouth && [ ! -d /var/lib/szatomi-boot ] && grep -qs /etc/kernel/cmdline_fb /usr/lib/kernel/install.d/90-loaderentry-fallback.install; then
+    note "The logo while the computer starts: sudo $here/login/boot-on.sh"
+fi
 note "To take it off again: bash $here/install/uninstall.sh"

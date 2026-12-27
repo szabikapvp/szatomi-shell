@@ -1,7 +1,7 @@
 -- The desktop under the login screen. Nothing runs in it but the login screen itself
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 hl.config({
-    misc = { disable_hyprland_logo = true, force_default_wallpaper = 0, background_color = "0x000000", disable_watchdog_warning = true },
+    misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "0x000000", disable_watchdog_warning = true },
     animations = { enabled = false },
     -- Nothing here needs X, and starting it takes time
     xwayland = { enabled = false },
@@ -16,7 +16,7 @@ hl.env("XDG_STATE_HOME", "/var/lib/szatomi-login")
 hl.env("XDG_CACHE_HOME", "/var/lib/szatomi-login/cache")
 -- Qt would start the portals and wait for them
 hl.env("QT_NO_XDG_DESKTOP_PORTAL", "1")
--- The keyboard language of whoever switched it on, and the pointer for light mode
+-- The keyboard language of whoever switched it on, and the pointer and the ground for light mode
 pcall(dofile, "/var/lib/szatomi-login/keyboard.lua")
 pcall(dofile, "/var/lib/szatomi-login/pointer.lua")
 hl.on("hyprland.start", function()

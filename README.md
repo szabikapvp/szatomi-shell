@@ -61,6 +61,7 @@ hl.config({ input = { kb_layout = "us" } })
 - **The assistant** runs on your own computer with Ollama. Nothing is downloaded before you press "Get the assistant".
 - **The autoclicker and the title bars** of floating windows come from a small Hyprland plugin in `services/plugin`. It is built on your computer when you log in, and again after an update of Hyprland. Then it is there from the next login on. Everything else works without it.
 - **The login screen** isn't switched on by the installer. With greetd installed, `sudo ~/.config/quickshell/login/on.sh` does it, and `off.sh` beside it goes back.
+- **The logo while the computer starts** isn't switched on by the installer either. It needs Plymouth and systemd-boot with dracut, as EndeavourOS sets it up. `sudo ~/.config/quickshell/login/boot-on.sh` does it, and stops without changing anything on other computers. The fallback entry in the boot menu stays as it was, Esc shows the text, and `boot-off.sh` goes back. After changing between light and dark for the login screen, run it again.
 - **What your computer doesn't have**, like a battery or Bluetooth, doesn't show up.
 - **If the lock screen ever fails**, press `Ctrl Alt F3`, log in, and run `~/.config/quickshell/scripts/lock-help.sh`.
 

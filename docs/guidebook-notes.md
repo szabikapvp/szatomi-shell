@@ -124,3 +124,13 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **The password prompt was closed:** nothing more is installed, also not the shell, and no notification.
 - **Files of the shell changed by hand** are never overwritten. The update of the shell stops and says why.
 - **The installer** has no look in the guidebook. It is plain text in the terminal, red only for what failed.
+
+## 24 Startup, before the login screen: missing or decided while building
+
+- **The row** follows how far the start is, by how long the last ones took. It has no number and no percent.
+- **The gray line** comes after 5 seconds without anything new. It says what is waited for: checking the disk, the network, a device, or only "Still starting".
+- **The password of a disk** takes the place of the squares. The letters are signs that keep changing, as on the lock screen.
+- **Shutting down** shows the logo alone. The guidebook only describes the start.
+- **Sizes** go in five steps by the display, and on a laptop by how close the pixels of its own display are.
+- **Light mode** has a short black moment before the login screen, while Hyprland takes over the display. In dark mode it can't be seen.
+- **Text** is behind Esc. A start that fails leaves the logo by itself, and the fallback entry never has it.

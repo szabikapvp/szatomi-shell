@@ -15,6 +15,10 @@ done < <(echo "$here.old"; cat "$state/older" 2> /dev/null || true)
 [ -f "$state/replaced" ] || [ -n "$older" ] || { echo "The installer wasn't used on this computer." >&2; exit 1; }
 if [ "${1:-}" != --yes ]; then read -rp "Take the szatomi shell off and bring back your old settings? [y/N] " answer; [[ $answer == [yY]* ]] || exit 0; fi
 
+if [ -d /var/lib/szatomi-boot ]; then
+    echo "The logo while the computer starts is still switched on. This first: sudo $here/login/boot-off.sh" >&2
+    exit 1
+fi
 if systemctl is-enabled --quiet greetd.service 2> /dev/null && [ -d /var/lib/szatomi-login ]; then
     echo "The login screen is still szatomi's. This first: sudo $here/login/off.sh" >&2
     exit 1

@@ -155,7 +155,7 @@ AppWindow {
                                 onClicked: Timers.setAlarm(modelData.id, modelData.next == 0)
                                 StyledText { visible: row.modelData.next > 0; anchors.verticalCenter: parent.verticalCenter; quiet: true; text: "in " + Timers.lengthText(Math.max(1, Math.ceil((row.modelData.next - Clock.now) / 60000))) }
                                 Button { anchors.verticalCenter: parent.verticalCenter; visible: row.lit || hovered; focusPolicy: Qt.NoFocus; small: true; kind: "quiet"; glyph: "delete"; tip: "Delete"; onClicked: Timers.removeAlarm(row.modelData.id) }
-                                Switch { anchors.verticalCenter: parent.verticalCenter; focusPolicy: Qt.NoFocus; on: row.modelData.next > 0; onToggle: Timers.setAlarm(row.modelData.id, row.modelData.next == 0) }
+                                Switch { Accessible.name: "Alarm at " + row.text; anchors.verticalCenter: parent.verticalCenter; focusPolicy: Qt.NoFocus; on: row.modelData.next > 0; onToggle: Timers.setAlarm(row.modelData.id, row.modelData.next == 0) }
                             }
                         }
                         StyledText { visible: Timers.alarms.length == 0; x: Settings.padding; height: Settings.row; quiet: true; text: "No alarms yet." }

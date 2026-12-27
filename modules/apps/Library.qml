@@ -249,7 +249,7 @@ FocusScope {
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             quiet: true
-            text: root.search != "" ? "Nothing found." : !Music.scanned ? "Looking for songs." : root.opened == "favorites" ? "The heart of a song puts it here." : root.own ? "Right click a song to add it." : `No songs in ${Settings.musicFolder.replace(Settings.home, "~")} yet.`
+            text: root.search != "" ? "Nothing found." : !Music.scanned ? "Looking for songs." : root.opened == "favorites" ? "The heart of a song puts it here." : root.own ? "Right click a song to add it." : `No songs in the folder ${Settings.musicFolder.split("/").filter(part => part != "").pop() ?? ""} yet.`
         }
         Button { visible: root.search == "" && Music.scanned && root.opened == ""; anchors.horizontalCenter: parent.horizontalCenter; text: "Choose the folder"; onClicked: Panels.settings("audio") }
     }

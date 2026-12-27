@@ -20,6 +20,7 @@ MenuPage {
     }
 
     StyledText { visible: Network.ethernet; text: "Connected with a cable." }
+    StyledText { visible: !Network.ethernet && !Network.hasWifi; quiet: true; text: "No network cable is plugged in." }
     StyledText { visible: Network.hasWifi && !Network.wifiEnabled; quiet: true; text: "Wi-Fi is off." }
     StyledText { visible: Network.wifiEnabled && root.networks.length == 0 && !Network.wifiScanning; quiet: true; text: "No networks around you." }
 

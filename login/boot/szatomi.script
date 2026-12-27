@@ -1,0 +1,143 @@
+# The start of the computer: the logo in the middle, 16 squares under it that fill up, a gray line when something takes
+# long. A disk with a password asks for it in the place of the squares
+Window.SetBackgroundTopColor(GROUND);
+Window.SetBackgroundBottomColor(GROUND);
+
+# How large everything is, by the size of the display. Always whole pixels
+wide = Window.GetWidth() / 1920;
+high = Window.GetHeight() / 1080;
+part = wide;
+if (high < part) part = high;
+size = 10;
+if (part >= 1.4) size = 15;
+if (part >= 1.9) size = 20;
+if (part >= 2.8) size = 30;
+if (part >= 3.8) size = 40;
+# The built-in display of a laptop, by how close its pixels are. Plymouth can't tell that here, so boot-on.sh fills it in
+if (Window.GetWidth() == PANELWIDE && Window.GetHeight() == PANELHIGH) size = PANELSIZE;
+fun px(n) { return Math.Int(n * size / 10); }
+fun picture(name) { return Image(name + "-" + size + ".png"); }
+fun middle(image) { return Math.Int((Window.GetWidth() - image.GetWidth()) / 2); }
+
+logo.image = picture("logo");
+top = Math.Int((Window.GetHeight() - px(55 + 48 + 8)) / 2);
+row = top + px(55 + 48);
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(middle(logo.image), top, 1);
+
+# The row
+on = Image("on.png").Scale(px(8), px(8));
+off = Image("off.png").Scale(px(8), px(8));
+left = Math.Int((Window.GetWidth() - 15 * px(10) - px(8)) / 2);
+filled = 0;
+goal = 0;
+starting = Plymouth.GetMode() == "boot";
+for (i = 0; i < 16; i++) {
+    squares[i] = Sprite(off);
+    squares[i].SetPosition(left + i * px(10), row, 1);
+    squares[i].SetOpacity(starting);
+}
+fun fill(count) {
+    while (filled < count) { squares[filled].SetImage(on); filled++; }
+}
+
+# The gray line, and what is said about a password
+line = Sprite();
+line.SetY(row + px(8 + 24));
+fun say(name) {
+    global.said = name;
+    if (name == "") { line.SetOpacity(0); return; }
+    image = picture(name);
+    line.SetImage(image);
+    line.SetX(middle(image));
+    line.SetOpacity(1);
+}
+said = "";
+asks = 0;
+now = 0;
+since = 0;
+waiting = "start";
+
+fun has(text, part) {
+    for (at = 0; text.CharAt(at); at++) {
+        k = 0;
+        while (part.CharAt(k) && text.CharAt(at + k) == part.CharAt(k)) k++;
+        if (!part.CharAt(k)) return 1;
+    }
+    return 0;
+}
+
+# What starts right now. It is only said when nothing else has come for 5 seconds
+fun status(text) {
+    global.since = now;
+    global.waiting = "start";
+    if (has(text, "fsck")) global.waiting = "check";
+    else if (has(text, "network") || has(text, "NetworkManager")) global.waiting = "network";
+    else if (has(text, ".device") || has(text, "cryptsetup")) global.waiting = "device";
+    if (!asking && said != "") say("");
+}
+Plymouth.SetUpdateStatusFunction(status);
+
+fun progress(time, part) {
+    global.now = time;
+    count = Math.Int(part * 16);
+    if (count > 15) count = 15;
+    global.goal = count;
+    if (starting && !asking && said == "" && time - since > 5) say(waiting);
+}
+Plymouth.SetBootProgressFunction(progress);
+
+# The password. Every letter is a sign that keeps changing
+asking = 0;
+typed = 0;
+tick = 0;
+letters[0] = 0;
+fun ask(prompt, count) {
+    if (!asking) {
+        global.asking = 1;
+        global.asks++;
+        for (i = 0; i < 16; i++) squares[i].SetOpacity(0);
+        if (asks > 1) say("wrong"); else say("password");
+    } else if (count > 0 && said == "wrong") say("password");
+    if (count > 24) count = 24;
+    for (i = count; i < typed; i++) letters[i].SetOpacity(0);
+    global.typed = count;
+    global.tick = 0;
+    draw();
+}
+fun draw() {
+    step = px(20);
+    for (i = 0; i < typed; i++) {
+        if (!letters[i]) letters[i] = Sprite();
+        image = picture("letter" + Math.Int(Math.Random() * 9.99));
+        letters[i].SetImage(image);
+        letters[i].SetPosition(Math.Int((Window.GetWidth() - typed * step) / 2) + i * step, row + px(4) - Math.Int(image.GetHeight() / 2), 2);
+        letters[i].SetOpacity(1);
+    }
+}
+fun normal() {
+    if (!asking) return;
+    global.asking = 0;
+    for (i = 0; i < typed; i++) letters[i].SetOpacity(0);
+    global.typed = 0;
+    for (i = 0; i < 16; i++) squares[i].SetOpacity(starting);
+    say("");
+    global.since = now;
+}
+Plymouth.SetDisplayPasswordFunction(ask);
+Plymouth.SetDisplayQuestionFunction(ask);
+Plymouth.SetDisplayNormalFunction(normal);
+
+fun refresh() {
+    global.tick++;
+    if (tick % 3 == 0 && filled < goal) fill(filled + 1);
+    if (!asking) return;
+    if (tick % 6 == 0) draw();
+    caps = Plymouth.GetCapslockState();
+    if (caps && said == "password") say("caps");
+    if (!caps && said == "caps") say("password");
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun quit() { if (starting) fill(16); }
+Plymouth.SetQuitFunction(quit);
