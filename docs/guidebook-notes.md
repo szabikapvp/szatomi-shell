@@ -7,6 +7,7 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 | 03 Color | Another accent color for people who don't want red | Live things, today, pointers and the control center button take it. Errors and deleting stay red. Accent text is moved lighter or darker until it has 4.5 to 1 |
 | 04 Boxes | Corners in steps | Small is half, large is 1.3 times. A panel around boxes is still counted from the inside out |
 | 05 Space | What is on a title bar besides the name and the button | The name in small body text, muted when the window isn't in use, shortened with dots. The close button is a square as high as the bar, with a hover square inside. Dragging the bar moves the window. The 6 px ring goes around bar and window together. The bar grows with scale and text size, and can be switched off |
+| 20 The desktop | How large a laptop's own display starts | At 100%, also where Hyprland's auto would take 150%. From 180 pixels per inch on, the scale that comes closest to 150 per inch without half pixels. The settings can change it |
 | 05 Space | Programs that draw their own title bar | They keep theirs and don't get a second one |
 | 06 Text | Icons beside text at 1.5 times | They grow with the text. Icons alone in a box don't |
 | 11 Charts | A dial with large text | The number stops growing at 72% of the ring's width, so it never touches the ticks |
