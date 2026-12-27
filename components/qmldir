@@ -1,0 +1,37 @@
+module qs.components
+
+singleton Tooltips Tooltips.qml
+Ascii Ascii.qml
+Block Block.qml
+Button Button.qml
+Check Check.qml
+Dial Dial.qml
+DotChart DotChart.qml
+DotIcon DotIcon.qml
+DotRow DotRow.qml
+Dropdown Dropdown.qml
+Field Field.qml
+FloatRow FloatRow.qml
+FloatWindow FloatWindow.qml
+FocusRing FocusRing.qml
+HoldButton HoldButton.qml
+Icon Icon.qml
+KeyCaps KeyCaps.qml
+MainButton MainButton.qml
+Mark Mark.qml
+Menu Menu.qml
+NumberField NumberField.qml
+Options Options.qml
+Person Person.qml
+Pressable Pressable.qml
+Ruler Ruler.qml
+ScrambleText ScrambleText.qml
+ScrollBar ScrollBar.qml
+Scroller Scroller.qml
+StyledText StyledText.qml
+Switch Switch.qml
+Tabs Tabs.qml
+Tag Tag.qml
+Tooltip Tooltip.qml
+Wait Wait.qml
+Grow Grow.qml

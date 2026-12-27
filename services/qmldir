@@ -17,3 +17,5 @@ singleton Displays Displays.qml
 singleton AutoClicker AutoClicker.qml
 singleton Music Music.qml
 singleton CloseConfirm CloseConfirm.qml
+singleton Sounds Sounds.qml
+singleton Look Look.qml

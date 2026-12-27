@@ -104,8 +104,9 @@ QtObject {
     readonly property int rowTall: line("bodySm") + line("label") + px(10)
     readonly property int tag: line("label") + px(Szatomi.padYXs) * 2
     readonly property int padding: px(Szatomi.padXMd)
-    readonly property int iconSize: px(16)
-    readonly property int iconSizeTitle: px(18)
+    // Icons beside text grow with it
+    readonly property int iconSize: Math.round(16 * textFactor)
+    readonly property int iconSizeTitle: Math.round(18 * textFactor)
     readonly property int iconSizeAlone: px(24)
 
     readonly property int cell: px(Szatomi.cell)

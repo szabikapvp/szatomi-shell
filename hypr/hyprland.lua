@@ -74,15 +74,12 @@ hl.env("HYPRSHOT_DIR", os.getenv("HOME") .. "/Pictures/screenshots")
 
 --####################
 
--- Refer to https://wiki.hyprland.org/Configuring/Variables/
-
--- https://wiki.hyprland.org/Configuring/Variables/#general
+-- Gaps, corners, springs and the darker inactive windows are the szatomi values. The shell changes what the user can
+-- set, like darker windows, while it runs
+dofile(os.getenv("HOME") .. "/.config/quickshell/values/hyprland.lua")
 
 hl.config({
     general = {
-        gaps_in = 1,
-        gaps_out = 2,
-        border_size = 0,
         -- Set to true enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = false,
         -- Please see https://wiki.hyprland.org/Configuring/Tearing/ before you turn this on
@@ -91,63 +88,13 @@ hl.config({
     },
 })
 
--- https://wiki.hyprland.org/Configuring/Variables/#decoration
-
-hl.config({
-    decoration = {
-        rounding = 4,
-        active_opacity = 1.0,
-        inactive_opacity = .85,
-        shadow = {
-            enabled = false,
-        },
-        -- https://wiki.hyprland.org/Configuring/Variables/#blur
-        blur = {
-            enabled = true,
-            size = 5,
-            passes = 1,
-            vibrancy = 0.1696,
-        },
-    },
+-- A floating window gets a solid ring in the color of the ground, so it stands out from the window under it. The shell
+-- sets the color, because it follows light and dark
+hl.window_rule({
+    name = "floating-ring",
+    match = { float = true, fullscreen = false },
+    border_size = 6,
 })
-
-hl.config({
-    animations = {
-        enabled = true,
-    },
-})
-hl.curve("easeOutQuint", {
-    type = "bezier",
-    points = { { 0.23, 1 }, { 0.32, 1 } },
-})
-hl.curve("linear", {
-    type = "bezier",
-    points = { { 0, 0 }, { 1, 1 } },
-})
-hl.curve("almostLinear", {
-    type = "bezier",
-    points = { { 0.5, 0.5 }, { 0.75, 1.0 } },
-})
-hl.curve("quick", {
-    type = "bezier",
-    points = { { 0.15, 0 }, { 0.1, 1 } },
-})
-hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 1.79, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 80%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 80%" })
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.43, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
-hl.animation({ leaf = "fade", enabled = false, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = false, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = false, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = false, speed = 1.94, bezier = "almostLinear", style = "fade" })
 
 -- Ref https://wiki.hyprland.org/Configuring/Workspace-Rules/
 

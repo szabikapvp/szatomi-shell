@@ -11,6 +11,9 @@ T.AbstractButton {
 
     property var tone: Colors.plain
     property real radius: Settings.radiusMd
+    // Name and keys for the tooltip
+    property string tip: ""
+    property var tipKeys: []
     readonly property bool lit: enabled && (hovered || visualFocus)
 
     signal rightClicked(real x, real y)
@@ -21,7 +24,7 @@ T.AbstractButton {
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: implicitContentHeight + topPadding + bottomPadding
 
-    Accessible.name: text
+    Accessible.name: text != "" ? text : tip
 
     scale: down && width > 0 ? 1 - Settings.px(4) / Math.max(width, height) : 1
     Behavior on scale { Anim {} }
@@ -44,4 +47,5 @@ T.AbstractButton {
     }
 
     FocusRing {}
+    Tooltip { text: root.tip; keys: root.tipKeys }
 }
