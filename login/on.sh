@@ -22,15 +22,23 @@ for icons in "$home/.local/share/icons" /usr/local/share/icons /usr/share/icons;
 done
 chown -R root:root "$new"
 chmod -R u=rwX,go=rX "$new"
-[ -d "$place" ] && mv "$place" "$place.old-$(date +%s)"
+[ -d "$place" ] && mv "$place" "$new.old"
 mv "$new" "$place"
+# Only copies of the shell, made by this script
+rm -rf /usr/local/share/.szatomi-login.*.old /usr/local/share/szatomi-login.old-*
 
 state=$saved/quickshell/by-shell/szatomi
 install -d -o greeter -g greeter -m 700 "$saved" "$saved/quickshell" "$saved/quickshell/by-shell" "$state"
 own=$home/.local/state/quickshell/by-shell/szatomi
 [ -f "$own/login.json" ] && install -o greeter -g greeter -m 600 "$own/login.json" "$state/config.json"
 [ -f "$own/login-screens.json" ] && install -o greeter -g greeter -m 600 "$own/login-screens.json" "$state/screens.json"
-[ -f "$own/login-wallpaper" ] && install -o greeter -g greeter -m 600 "$own/login-wallpaper" "$saved/wallpaper"
+# A smaller copy of the wallpaper, because it's blurred anyway and a photo from a camera takes long to open
+if [ -f "$own/login-wallpaper" ]; then
+    small=$(mktemp)
+    runuser -u "$person" -- magick "$own/login-wallpaper[0]" -auto-orient -resize '1920x1920^>' -quality 92 jpg:- > "$small" 2> /dev/null && [ -s "$small" ] || cp "$own/login-wallpaper" "$small"
+    install -o greeter -g greeter -m 600 "$small" "$saved/wallpaper"
+    rm -f "$small"
+fi
 [ -f "$own/login-keyboard.lua" ] && install -o greeter -g greeter -m 600 "$own/login-keyboard.lua" "$saved/keyboard.lua"
 printf 'hl.env("XCURSOR_THEME", "%s")\n' "$pointer" > "$saved/pointer.lua"
 chown greeter:greeter "$saved/pointer.lua"
@@ -46,7 +54,7 @@ cat > /etc/greetd/config.toml <<T
 vt = 1
 
 [default_session]
-command = "Hyprland --config $place/login/hyprland.lua"
+command = "$place/login/start.sh"
 user = "greeter"
 T
 # If it fails three times in a row, a plain text login comes on the same screen instead of a black one
