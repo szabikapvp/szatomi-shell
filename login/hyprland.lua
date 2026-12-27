@@ -1,5 +1,7 @@
 -- The desktop under the login screen. Nothing runs in it but the login screen itself
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- The built in display as large as on the desktop
+pcall(function() dofile("/usr/local/share/szatomi-login/hypr/builtin.lua")("/sys/class/drm/") end)
 hl.config({
     misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0, background_color = "0x000000", disable_watchdog_warning = true },
     animations = { enabled = false },

@@ -15,6 +15,7 @@ id greeter > /dev/null 2>&1 || { echo "The user greeter is missing, it comes wit
 # Its own copy, because the login screen can't look into anyone's home
 new=$(mktemp -d /usr/local/share/.szatomi-login.XXXXXX)
 for part in greeter.qml assets components config fonts login modules services sounds utils values; do [ -e "$shell/$part" ] && cp -r "$shell/$part" "$new/"; done
+mkdir -p "$new/hypr" && cp "$shell/hypr/builtin.lua" "$new/hypr/"
 pointer=macOS-White
 grep -qE '"dark": *false' "$home/.local/state/quickshell/by-shell/szatomi/login.json" 2> /dev/null && pointer=macOS
 for icons in "$home/.local/share/icons" /usr/local/share/icons /usr/share/icons; do

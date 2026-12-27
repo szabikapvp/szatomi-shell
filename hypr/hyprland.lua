@@ -23,6 +23,10 @@ hl.monitor({
     scale = "auto",
 })
 
+-- Hyprland makes everything half again as large from 140 pixels per inch, which most laptops with a normal display have.
+-- The built in display stays at 100% up to 180, and a denser one gets the scale that fits it
+pcall(function() dofile(os.getenv("HOME") .. "/.config/quickshell/hypr/builtin.lua")("/sys/class/drm/") end)
+
 --################
 
 --## AUTOSTART ###
