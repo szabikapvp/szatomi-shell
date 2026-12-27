@@ -22,7 +22,7 @@ Singleton {
     readonly property bool ready: due && entries.length > 0
     onReadyChanged: {
         if (!ready) return
-        due = false
+        Qt.callLater(() => root.due = false)
         for (const id of list) {
             const entry = entries.find(one => one.id == id)
             if (entry) Apps.launch(entry)
