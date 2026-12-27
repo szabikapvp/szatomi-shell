@@ -6,6 +6,19 @@ set -euo pipefail
 repo=${SZATOMI_REPO:-https://github.com/szabikapvp/szatomi-shell.git}
 shell=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell
 
+stamp=$(date +%Y%m%d-%H%M%S)
+
+ours() { [ -e "$1/.git" ] && git -C "$1" remote get-url origin 2> /dev/null | grep -q szatomi-shell; }
+
+# Your own Hyprland settings come along. The first version had the keyboard in a file that isn't yours, so it's added
+carry() {
+    local own=$new/hypr/user.lua keyboard
+    [ ! -f "$shell/hypr/user.lua" ] || cp -p "$shell/hypr/user.lua" "$own"
+    if [ -f "$own" ] && grep -vE '^ *--' "$own" | grep -q kb_layout; then return 0; fi
+    keyboard=$(sed -nE 's/^ *kb_(layout|variant) *= *"([a-z0-9_,-]*)".*/        kb_\1 = "\2",/p' "$shell/hypr/hyprland.lua" 2> /dev/null || true)
+    [ -z "$keyboard" ] || printf '%s\n' "$([ -f "$own" ] || echo '-- Your own Hyprland settings. Updates never touch this file')" '' 'hl.config({' '    input = {' "$keyboard" '    },' '})' >> "$own"
+}
+
 main() {
     [ "$(id -u)" != 0 ] || { echo "Run this as yourself, not as root. It asks for your password when it needs it." >&2; exit 1; }
     # Out of its own folder when it's in one, otherwise it gets the last published version first
@@ -17,20 +30,30 @@ main() {
         echo "Installing git"
         if grep -qwE '^ID(_LIKE)?=.*arch' /etc/os-release; then sudo pacman -S --needed git; else sudo dnf install git; fi
     fi
-    if [ -d "$shell/.git" ] && git -C "$shell" remote get-url origin 2> /dev/null | grep -q szatomi-shell; then
+    if ours "$shell" && [ -f "$shell/install/setup.sh" ]; then
         echo "The shell is already in $shell"
     else
+        # Beside it first, so nothing changes when the download fails
+        new=$(mktemp -d "$shell.new-XXXXXX")
+        trap 'rm -rf "${new:?}"; echo "The shell could not be downloaded. Nothing was changed, so try again later." >&2' EXIT
+        git clone --quiet "$repo" "$new"
+        local version=${SZATOMI_VERSION:-$(git -C "$new" tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)}
+        [ -z "$version" ] || git -C "$new" -c advice.detachedHead=false checkout --quiet "$version"
+        [ -f "$new/install/setup.sh" ]
+        chmod 755 "$new"
+        local old=''
+        if ours "$shell"; then old=1; carry; fi
+        local kept="$shell.before-szatomi-$stamp" memory=${XDG_STATE_HOME:-$HOME/.local/state}/szatomi
         if [ -e "$shell" ] || [ -L "$shell" ]; then
-            local kept
-            kept="$shell.before-szatomi-$(date +%Y%m%d-%H%M%S)"
+            mkdir -p "$memory"
             mv "$shell" "$kept"
-            mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/szatomi"
-            echo "$kept" >> "${XDG_STATE_HOME:-$HOME/.local/state}/szatomi/kept"
-            echo "Your old $shell is now $kept"
-        fi
-        git clone --quiet "$repo" "$shell"
-        local version=${SZATOMI_VERSION:-$(git -C "$shell" tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)}
-        [ -z "$version" ] || git -C "$shell" -c advice.detachedHead=false checkout --quiet "$version"
+            mv "$new" "$shell" || { mv "$kept" "$shell"; false; }
+            # The old version is what uninstall.sh brings back, because Hyprland's settings were already in it
+            echo "$kept" >> "$memory/$([ -n "$old" ] && echo older || echo kept)"
+            if [ -n "$old" ]; then echo "The old version of the shell is now $kept, with everything you changed in it"
+            else echo "Your old $shell is now $kept"; fi
+        else mv "$new" "$shell"; fi
+        trap - EXIT
     fi
     exec bash "$shell/install/setup.sh" "$@"
 }

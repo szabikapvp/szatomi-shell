@@ -134,6 +134,11 @@ T
     fi
 fi
 
+# Things of the first version that this one has itself. Its own file started them, so only yours can still do it
+if [ -f "$own" ]; then
+    while IFS=: read -r number text; do note "Line $number of $own still uses something of the old version: $(sed 's/^ *//' <<< "$text")"; done \
+        < <(grep -nE 'copyq|hyprlock|hyprshot|hyprpm|hyprcapture|Bibata|autoclicker/|\bwal -' "$own" | grep -vE '^[0-9]+: *--' || true)
+fi
 # From the shell before the guidebook
 run sh "$here/scripts/migrate-state.sh" "$here/shell.qml"
 
