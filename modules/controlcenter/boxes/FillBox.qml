@@ -22,8 +22,8 @@ Block {
     standing: h > 1
     rest: Colors.surface
     radius: Settings.radiusBox
-    // Only with room beside the icon
-    words: w > 1 ? Math.round(value * 100) + "%" : ""
+    // One cell has no room for the sign beside large text
+    words: Math.round(value * 100) + (w > 1 || Settings.textScale <= 120 ? "%" : "")
     Accessible.name: name
 
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (root.page != "") root.pageRequested(root.page) }

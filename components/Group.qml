@@ -17,6 +17,9 @@ Rectangle {
     radius: Settings.radiusBox
     color: Colors.surface
 
+    // Held here nothing under it is meant, like the panel that can be dragged
+    MouseArea { anchors.fill: parent; cursorShape: Qt.ArrowCursor }
+
     Column {
         id: column
         x: Settings.space4

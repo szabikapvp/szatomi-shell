@@ -23,10 +23,19 @@ Item {
     property bool free: false
     property int columns: Settings.controlCenterColumns
     property int most: 12
-    readonly property Catalog catalog: Catalog { columns: root.columns }
+    readonly property Catalog catalog: Catalog { columns: root.columns; rows: root.most }
     readonly property int cell: Settings.cell
+    // Between two boxes. On the wallpaper they share what whole cells leave over
+    property real across: Settings.space3
+    property real down: Settings.space3
     readonly property int gap: Settings.space3
-    readonly property int pitch: cell + gap
+    // From one cell to the next
+    readonly property real pitchX: cell + across
+    readonly property real pitchY: cell + down
+    function leftOf(x) { return Math.round(x * pitchX) }
+    function topOf(y) { return Math.round(y * pitchY) }
+    function wideOf(w) { return Math.round(w * pitchX - across) }
+    function highOf(h) { return Math.round(h * pitchY - down) }
 
     readonly property var layout: Layout.clean(saved ?? catalog.stock, type => catalog.find(type), columns, most, free)
     property var preview: null
@@ -44,8 +53,8 @@ Item {
     property var origin: null
     property point grab
 
-    implicitWidth: columns * pitch - gap
-    implicitHeight: rows * pitch - gap + (shelf.visible && !free ? gap + shelf.height : 0)
+    implicitWidth: wideOf(columns)
+    implicitHeight: highOf(rows) + (shelf.visible && !free ? gap + shelf.height : 0)
 
     onArrangingChanged: {
         if (!arranging) { drop(false); chosen = "" }
@@ -54,19 +63,19 @@ Item {
 
     function find(type) { return shown.find(box => box.type == type) ?? null }
     function save(next) { changed(free ? next : Layout.pack(next)) }
-    function cellAt(x, y) { return { x: Math.floor((x + gap / 2) / pitch), y: Math.floor((y + gap / 2) / pitch) } }
+    function cellAt(x, y) { return { x: Math.floor((x + across / 2) / pitchX), y: Math.floor((y + down / 2) / pitchY) } }
     function boxAt(x, y) { const at = cellAt(x, y); return shown.find(box => at.x >= box.x && at.x < box.x + box.w && at.y >= box.y && at.y < box.y + box.h) ?? null }
     function overShelf(x, y) { return shelf.visible && shelf.contains(shelf.mapFromItem(root, x, y)) }
     function onCorner(box, x, y) {
         const reach = Settings.px(24)
-        return catalog.find(box.type).sizes.length > 1 && x > (box.x + box.w) * pitch - gap - reach && y > (box.y + box.h) * pitch - gap - reach
+        return catalog.find(box.type).sizes.length > 1 && x > leftOf(box.x) + wideOf(box.w) - reach && y > topOf(box.y) + highOf(box.h) - reach
     }
 
     function lift(box, x, y) {
         origin = box
         lifted = box.type
         chosen = box.type
-        grab = Qt.point(x - box.x * pitch, y - box.y * pitch)
+        grab = Qt.point(x - leftOf(box.x), y - topOf(box.y))
         hand = Qt.point(x - grab.x, y - grab.y)
     }
     property point hand
@@ -76,11 +85,11 @@ Item {
         last = Qt.point(x, y)
         hand = Qt.point(x - grab.x, y - grab.y)
         // Over the list it's on its way off the board
-        if (free ? overShelf(x, y) : spread && y > rows * pitch) { preview = layout.filter(box => box.type != lifted); return }
+        if (free ? overShelf(x, y) : spread && y > rows * pitchY) { preview = layout.filter(box => box.type != lifted); return }
         // One from the list gets the first of its sizes that has room there
         const sizes = origin.x >= 0 ? [[origin.w, origin.h]] : catalog.find(lifted).sizes
         for (const size of sizes) {
-            const next = Layout.move(layout, { type: lifted, x: Math.round(hand.x / pitch), y: Math.round(hand.y / pitch), w: size[0], h: size[1] }, columns, rows)
+            const next = Layout.move(layout, { type: lifted, x: Math.round(hand.x / pitchX), y: Math.round(hand.y / pitchY), w: size[0], h: size[1] }, columns, rows)
             if (next) { preview = next; return }
         }
     }
@@ -104,15 +113,15 @@ Item {
         opacity: root.arranging ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { Fade {} }
-        x: -Math.round(root.gap / 2)
-        y: x
+        x: -Math.round(root.across / 2)
+        y: -Math.round(root.down / 2)
         Repeater {
             model: root.columns + 1
-            Rectangle { required property int index; x: index * root.pitch - (index == root.columns ? 1 : 0); width: Settings.hairline; height: root.rows * root.pitch; color: Colors.ground.line }
+            Rectangle { required property int index; x: root.leftOf(index) - (index == root.columns ? 1 : 0); width: Settings.hairline; height: root.topOf(root.rows); color: Colors.ground.line }
         }
         Repeater {
             model: root.rows + 1
-            Rectangle { required property int index; y: index * root.pitch - (index == root.rows ? 1 : 0); height: Settings.hairline; width: root.columns * root.pitch; color: Colors.ground.line }
+            Rectangle { required property int index; y: root.topOf(index) - (index == root.rows ? 1 : 0); height: Settings.hairline; width: root.leftOf(root.columns); color: Colors.ground.line }
         }
     }
 
@@ -120,20 +129,20 @@ Item {
     Rectangle {
         readonly property var target: root.lifted != "" ? root.find(root.lifted) : null
         visible: target != null && root.origin != null && (target.x != root.origin.x || target.y != root.origin.y)
-        x: (target?.x ?? 0) * root.pitch
-        y: (target?.y ?? 0) * root.pitch
-        width: (target?.w ?? 1) * root.pitch - root.gap
-        height: (target?.h ?? 1) * root.pitch - root.gap
+        x: root.leftOf(target?.x ?? 0)
+        y: root.topOf(target?.y ?? 0)
+        width: root.wideOf(target?.w ?? 1)
+        height: root.highOf(target?.h ?? 1)
         radius: Settings.radiusBox
         color: Colors.ground.control
     }
 
     Dashed {
         visible: root.lifted != "" && root.origin != null && root.origin.x >= 0
-        x: (root.origin?.x ?? 0) * root.pitch
-        y: (root.origin?.y ?? 0) * root.pitch
-        width: (root.origin?.w ?? 1) * root.pitch - root.gap
-        height: (root.origin?.h ?? 1) * root.pitch - root.gap
+        x: root.leftOf(root.origin?.x ?? 0)
+        y: root.topOf(root.origin?.y ?? 0)
+        width: root.wideOf(root.origin?.w ?? 1)
+        height: root.highOf(root.origin?.h ?? 1)
         radius: Settings.radiusBox
     }
 
@@ -170,10 +179,10 @@ Item {
                 across.animate(); down.animate()
             }
             component Side: Spring { instant: Settings.still || !root.arranging || !place.visible; onSettled: kind = "small" }
-            Side { id: across; to: place.last.x * root.pitch }
-            Side { id: down; to: place.last.y * root.pitch }
-            Side { id: wide; to: place.last.w * root.pitch - root.gap }
-            Side { id: high; to: place.last.h * root.pitch - root.gap }
+            Side { id: across; to: root.leftOf(place.last.x) }
+            Side { id: down; to: root.topOf(place.last.y) }
+            Side { id: wide; to: root.wideOf(place.last.w) }
+            Side { id: high; to: root.highOf(place.last.h) }
 
             Loader {
                 id: loader
@@ -222,10 +231,10 @@ Item {
         readonly property var box: root.sizing != "" ? root.find(root.sizing) : null
         visible: box != null
         z: 3
-        x: (box?.x ?? 0) * root.pitch
-        y: (box?.y ?? 0) * root.pitch
-        width: (box?.w ?? 1) * root.pitch - root.gap
-        height: (box?.h ?? 1) * root.pitch - root.gap
+        x: root.leftOf(box?.x ?? 0)
+        y: root.topOf(box?.y ?? 0)
+        width: root.wideOf(box?.w ?? 1)
+        height: root.highOf(box?.h ?? 1)
         Dimension { y: -height + Settings.px(2); width: parent.width; text: `${measures.box?.w} × ${measures.box?.h}` }
         Dimension { standing: true; x: -width + Settings.px(2); height: parent.height; text: "" }
     }
@@ -240,7 +249,7 @@ Item {
         readonly property bool drops: root.free && root.lifted != ""
         readonly property bool toLeft: root.layout.filter(box => box.x + box.w / 2 > root.columns / 2).length > root.layout.length / 2
         x: !root.free ? 0 : drops ? Math.round((parent.width - width) / 2) : toLeft ? 0 : parent.width - width
-        y: !root.free ? root.rows * root.pitch : drops ? parent.height - height : 0
+        y: !root.free ? root.topOf(root.rows) : drops ? parent.height - height : 0
         width: root.free ? Settings.wide(260) : parent.width
         height: drops ? Settings.row + Settings.space1 * 2 : Math.min(names.height, root.free ? parent.height - top.height - Settings.space1 * 2 : Settings.row * 4.5) + top.height + Settings.space1 * 2
         radius: Settings.radiusBox
@@ -338,7 +347,7 @@ Item {
                         else if (fromShelf != "") {
                             const size = root.catalog.find(fromShelf).sizes[0]
                             root.origin = { type: fromShelf, x: -1, y: -1, w: size[0], h: size[1] }
-                            root.grab = Qt.point((size[0] * root.pitch - root.gap) / 2, (size[1] * root.pitch - root.gap) / 2)
+                            root.grab = Qt.point(root.wideOf(size[0]) / 2, root.highOf(size[1]) / 2)
                             root.hand = Qt.point(at.x - root.grab.x, at.y - root.grab.y)
                             root.lifted = root.chosen = fromShelf
                         }
@@ -347,7 +356,7 @@ Item {
                 if (root.lifted != "" && moved) root.drag(at.x, at.y)
                 else if (root.sizing != "") {
                     const box = root.layout.find(one => one.type == root.sizing)
-                    root.preview = Layout.resize(root.layout, root.sizing, root.catalog.find(root.sizing).sizes, (at.x + root.gap) / root.pitch - box.x, (at.y + root.gap) / root.pitch - box.y, root.columns, root.most)
+                    root.preview = Layout.resize(root.layout, root.sizing, root.catalog.find(root.sizing).sizes, (at.x + root.across) / root.pitchX - box.x, (at.y + root.down) / root.pitchY - box.y, root.columns, root.most)
                 }
             }
         }
@@ -407,9 +416,8 @@ Item {
         } else if (!box) return false
         else if (by) { const next = Layout.move(layout, Object.assign({}, box, { x: box.x + by[0], y: box.y + by[1] }), columns, rows); if (next) save(next) }
         else if (event.key == Qt.Key_Plus || event.key == Qt.Key_Minus || event.key == Qt.Key_Equal) {
-            const sizes = catalog.find(chosen).sizes.slice().sort((a, b) => a[0] * a[1] - b[0] * b[1])
-            const at = sizes.findIndex(size => size[0] == box.w && size[1] == box.h) + (event.key == Qt.Key_Minus ? -1 : 1)
-            if (sizes[at]) save(Layout.resize(layout, chosen, [sizes[at]], sizes[at][0], sizes[at][1], columns, most))
+            const next = Layout.step(catalog.find(chosen).sizes, box.w, box.h, event.key != Qt.Key_Minus)
+            if (next) save(Layout.resize(layout, chosen, [next], next[0], next[1], columns, most))
         } else if (event.key == Qt.Key_Delete || event.key == Qt.Key_Backspace) remove(chosen)
         else return false
         return true

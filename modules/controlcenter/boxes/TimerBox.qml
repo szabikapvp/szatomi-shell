@@ -17,6 +17,13 @@ Box {
             number: Timers.running ? Timers.text(Timers.left) : "0:00"
             word: Timers.running ? Timers.label || "of " + Timers.lengthText(Timers.length / 60000) : "Timer"
         }
+        DotRow {
+            visible: root.lengthy
+            x: root.aside
+            anchors.verticalCenter: parent.verticalCenter
+            count: Math.max(1, Math.floor((parent.width - x - Settings.space3 + spacing) / (Settings.dot(dot) + spacing)))
+            value: Timers.running && Timers.length > 0 ? Timers.left / Timers.length : 0
+        }
         Column {
             visible: root.h == 1
             x: Settings.space3

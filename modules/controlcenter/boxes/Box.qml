@@ -11,6 +11,9 @@ Pressable {
 
     property int w: 1
     property int h: 1
+    // One cell high and long enough for more beside what it says at the left, which starts at `aside`
+    readonly property bool lengthy: h == 1 && w > 2
+    readonly property int aside: Settings.cell * 2 + Settings.space3
     property bool on: false
     property bool round: false
     property var ground: on ? Colors.black : Colors.plain

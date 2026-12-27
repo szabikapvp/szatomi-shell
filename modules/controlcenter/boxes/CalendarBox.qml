@@ -17,6 +17,27 @@ Box {
             StyledText { kind: "h2"; text: Clock.now.getDate(); color: Colors.plain.accentText }
             StyledText { quiet: true; text: Qt.locale("en_US").toString(Clock.now, "dddd") }
         }
+        // With enough room the week around it
+        Row {
+            id: week
+            readonly property int day: Math.floor(Math.min(Settings.wide(36), (root.width - Settings.wide(100) - Settings.space3) / 7))
+            visible: root.lengthy && day >= Settings.wide(22)
+            anchors.right: parent.right
+            anchors.rightMargin: Settings.space3
+            anchors.verticalCenter: parent.verticalCenter
+            Repeater {
+                model: 7
+                Column {
+                    id: day
+                    required property int index
+                    readonly property date date: new Date(Clock.now.getFullYear(), Clock.now.getMonth(), Clock.now.getDate() - (Clock.now.getDay() - Settings.firstWeekday + 7) % 7 + index)
+                    readonly property bool today: date.toDateString() == Clock.now.toDateString()
+                    width: week.day
+                    StyledText { anchors.horizontalCenter: parent.horizontalCenter; kind: "label"; quiet: true; text: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][day.date.getDay()] }
+                    StyledText { anchors.horizontalCenter: parent.horizontalCenter; kind: "label"; text: day.date.getDate(); color: day.today ? Colors.plain.accentText : Colors.text }
+                }
+            }
+        }
         Loader {
             active: root.h > 1
             x: Settings.space3

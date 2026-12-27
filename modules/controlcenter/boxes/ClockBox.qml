@@ -18,6 +18,7 @@ Box {
 
     contentItem: Item {
         Dial { visible: root.h > 1; anchors.fill: parent; anchors.margins: Settings.px(13); clock: true; time: Clock.now; seconds: !Settings.still }
+        Dial { visible: root.lengthy; x: parent.width - width - Settings.space3; y: Settings.space3; width: height; height: parent.height - Settings.space3 * 2; clock: true; time: Clock.now }
         Column {
             visible: root.h == 1
             x: Settings.space3

@@ -46,6 +46,24 @@ Box {
             ink: root.ground.text
         }
 
+        DotChart {
+            visible: root.lengthy && root.part < 0
+            x: root.aside
+            width: parent.width - x - Settings.space3
+            anchors.verticalCenter: parent.verticalCenter
+            rows: Math.max(1, Math.floor((parent.height - Settings.space3 * 2 + Settings.dot(gap)) / cell))
+            values: root.values
+            ink: root.ground.text
+        }
+        DotRow {
+            visible: root.lengthy && root.part >= 0
+            x: root.aside
+            anchors.verticalCenter: parent.verticalCenter
+            count: Math.max(1, Math.floor((parent.width - x - Settings.space3 + spacing) / (Settings.dot(dot) + spacing)))
+            value: root.part
+            color: root.alarming ? Colors.error : root.ground.text
+        }
+
         DotRow {
             visible: root.h > 1 && root.part >= 0
             x: Settings.space3

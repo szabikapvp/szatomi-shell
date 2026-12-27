@@ -18,6 +18,8 @@ T.Control {
     property var tone: Colors.plain
     property real radius: Settings.radiusMd
     property bool usable: true
+    // A box on the board: a larger icon, and lying down a larger number, so both are about as far from the edges
+    readonly property bool roomy: standing || height >= Settings.cell
 
     signal moved(real value)
     signal doubleClicked()
@@ -54,29 +56,42 @@ T.Control {
             readonly property real edge: root.standing ? (root.width - width) / 2 : (root.height - height) / 2
             x: edge
             y: root.standing ? root.height - height - edge : edge
-            size: root.standing ? Settings.iconSizeAlone : Settings.iconSize
+            size: root.roomy ? Settings.iconSizeAlone : Settings.iconSize
             name: root.glyph
             filled: face.filled
             color: face.ink
         }
 
+        // At the other end, as far from it as from the edges beside it. Measured at the figures, not at their line
         StyledText {
+            id: said
             visible: root.words != ""
-            x: root.standing ? (root.width - width) / 2 : root.width - width - Settings.padding
-            y: root.standing ? Settings.padding : (root.height - height) / 2
+            readonly property real edge: root.standing ? (root.width - usual.tightBoundingRect.width) / 2 : (root.height - usual.tightBoundingRect.height) / 2
+            x: root.standing ? (root.width - width) / 2 : root.width - width - edge
+            y: root.standing ? edge - (height - usual.tightBoundingRect.height) / 2 : (root.height - height) / 2
+            kind: root.roomy && !root.standing ? "h2" : "bodySm"
             text: root.words
             color: face.ink
+            // Of two figures, so it doesn't move while the value changes
+            TextMetrics { id: usual; font: said.font; text: "00%" }
         }
     }
 
     contentItem: Item {
-        Face { ground: root.rest; ink: root.tone.text }
-
+        // Beside each other, not on top of each other: at a round corner the lower one would show as a thin line
+        readonly property int full: Math.round((root.standing ? root.height : root.width) * level.value)
+        Item {
+            clip: true
+            x: root.standing ? 0 : parent.full
+            width: root.width - x
+            height: root.standing ? root.height - parent.full : root.height
+            Face { x: -parent.x; ground: root.rest; ink: root.tone.text }
+        }
         Item {
             clip: true
             y: root.standing ? root.height - height : 0
-            width: root.standing ? root.width : Math.round(root.width * level.value)
-            height: root.standing ? Math.round(root.height * level.value) : root.height
+            width: root.standing ? root.width : parent.full
+            height: root.standing ? parent.full : root.height
             Face { y: -parent.y; ground: root.tone.selected; ink: root.tone.textOnSelected; filled: true }
         }
     }

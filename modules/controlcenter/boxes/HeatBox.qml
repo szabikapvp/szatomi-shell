@@ -11,17 +11,21 @@ Box {
         .concat(Gpu.temp > 0 ? [{ name: "Graphics", value: Gpu.temp, hot: Gpu.temp >= Settings.graphicsHot }] : [])
     onClicked: pageRequested("load")
     contentItem: Item {
-        Column {
+        // Below each other, or beside each other in a long box
+        Grid {
+            id: list
             x: Settings.space3
             width: parent.width - Settings.space3 * 2
+            columns: root.w > 3 ? Math.max(1, root.rows.length) : 1
+            columnSpacing: Settings.space5
             y: root.h > 1 ? Settings.space3 : (parent.height - height) / 2
-            spacing: root.h > 1 ? Settings.space2 : 0
+            rowSpacing: root.h > 1 ? Settings.space2 : 0
             Repeater {
                 model: root.rows
                 Item {
                     id: row
                     required property var modelData
-                    width: parent.width
+                    width: (list.width - (list.columns - 1) * list.columnSpacing) / list.columns
                     height: name.height
                     StyledText { id: name; text: row.modelData.name }
                     StyledText { anchors.right: parent.right; kind: "action"; text: row.modelData.value + " °C"; color: row.modelData.hot ? Colors.plain.errorText : Colors.text }

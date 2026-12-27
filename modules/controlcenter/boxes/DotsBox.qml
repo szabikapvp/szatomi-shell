@@ -9,6 +9,6 @@ Box {
     on: true
     acts: false
     contentItem: Item {
-        MusicDots { anchors.centerIn: parent; dot: root.h > 1 ? 14 : 6; gap: root.h > 1 ? 4 : 2; columns: root.w == 1 ? 5 : root.h > 1 ? 7 : 16; rows: root.h > 1 ? 7 : 6; color: Colors.black.text }
+        MusicDots { anchors.centerIn: parent; dot: root.h > 1 ? 14 : 6; gap: root.h > 1 ? 4 : 2; room: root.width - Settings.space3 * 2; rows: root.h > 1 ? 7 : 6; color: Colors.black.text }
     }
 }

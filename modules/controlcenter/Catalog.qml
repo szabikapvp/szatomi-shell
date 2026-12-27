@@ -8,6 +8,8 @@ import "boxes"
 // it gets when it's put on the board. What this computer doesn't have isn't there
 QtObject {
     property int columns: Settings.controlCenterColumns
+    // The most rows the board can have
+    property int rows: 12
     readonly property int full: Math.min(4, columns)
     readonly property var switchSizes: [[1, 1], [2, 1]]
     readonly property var pageSizes: [[2, 1], [1, 1], [2, 2]]
@@ -42,9 +44,16 @@ QtObject {
         { type: "settings", name: "Settings", glyph: "settings", sizes: switchSizes },
         { type: "power", name: "Power", glyph: "power", sizes: switchSizes }
     ]
+    // A box one cell high can be as wide as the board, and one that is one cell wide as high
+    function longer(sizes) {
+        const has = (w, h) => sizes.some(size => size[0] == w && size[1] == h), more = []
+        if (has(2, 1)) for (let w = 3; w <= columns; w++) more.push([w, 1])
+        if (has(1, 2)) for (let h = 3; h <= rows; h++) more.push([1, h])
+        return sizes.concat(more)
+    }
     // Same sizes twice when the board is narrow, wider ones than the board never
     readonly property var entries: all.filter(entry => entry.there !== false).map(entry => Object.assign({}, entry, {
-        sizes: entry.sizes.filter((size, i, sizes) => size[0] <= columns && sizes.findIndex(other => other[0] == size[0] && other[1] == size[1]) == i),
+        sizes: longer(entry.sizes).filter((size, i, sizes) => size[0] <= columns && sizes.findIndex(other => other[0] == size[0] && other[1] == size[1]) == i),
         file: Qt.resolvedUrl("boxes/" + entry.type[0].toUpperCase() + entry.type.slice(1) + "Box.qml")
     }))
 

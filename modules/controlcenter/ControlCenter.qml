@@ -21,7 +21,9 @@ PanelWindow {
     readonly property string display: modelData.name
     readonly property bool open: Panels.isOpen("control", display)
     readonly property int away: Settings.panelGap
-    readonly property int barred: bar ? Settings.barGap + Settings.bar : 0
+    // Fullscreen has no bar
+    readonly property bool besideBar: bar != null && !Fullscreen.active(modelData)
+    readonly property int barred: besideBar ? Settings.barGap + Settings.bar : 0
     readonly property rect room: Qt.rect(away, Settings.barOnTop ? barred + away : away, width - away * 2, height - barred - away * 2)
 
     // "board", "page" or "answer". Results show whenever something is typed
@@ -101,7 +103,7 @@ PanelWindow {
 
     readonly property bool lower: (store.side == "bar") != Settings.barOnTop
     // Next to the red square it comes out of the square, elsewhere out of its own corner or the middle of its edge
-    readonly property bool besideButton: bar != null && store.across == -1 && store.side == "bar"
+    readonly property bool besideButton: besideBar && store.across == -1 && store.side == "bar"
 
     function spot(across, low, wide, high) {
         return Qt.point(across < 0 ? room.x : across > 0 ? room.x + room.width - wide : Math.round(room.x + (room.width - wide) / 2), low ? room.y + room.height - high : room.y)
@@ -227,7 +229,7 @@ PanelWindow {
         open: root.open
         color: Colors.bg
         radius: Settings.radiusBoard
-        fromRadius: root.besideButton ? Settings.px(6) : 0
+        fromRadius: root.besideButton ? Settings.radiusBarButton : 0
         from: {
             if (root.besideButton) {
                 const button = root.bar.rectOf("control"), inset = (button.width - Settings.px(20)) / 2
@@ -287,7 +289,7 @@ PanelWindow {
                 enabled: root.view == "page"
                 property real far: 0
                 onActiveChanged: far = 0
-                onWheel: event => { far += event.pixelDelta.x; if (far > Settings.px(80)) { far = -Infinity; root.back() } }
+                onWheel: event => { far += event.angleDelta.x / 8; if (far > Settings.px(80)) { far = -Infinity; root.back() } }
             }
 
             Scroller {
