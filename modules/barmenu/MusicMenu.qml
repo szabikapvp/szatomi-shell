@@ -37,7 +37,7 @@ MenuPage {
     Row {
         spacing: Settings.space2
         Button { glyph: "previous"; tip: "Back"; onClicked: Playing.previous() }
-        Button { focus: true; glyph: Playing.playing ? "pause" : "play"; tip: Playing.playing ? "Pause" : "Play"; onClicked: Playing.toggle() }
+        Button { focus: true; kind: "main"; filled: true; glyph: Playing.playing ? "pause" : "play"; tip: Playing.playing ? "Pause" : "Play"; onClicked: Playing.toggle() }
         Button { glyph: "next"; tip: "Next"; onClicked: Playing.next() }
     }
 }

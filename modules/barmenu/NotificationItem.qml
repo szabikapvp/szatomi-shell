@@ -51,9 +51,10 @@ Item {
                 width: parent.width
                 Item {
                     width: parent.width
-                    height: title.height
-                    StyledText { id: title; width: parent.width - when.width - Settings.space2; elide: Text.ElideRight; kind: "action"; text: root.entry.title || root.entry.app; color: root.entry.red ? Colors.plain.errorText : Colors.text }
-                    StyledText { id: when; anchors.right: parent.right; visible: !hover.hovered; kind: "label"; quiet: true; text: Clock.ago(root.entry.time) }
+                    // As high as the button that appears, or a list would cut it off
+                    height: Math.max(title.height, Settings.controlSmall)
+                    StyledText { id: title; anchors.verticalCenter: parent.verticalCenter; width: parent.width - when.width - Settings.space2; elide: Text.ElideRight; kind: "action"; text: root.entry.title || root.entry.app; color: root.entry.red ? Colors.plain.errorText : Colors.text }
+                    StyledText { id: when; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; visible: !hover.hovered; kind: "label"; quiet: true; text: Clock.ago(root.entry.time) }
                     Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; visible: hover.hovered; small: true; kind: "quiet"; glyph: "dismiss"; tip: "Clear"; onClicked: Notifications.dismiss(root.entry) }
                 }
                 StyledText { visible: text != ""; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 8; elide: Text.ElideRight; text: root.entry.body }

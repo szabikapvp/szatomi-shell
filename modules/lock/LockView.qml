@@ -176,7 +176,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             x: (Battery.available ? rule.x : parent.width) - width - Settings.space2
             Key { glyph: "previous"; tip: "Back"; says: "previous" }
-            Key { glyph: song.playing ? "pause" : "play"; tip: song.playing ? "Pause" : "Play"; says: "toggle" }
+            Key { kind: "main"; filled: true; glyph: song.playing ? "pause" : "play"; tip: song.playing ? "Pause" : "Play"; says: "toggle" }
             Key { glyph: "next"; tip: "Next"; says: "next" }
         }
         Rectangle { id: rule; visible: Battery.available && box.music; x: level.x - Settings.space4; anchors.verticalCenter: parent.verticalCenter; width: Settings.hairline; height: Settings.px(36); color: Colors.border }

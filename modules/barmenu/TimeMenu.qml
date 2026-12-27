@@ -64,7 +64,7 @@ MenuPage {
                 }
             }
         }
-        Button { id: clear; visible: Notifications.all.length > 1; text: "Clear all"; onClicked: Notifications.clear() }
+        Button { id: clear; text: "Clear all"; onClicked: Notifications.clear() }
         Divider { width: parent.width }
     }
 
@@ -82,13 +82,14 @@ MenuPage {
             Button {
                 width: (parent.width - Settings.space2) / 2
                 focus: true
-                glyph: "timer"
+                glyph: "hourglass"
                 still: true
                 text: Timers.running ? Timers.text(Timers.left) : "Timer"
                 onClicked: Timers.running ? Timers.cancel() : root.setting = true
             }
             Button {
                 width: (parent.width - Settings.space2) / 2
+                glyph: "timer"
                 still: true
                 text: Timers.counting ? Timers.text(Timers.passed) : "Stopwatch"
                 onClicked: Timers.started > 0 ? Timers.toggleStopwatch() : Timers.counting ? Timers.clearStopwatch() : Timers.toggleStopwatch()

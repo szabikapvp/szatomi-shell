@@ -39,12 +39,15 @@ Item {
             open: true
             at: Qt.point(Math.round((root.target.width - width) / 2), -height - Settings.space2)
             box.radius: Settings.radiusMd
-            implicitWidth: row.implicitWidth + Settings.space2 * 2
+            // A key box is as far from the end as from above and below, a word gets more room
+            readonly property int end: root.keys.length > 0 ? Settings.space1 : Settings.space2
+            implicitWidth: Settings.space2 + row.implicitWidth + end
             implicitHeight: row.implicitHeight + Settings.space1 * 2
 
             Row {
                 id: row
-                anchors.centerIn: parent
+                x: Settings.space2
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: Settings.space2
 
                 StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "label"; tone: Colors.floating; text: root.text }
