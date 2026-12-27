@@ -6,12 +6,15 @@ hl.config({
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
 hl.layer_rule({ match = { namespace = "^(quickshell)$" }, no_anim = true })
+-- Its own copy of the pointer, the one in someone's home can't be read from here
+hl.env("XCURSOR_PATH", "/usr/local/share/szatomi-login/icons:/usr/local/share/icons:/usr/share/icons")
 hl.env("XCURSOR_THEME", "macOS-White")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("XDG_STATE_HOME", "/var/lib/szatomi-login")
 hl.env("XDG_CACHE_HOME", "/var/lib/szatomi-login/cache")
--- The keyboard language of whoever switched it on
+-- The keyboard language of whoever switched it on, and the pointer for light mode
 pcall(dofile, "/var/lib/szatomi-login/keyboard.lua")
+pcall(dofile, "/var/lib/szatomi-login/pointer.lua")
 hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'qs -p /usr/local/share/szatomi-login/greeter.qml; hyprctl dispatch \"hl.dsp.exit()\"'")
 end)

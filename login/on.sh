@@ -15,6 +15,11 @@ id greeter > /dev/null 2>&1 || { echo "The user greeter is missing, it comes wit
 # Its own copy, because the login screen can't look into anyone's home
 new=$(mktemp -d /usr/local/share/.szatomi-login.XXXXXX)
 for part in greeter.qml assets components config fonts login modules services sounds utils values; do [ -e "$shell/$part" ] && cp -r "$shell/$part" "$new/"; done
+pointer=macOS-White
+grep -qE '"dark": *false' "$home/.local/state/quickshell/by-shell/szatomi/login.json" 2> /dev/null && pointer=macOS
+for icons in "$home/.local/share/icons" /usr/local/share/icons /usr/share/icons; do
+    [ -d "$icons/$pointer" ] && { mkdir -p "$new/icons"; cp -r "$icons/$pointer" "$new/icons/"; break; }
+done
 chown -R root:root "$new"
 chmod -R u=rwX,go=rX "$new"
 [ -d "$place" ] && mv "$place" "$place.old-$(date +%s)"
@@ -27,6 +32,8 @@ own=$home/.local/state/quickshell/by-shell/szatomi
 [ -f "$own/login-screens.json" ] && install -o greeter -g greeter -m 600 "$own/login-screens.json" "$state/screens.json"
 [ -f "$own/login-wallpaper" ] && install -o greeter -g greeter -m 600 "$own/login-wallpaper" "$saved/wallpaper"
 [ -f "$own/login-keyboard.lua" ] && install -o greeter -g greeter -m 600 "$own/login-keyboard.lua" "$saved/keyboard.lua"
+printf 'hl.env("XCURSOR_THEME", "%s")\n' "$pointer" > "$saved/pointer.lua"
+chown greeter:greeter "$saved/pointer.lua"
 
 # What was there before, for off.sh. Only the first time, so running this twice doesn't lose it
 if [ ! -f "$saved/before" ]; then
@@ -42,9 +49,18 @@ vt = 1
 command = "Hyprland --config $place/login/hyprland.lua"
 user = "greeter"
 T
+# If it fails three times in a row, a plain text login comes on the same screen instead of a black one
+mkdir -p /etc/systemd/system/greetd.service.d
+cat > /etc/systemd/system/greetd.service.d/szatomi.conf <<T
+[Unit]
+StartLimitIntervalSec=120
+StartLimitBurst=3
+OnFailure=getty@tty1.service
+T
 before=$(cat "$saved/before")
 [ "$before" != none ] && [ "$before" != greetd.service ] && systemctl disable "$before"
-systemctl enable greetd.service
+# Never without any login screen
+systemctl enable greetd.service || { [ "$before" = none ] || systemctl enable "$before"; echo "greetd couldn't be switched on, so everything stays as it was."; exit 1; }
 echo "Done. The new login screen is there from the next start on."
 echo "To go back: sudo $shell/login/off.sh"
 echo "If it doesn't come up: Ctrl Alt F3, log in, and run the same command there."

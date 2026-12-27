@@ -80,7 +80,7 @@ Scope {
             last.person = root.person
             last.session = root.chosen?.id ?? ""
             lastFile.writeAdapter()
-            Greetd.launch(["sh", "-c", root.chosen?.run ?? "Hyprland"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=" + (root.chosen?.desktop || "Hyprland")])
+            Greetd.launch(["sh", "-c", root.chosen?.run ?? "Hyprland"], ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=" + (root.chosen?.desktop || "Hyprland"), "XDG_SESSION_DESKTOP=" + (root.chosen?.desktop || "Hyprland"), "DESKTOP_SESSION=" + (root.chosen?.id ?? "hyprland")])
         }
     }
 
