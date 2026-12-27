@@ -243,9 +243,11 @@ Singleton {
 
     Connections {
         target: Timers
-        function onEnded() {
-            root.send({ app: "Timer", glyph: "timer", title: Timers.label || "Timer", body: "Time is up.", insists: true, urgent: true,
+        function onEnded(name, alarm) {
+            const entry = root.send({ app: "Timer", glyph: alarm ? "clock-alarm" : "timer", title: alarm ? "Alarm" : name || "Timer", body: alarm ? `It's ${name}.` : "Time is up.", insists: true, urgent: true,
                 button: { text: "Stop", run: () => Timers.stopRinging() } })
+            // In the time panel, where there's room for it
+            entry.actions = [{ text: "5 more minutes", run: () => { Timers.stopRinging(); Timers.start(5, name); root.dismiss(entry) } }]
         }
     }
 }

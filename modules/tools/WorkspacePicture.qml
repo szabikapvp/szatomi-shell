@@ -3,6 +3,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 
+import qs.components
 import qs.config
 import qs.services
 
@@ -24,14 +25,7 @@ ClippingRectangle {
     radius: Settings.radiusMd
     color: Colors.of(Colors.dark).desktop
 
-    Image {
-        anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        sourceSize.width: 640
-        readonly property string file: Wallpaper.forScreen(root.monitor?.name ?? "")
-        source: file.startsWith("/") ? "file://" + file : ""
-    }
+    WallpaperPicture { anchors.fill: parent; waits: true; file: Wallpaper.forScreen(root.monitor?.name ?? "") }
 
     Repeater {
         model: Spaces.windowsOf(root.workspace)

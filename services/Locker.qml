@@ -62,7 +62,7 @@ Singleton {
     // The login screen gets a copy of how things look, and nothing else. login/on.sh takes it over
     readonly property var looks: {
         const values = {}
-        for (const key of ["dark", "scale", "textScale", "corners", "accent", "timeFormat", "dateFormat", "animationSpeed", "lessMotion", "wallpaperIcon"]) if (Settings.isChanged(key)) values[key] = Settings.value(key)
+        for (const key of ["dark", "scale", "textScale", "corners", "accent", "timeFormat", "dateFormat", "animationSpeed", "lessMotion"]) if (Settings.isChanged(key)) values[key] = Settings.value(key)
         return values
     }
     onLooksChanged: Qt.callLater(share)

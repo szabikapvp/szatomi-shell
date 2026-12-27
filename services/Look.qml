@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 
 import qs.config
 
@@ -47,16 +48,25 @@ Singleton {
             done`, "sh", pointer, String(Settings.pointerSize)])
     }
 
-    // GTK, Qt and browsers read this one key
+    // GTK, Qt, KDE's programs and browsers. Switched off, they get back what they had
+    readonly property string script: decodeURIComponent(Qt.resolvedUrl("../scripts/apps.sh").toString().replace(/^file:\/\//, ""))
+    readonly property var wish: Settings.themeApps ? [Settings.dark ? "dark" : "light", String(Settings.textScale / 100)] : ["off"]
+    property bool again: false
     function follow() {
-        if (Settings.themeApps)
-            Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Settings.dark ? "prefer-dark" : "prefer-light"])
+        if (Power.test && !Quickshell.env("XDG_DATA_HOME")) return
+        if (apps.running) again = true
+        else apps.running = true
     }
+    Process {
+        id: apps
+        command: ["sh", root.script].concat(root.wish)
+        stderr: StdioCollector { onStreamFinished: if (text.trim() != "") console.warn("The look of other apps:", text.trim()) }
+        onExited: if (root.again) { root.again = false; Qt.callLater(root.follow) }
+    }
+    onWishChanged: Qt.callLater(follow)
 
     Connections {
         target: Settings
-        function onDarkChanged() { root.follow() }
-        function onThemeAppsChanged() { root.follow() }
         function onPointerSizeChanged() { root.point() }
     }
 

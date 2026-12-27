@@ -34,9 +34,13 @@ PopupWindow {
         color: Colors.floating.fill
     }
 
+    Timer { id: back; interval: 50; onTriggered: if (Hyprland.activeToplevel) Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${Hyprland.activeToplevel.address}" })`) }
+
     HyprlandFocusGrab {
         active: root.open && root.grabs
         windows: [root]
+        // Hyprland still counts a normal window as focused after a grab, so it would never get the keyboard back by itself
+        onActiveChanged: if (!active && root.target.QsWindow.window instanceof FloatingWindow) back.start()
         onCleared: root.dismissed()
     }
 }

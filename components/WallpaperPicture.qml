@@ -2,14 +2,15 @@ import QtQuick
 
 import qs.config
 
-// A wallpaper: a file, or one the shell draws itself, which has a light and a dark side: "ascii", "dots", "logo" or
-// "plain". The lower left stays calm, because the clock of the lock screen is there
+// A wallpaper: a file, or one the shell draws itself, which has a light and a dark side: "ascii", "logo", "plain", or
+// "dots:" and the name of an icon. The lower left stays calm, because the clock of the lock screen is there
 Rectangle {
     id: root
 
     property string file: "ascii"
-    property string sign: Settings.wallpaperIcon
     readonly property bool drawn: !file.includes("/")
+    readonly property string kind: file.split(":")[0]
+    readonly property string sign: file.split(":")[1] || "leaf-one"
     readonly property bool ready: drawn || picture.status == Image.Ready || picture.status == Image.Error
     property bool waits: false
 
@@ -28,7 +29,7 @@ Rectangle {
     }
     Loader {
         anchors.fill: parent
-        sourceComponent: ({ ascii: ascii, dots: dots, logo: logo })[root.file] ?? null
+        sourceComponent: ({ ascii: ascii, dots: dots, logo: logo })[root.kind] ?? null
     }
     // All sizes follow the width, so a small preview looks the same
     readonly property real part: width / 1920

@@ -1,0 +1,14 @@
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -f ~/.bashrc ] && . ~/.bashrc
+
+# The folder is gray, and so is the sign, unless the last command failed
+if [ "$SZATOMI_PROMPT" != off ]; then
+    PROMPT_DIRTRIM=3
+    PS1='\[\e[90m\]\w \[\e[$(( $? ? 31 : 90 ))m\]›\[\e[0m\] '
+fi
+
+# Kitty can't add this itself to a shell it didn't start
+if [ -n "$KITTY_INSTALLATION_DIR" ] && [ -r "$KITTY_INSTALLATION_DIR/shell-integration/bash/kitty.bash" ]; then
+    export KITTY_SHELL_INTEGRATION=no-cursor
+    . "$KITTY_INSTALLATION_DIR/shell-integration/bash/kitty.bash"
+fi

@@ -28,7 +28,6 @@ QtObject {
     readonly property string wallpaper: value("wallpaper")
     readonly property var wallpapers: value("wallpapers")
     readonly property string wallpaperFolder: expand(value("wallpaperFolder"))
-    readonly property string wallpaperIcon: value("wallpaperIcon")
     readonly property var wallpaperWidgets: value("wallpaperWidgets")
 
     readonly property string mainDisplay: value("mainDisplay")

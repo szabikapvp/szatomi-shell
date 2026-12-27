@@ -28,6 +28,7 @@ Ruler Ruler.qml
 ScrambleText ScrambleText.qml
 ScrollBar ScrollBar.qml
 Scroller Scroller.qml
+Wheel Wheel.qml
 StyledText StyledText.qml
 Switch Switch.qml
 Tabs Tabs.qml

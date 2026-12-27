@@ -6,7 +6,7 @@ import Quickshell.Io
 
 import qs.config
 
-// The timer and the stopwatch. They run on the clock, not by counting, so a sleeping computer or a restarted shell
+// The timer, the alarms and the stopwatch. They run on the clock, not by counting, so a sleeping computer or a restarted shell
 // doesn't lose time
 Singleton {
     id: root
@@ -17,6 +17,14 @@ Singleton {
     property alias started: saved.started
     property alias stopped: saved.stopped
     property alias label: saved.label
+    readonly property var recent: saved.recent
+    // How long each round of the stopwatch took, the newest first
+    readonly property var rounds: saved.rounds
+    readonly property real round: passed - Array.from(rounds).reduce((sum, one) => sum + one, 0)
+    // As { id, hours, minutes, next }, where next is when it rings, or 0 while it's off
+    readonly property var alarms: saved.alarms
+    // Something shows tenths
+    property bool fine: false
 
     property real now: Date.now()
     readonly property bool running: ends > 0 || paused > 0
@@ -25,7 +33,8 @@ Singleton {
     readonly property real passed: started > 0 ? now - started : stopped
     property bool ringing: false
 
-    signal ended()
+    // What ended: the timer's name, or an alarm's time
+    signal ended(string name, bool alarm)
 
     FileView {
         id: file
@@ -43,23 +52,28 @@ Singleton {
             // When the stopwatch started, or how far it was when it stopped
             property real started: 0
             property real stopped: 0
+            property var rounds: []
+            property var recent: [10, 25, 60]
+            property var alarms: []
         }
     }
     Component.onCompleted: file.text()
 
     Timer {
-        interval: 200
+        interval: root.fine && root.started > 0 ? 100 : 200
         repeat: true
-        running: root.ends > 0 || root.started > 0
+        running: root.ends > 0 || root.started > 0 || Array.from(root.alarms).some(alarm => alarm.next > 0)
         triggeredOnStart: true
         onTriggered: {
             root.now = Date.now()
             if (root.ends > 0 && root.now >= root.ends) root.finish()
+            for (const alarm of Array.from(root.alarms)) if (alarm.next > 0 && root.now >= alarm.next) root.sound(alarm)
         }
     }
 
     function start(minutes, name) {
         length = minutes * 60000
+        saved.recent = [minutes].concat(Array.from(saved.recent).filter(one => one != minutes)).slice(0, 3)
         label = name ?? ""
         paused = 0
         now = Date.now()
@@ -81,13 +95,12 @@ Singleton {
 
     function finish() {
         const late = now - ends
-        cancelKeepingLabel()
-        ended()
+        ends = 0
+        paused = 0
+        ended(label, false)
         // One that ended while the computer slept is only shown
         if (late < 60000) ring()
     }
-
-    function cancelKeepingLabel() { ends = 0; paused = 0 }
 
     // Four strikes, a pause, again, until it's stopped or 30 seconds pass
     function ring() {
@@ -107,7 +120,42 @@ Singleton {
         else { started = now - stopped; stopped = 0 }
     }
 
-    function clearStopwatch() { started = 0; stopped = 0 }
+    function clearStopwatch() { started = 0; stopped = 0; saved.rounds = [] }
+    function nextRound() { now = Date.now(); saved.rounds = [round].concat(Array.from(saved.rounds)) }
+
+    // ALARMS
+
+    // The next time it is that late
+    function nextAt(hours, minutes) {
+        const at = new Date()
+        at.setHours(hours, minutes, 0, 0)
+        if (at.getTime() <= Date.now()) at.setDate(at.getDate() + 1)
+        return at.getTime()
+    }
+    function addAlarm(hours, minutes) {
+        const same = Array.from(saved.alarms).filter(one => one.hours != hours || one.minutes != minutes)
+        saved.alarms = same.concat([{ id: Date.now().toString(36), hours: hours, minutes: minutes, next: nextAt(hours, minutes) }]).sort((a, b) => a.hours * 60 + a.minutes - b.hours * 60 - b.minutes)
+    }
+    function setAlarm(id, on) { saved.alarms = Array.from(saved.alarms).map(one => one.id == id ? Object.assign({}, one, { next: on ? nextAt(one.hours, one.minutes) : 0 }) : one) }
+    function removeAlarm(id) { saved.alarms = Array.from(saved.alarms).filter(one => one.id != id) }
+    function clockText(alarm) { return Qt.locale("en_US").toString(new Date(2000, 0, 1, alarm.hours, alarm.minutes), Settings.timeFormat) }
+
+    // It rings once and is off again
+    function sound(alarm) {
+        const late = now - alarm.next
+        setAlarm(alarm.id, false)
+        ended(clockText(alarm), true)
+        if (late < 60000) ring()
+    }
+
+    // 10 min, 1 h, 1 h 30 min, 45 s
+    function lengthText(minutes) {
+        if (minutes < 1) return Math.round(minutes * 60) + " s"
+        const hours = Math.floor(minutes / 60), rest = Math.round(minutes % 60 * 10) / 10
+        return [hours > 0 ? hours + " h" : "", rest > 0 ? rest + " min" : ""].filter(part => part).join(" ")
+    }
+    // 1:23.4
+    function tenths(ms) { return text(Math.floor(ms / 1000) * 1000) + "." + Math.floor(ms % 1000 / 100) }
 
     // 18:40, and 1:18:40 from an hour up
     function text(ms) {

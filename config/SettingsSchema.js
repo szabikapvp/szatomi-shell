@@ -67,7 +67,6 @@ var entries = [
     { key: "wallpaper", value: "ascii", page: "wallpaper", label: "Wallpaper", type: "text", hidden: true },
     { key: "wallpapers", value: ({}), page: "wallpaper", label: "Wallpapers of single displays", type: "data", hidden: true },
     { key: "wallpaperFolder", value: "~/Pictures/wallpapers", page: "wallpaper", group: "Pictures", label: "Folder", description: "Where your own pictures are.", type: "path" },
-    { key: "wallpaperIcon", value: "leaf-one", page: "wallpaper", label: "Dotted picture", type: "text", hidden: true },
     { key: "wallpaperWidgets", value: [], page: "wallpaper", label: "Widgets", type: "data", hidden: true },
 
     // DISPLAYS

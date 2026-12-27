@@ -7,7 +7,7 @@ import "boxes"
 // Every box the board can have. To add one, make it in boxes/ and list it here. `sizes` are in cells, the first is what
 // it gets when it's put on the board. What this computer doesn't have isn't there
 QtObject {
-    readonly property int columns: Settings.controlCenterColumns
+    property int columns: Settings.controlCenterColumns
     readonly property int full: Math.min(4, columns)
     readonly property var switchSizes: [[1, 1], [2, 1]]
     readonly property var pageSizes: [[2, 1], [1, 1], [2, 2]]

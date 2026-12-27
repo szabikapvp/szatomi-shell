@@ -272,9 +272,9 @@ Singleton {
         target: Hyprland
 
         function onRawEvent(event) {
-            if (event.name != "autoclicker" || event.data != "stopped,closed") return
+            if (event.name != "autoclicker" || !event.data.startsWith("stopped,")) return
             root.running = false
-            root.notice = root.targetName + " closed, so clicking stopped"
+            root.notice = event.data == "stopped,closed" ? root.targetName + " was closed." : "The mouse was moved quickly."
         }
     }
 

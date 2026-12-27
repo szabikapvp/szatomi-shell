@@ -13,6 +13,9 @@ Pressable {
     property string side: ""
     property bool on: false
     property bool danger: false
+    // Marked with the keyboard, which stays in the list
+    property bool highlighted: false
+    readonly property bool shines: lit || highlighted && enabled
     // Something else than an icon in front
     property alias lead: front.data
     default property alias end: trail.data
@@ -27,7 +30,7 @@ Pressable {
 
     background: Rectangle {
         radius: root.radius
-        color: root.on ? (root.lit ? root.tone.selectedHover : root.tone.selected) : root.lit ? root.tone.hover : Qt.alpha(root.tone.hover, 0)
+        color: root.on ? (root.shines ? root.tone.selectedHover : root.tone.selected) : root.shines ? root.tone.hover : Qt.alpha(root.tone.hover, 0)
         Behavior on color { ColorAnim {} }
     }
 

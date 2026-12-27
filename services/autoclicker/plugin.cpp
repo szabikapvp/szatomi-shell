@@ -9,7 +9,8 @@
 //   hyprctl autoclicker status                                          {"running":bool,"clicks":n}
 //
 // Starting while running switches to the new settings and keeps counting.
-// Stopping on its own posts autoclicker>>stopped,<reason> on the event socket.
+// It stops on its own when its window closes, and when the mouse is moved quickly, so there is always a way out.
+// Stopping on its own posts autoclicker>>stopped,<closed|moved> on the event socket.
 
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/Compositor.hpp>
@@ -60,6 +61,14 @@ namespace {
         bool                   lent  = false;
         wl_event_source*       timer = nullptr;
     } loan;
+
+    // Where the mouse was a moment ago. A hand that crosses this far in that time wants it to stop
+    struct {
+        Vector2D                 at;
+        steady_clock::time_point since;
+    } hand;
+    constexpr auto   HAND_TIME     = milliseconds(100);
+    constexpr double HAND_DISTANCE = 600;
 
     // A burst after a stall would land as a flood, so the clock catches up by at most this many clicks per tick
     constexpr int MAX_CATCH_UP = 4;
@@ -191,6 +200,19 @@ namespace {
 
         const auto now = steady_clock::now();
 
+        if (now - hand.since >= HAND_TIME) {
+            const auto at      = g_pInputManager->getMouseCoordsInternal();
+            // A tick can come late, so it's the speed that counts
+            const auto passed  = duration_cast<duration<double>>(now - hand.since) / duration_cast<duration<double>>(HAND_TIME);
+            const auto quickly = at.distance(hand.at) > HAND_DISTANCE * passed;
+            hand.at    = at;
+            hand.since = now;
+            if (quickly) {
+                stop("moved");
+                return 0;
+            }
+        }
+
         // Nothing lands behind a lock screen, and a click mid drag would pull the pointer away from it
         const bool hold = g_pSessionLockManager->isSessionLocked() || (state.target != eTarget::CURSOR && g_pInputManager->hasHeldButtons());
 
@@ -205,7 +227,8 @@ namespace {
         for (int i = 0; i < due && !hold && state.running; i++)
             click();
 
-        const auto wait = duration_cast<milliseconds>(state.next - steady_clock::now()).count();
+        // Slow clicking still has to notice the hand
+        const auto wait = std::min(duration_cast<milliseconds>(state.next - steady_clock::now()), duration_cast<milliseconds>(HAND_TIME)).count();
         wl_event_source_timer_update(state.timer, std::max<long>(1, wait));
         return 0;
     }
@@ -254,8 +277,11 @@ namespace {
         state.window   = window;
         state.position = position;
         // Changing settings mid run starts again with them, the count goes on
-        if (!state.running)
+        if (!state.running) {
             state.clicks = 0;
+            hand.at      = g_pInputManager->getMouseCoordsInternal();
+            hand.since   = steady_clock::now();
+        }
         state.next     = steady_clock::now();
         state.running  = true;
         wl_event_source_timer_update(state.timer, 1);

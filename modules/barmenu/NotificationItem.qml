@@ -14,7 +14,7 @@ Item {
     property bool answering: false
     readonly property var buttons: (entry.canReply ? [{ text: "Reply", run: () => root.answering = true }] : [])
         .concat(entry.source?.actions.some(action => action.identifier == "default") ? [{ text: "Open", run: () => { Notifications.press(entry); Panels.close() } }] : [])
-        .concat(entry.source ? entry.actions : entry.button ? [entry.button] : [])
+        .concat(entry.source ? entry.actions : (entry.button ? [entry.button] : []).concat(entry.actions))
 
     implicitHeight: body.height
 

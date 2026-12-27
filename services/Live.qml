@@ -16,6 +16,7 @@ Singleton {
         recording && { name: "Recording, click to stop", text: () => Timers.text(Recorder.passed), open: () => Recorder.stop(), stop: () => Recorder.stop() },
         Sharing.active && { name: "Somebody sees your screen", text: () => "Shared", open: () => {}, stop: () => {} },
         timer && { name: "Timer", text: () => Timers.ringing ? "0:00" : Timers.text(Timers.left), open: () => Shortcuts.triggered("timer"), stop: () => { Timers.stopRinging(); Timers.cancel() } },
+        AutoClicker.running && { name: "Autoclicker, click to stop", text: () => "Clicking", open: () => AutoClicker.stop(), stop: () => AutoClicker.stop() },
         stopwatch && { name: "Stopwatch", text: () => Timers.text(Timers.passed), open: () => Shortcuts.triggered("timer"), stop: () => Timers.toggleStopwatch() }
     ].filter(entry => entry)
 }

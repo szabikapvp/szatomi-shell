@@ -100,6 +100,19 @@ function timer(text) {
     const match = text.trim().match(/^timer\s+(?:(\d+):(\d\d)|(\d+(?:[.,]\d+)?)\s*(s|sec|seconds?|m|min|minutes?|h|hours?)?)(?:\s+(.*))?$/i)
     if (!match) return null
     const unit = (match[4] ?? "m")[0].toLowerCase()
-    const minutes = match[1] ? parseInt(match[1]) + parseInt(match[2]) / 60 : parseFloat(match[3].replace(",", ".")) * { s: 1 / 60, m: 1, h: 60 }[unit]
+    const minutes = match[1] ? parseInt(match[1]) * 60 + parseInt(match[2]) : parseFloat(match[3].replace(",", ".")) * { s: 1 / 60, m: 1, h: 60 }[unit]
     return minutes > 0 && minutes <= 1440 ? { minutes: minutes, name: match[5] ?? "" } : null
+}
+
+// What is typed into the timer itself: "10", "1:30", "90 s", "1 h pasta"
+function length(text) { return timer("timer " + text) }
+
+// "7", "7:30", "19.05", "7:30 pm" as [hours, minutes], or null
+function clock(text) {
+    const match = text.trim().match(/^(\d{1,2})(?:[:.](\d\d))?\s*(am|pm)?$/i)
+    if (!match) return null
+    let hours = parseInt(match[1])
+    const minutes = parseInt(match[2] ?? "0")
+    if (match[3]) { if (hours < 1 || hours > 12) return null; hours = hours % 12 + (match[3].toLowerCase() == "pm" ? 12 : 0) }
+    return hours < 24 && minutes < 60 ? [hours, minutes] : null
 }

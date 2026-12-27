@@ -45,6 +45,9 @@ end)
 
 -- See https://wiki.hyprland.org/Configuring/Environment-variables/
 
+-- Qt's programs take their font and light or dark from GTK, so one place is enough
+hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
+
 --####################
 
 --## LOOK AND FEEL ###
@@ -231,6 +234,14 @@ hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 -- See https://wiki.hyprland.org/Configuring/Window-Rules/ for more
 -- See https://wiki.hyprland.org/Configuring/Workspace-Rules/ for workspace rules
 -- Ignore maximize requests from apps. You'll probably like this.
+
+-- The shell's small apps. Everything else of it tiles
+hl.window_rule({
+    name  = "small-apps",
+    match = { class = "^(org.quickshell)$", title = "^(Music|Timer|Autoclicker)$" },
+    float = true,
+    center = true,
+})
 
 hl.window_rule({
     name  = "maximize-ignore",

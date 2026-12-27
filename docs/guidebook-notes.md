@@ -82,3 +82,28 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **A window whose picture can't be shown** has its icon in the middle.
 - **Who asks for a password** isn't always known. Then the prompt says "A program wants to …".
 - **Who wants to see the screen** isn't told to the shell, so it says "A program" there too. More than three choices are in rows of three.
+
+## 26 Small apps: missing or decided while building
+
+- **Playlists are lists of files.** The folders of the old player were read in once as playlists. Taking a song out of one never touches the file, and can be undone.
+- **The first playlist is Favorites,** filled with the heart. It can't be renamed or deleted.
+- **A row of a song has the artist too,** where there is room.
+- **The dots of the music** follow how loud it was in the last moments, so quiet songs move as well.
+- **In the timer** a number alone is minutes, and "1:30" is an hour and a half, as in the launcher. Seconds are "45 s".
+- **"5 more minutes"** is beside Stop in the time menu, not in the line of the bar, which has room for one action.
+- **An alarm rings once** and then switches itself off. It rings only while the computer is on.
+- **The autoclicker** has a number field beside its ruler for more than 50 per second, up to 1000.
+- **Moving the mouse quickly** means about 600 px in a tenth of a second.
+- **Notes** open at the pointer, are plain text, and are named by their first line. An empty one isn't kept.
+
+## 27 Wallpaper, terminal and other apps: missing or decided while building
+
+- **While choosing a wallpaper** it is in front of the windows, otherwise it couldn't be seen changing. Esc brings the last one back.
+- **The names in the selector** are Characters, Square dots, Logo and Plain, then your own pictures by their file names.
+- **The icon in square dots** can be one of sixteen. A photo in square dots isn't there yet.
+- **Widgets** are only on the main display. They are arranged on a grid over the whole wallpaper and rest while windows cover them.
+- **The prompt and the start screen** come after the user's own shell settings and change nothing in them. `SZATOMI_PROMPT=off` and `SZATOMI_WELCOME=off` in them keep their own.
+- **The start screen's three facts** are the system, the free space and how long the computer has been on. A small window doesn't show it.
+- **KDE's programs** like Dolphin get the colors from two files made out of the values. They change between light and dark when they are opened again.
+- **What other apps looked like before** is kept, and comes back when "Other apps follow" is switched off.
+- **The first start** leaves out Wi-Fi on a computer that has none, so it has three squares there. It shows six wallpapers, the rest is in the selector.

@@ -59,8 +59,13 @@ Singleton {
         interval: 90
         repeat: true
         running: monitor.enabled
-        // Loudness is heard in steps, so the square root is closer to it than the peak
-        onTriggered: root.levels = root.levels.slice(1).concat([Math.min(1, Math.sqrt(monitor.peak) * 1.1)])
-        onRunningChanged: if (!running) root.levels = root.silence
+        property var heard: []
+        // Between the quietest and the loudest of the last moments, because loud songs would fill every column otherwise
+        onTriggered: {
+            heard = heard.slice(-47).concat([monitor.peak])
+            const low = Math.min(...heard), high = Math.max(...heard, low + 0.05)
+            root.levels = root.levels.slice(1).concat([monitor.peak < 0.001 ? 0 : 0.15 + 0.85 * (monitor.peak - low) / (high - low)])
+        }
+        onRunningChanged: if (!running) { root.levels = root.silence; heard = [] }
     }
 }

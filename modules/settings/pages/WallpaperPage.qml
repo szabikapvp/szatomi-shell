@@ -22,5 +22,9 @@ Page {
             }
         }
     }
+    Group {
+        title: "Widgets"
+        SetRow { label: "Widgets on the wallpaper"; detail: "The same boxes as in the control center. Windows cover them."; Button { text: "Arrange"; onClicked: Wallpaper.arrange() } }
+    }
     Groups { page: "wallpaper" }
 }

@@ -19,21 +19,23 @@ Item {
     signal pageRequested(string page)
     signal done()
 
-    readonly property Catalog catalog: Catalog {}
-    readonly property int columns: Settings.controlCenterColumns
-    readonly property int most: 12
+    // On the wallpaper it's as large as the display, and empty rows stay
+    property bool free: false
+    property int columns: Settings.controlCenterColumns
+    property int most: 12
+    readonly property Catalog catalog: Catalog { columns: root.columns }
     readonly property int cell: Settings.cell
     readonly property int gap: Settings.space3
     readonly property int pitch: cell + gap
 
-    readonly property var layout: Layout.clean(saved ?? catalog.stock, type => catalog.find(type), columns, most)
+    readonly property var layout: Layout.clean(saved ?? catalog.stock, type => catalog.find(type), columns, most, free)
     property var preview: null
     readonly property var shown: preview ?? layout
     // Its size only follows what is saved and waits for the hand to let go, so nothing moves away under it. `spread` is
     // the free row to drop something into, and the list
     property bool spread: false
     readonly property int used: Math.max(1, ...layout.map(box => box.y + box.h))
-    readonly property int rows: spread ? Math.min(most, used + 1) : used
+    readonly property int rows: free ? most : spread ? Math.min(most, used + 1) : used
     readonly property var waiting: catalog.entries.filter(entry => !layout.some(box => box.type == entry.type))
 
     property string lifted: ""
@@ -43,7 +45,7 @@ Item {
     property point grab
 
     implicitWidth: columns * pitch - gap
-    implicitHeight: rows * pitch - gap + (shelf.visible ? gap + shelf.height : 0)
+    implicitHeight: rows * pitch - gap + (shelf.visible && !free ? gap + shelf.height : 0)
 
     onArrangingChanged: {
         if (!arranging) { drop(false); chosen = "" }
@@ -51,9 +53,10 @@ Item {
     }
 
     function find(type) { return shown.find(box => box.type == type) ?? null }
-    function save(next) { changed(Layout.pack(next)) }
+    function save(next) { changed(free ? next : Layout.pack(next)) }
     function cellAt(x, y) { return { x: Math.floor((x + gap / 2) / pitch), y: Math.floor((y + gap / 2) / pitch) } }
     function boxAt(x, y) { const at = cellAt(x, y); return shown.find(box => at.x >= box.x && at.x < box.x + box.w && at.y >= box.y && at.y < box.y + box.h) ?? null }
+    function overShelf(x, y) { return shelf.visible && shelf.contains(shelf.mapFromItem(root, x, y)) }
     function onCorner(box, x, y) {
         const reach = Settings.px(24)
         return catalog.find(box.type).sizes.length > 1 && x > (box.x + box.w) * pitch - gap - reach && y > (box.y + box.h) * pitch - gap - reach
@@ -73,7 +76,7 @@ Item {
         last = Qt.point(x, y)
         hand = Qt.point(x - grab.x, y - grab.y)
         // Over the list it's on its way off the board
-        if (spread && y > rows * pitch) { preview = layout.filter(box => box.type != lifted); return }
+        if (free ? overShelf(x, y) : spread && y > rows * pitch) { preview = layout.filter(box => box.type != lifted); return }
         // One from the list gets the first of its sizes that has room there
         const sizes = origin.x >= 0 ? [[origin.w, origin.h]] : catalog.find(lifted).sizes
         for (const size of sizes) {
@@ -231,17 +234,33 @@ Item {
 
     Rectangle {
         id: shelf
-        visible: root.spread && root.waiting.length > 0
-        y: root.rows * root.pitch
-        width: parent.width
-        height: Math.min(names.height, Settings.row * 4.5) + Settings.space1 * 2
+        visible: root.spread && (root.waiting.length > 0 || root.free)
+        z: root.free ? 1 : 0
+        // On the wallpaper it's on the side with fewer boxes, and only a place to drop one while one is held
+        readonly property bool drops: root.free && root.lifted != ""
+        readonly property bool toLeft: root.layout.filter(box => box.x + box.w / 2 > root.columns / 2).length > root.layout.length / 2
+        x: !root.free ? 0 : drops ? Math.round((parent.width - width) / 2) : toLeft ? 0 : parent.width - width
+        y: !root.free ? root.rows * root.pitch : drops ? parent.height - height : 0
+        width: root.free ? Settings.wide(260) : parent.width
+        height: drops ? Settings.row + Settings.space1 * 2 : Math.min(names.height, root.free ? parent.height - top.height - Settings.space1 * 2 : Settings.row * 4.5) + top.height + Settings.space1 * 2
         radius: Settings.radiusBox
         color: Colors.surface
 
+        StyledText { visible: shelf.drops; anchors.centerIn: parent; text: "Drop it here to take it off" }
+        Item {
+            id: top
+            visible: root.free && !shelf.drops
+            width: parent.width
+            height: root.free ? Settings.control + Settings.space3 : 0
+            StyledText { x: Settings.space3; y: Settings.space2 + Math.round((Settings.control - height) / 2); kind: "h3"; text: "Widgets" }
+            Button { x: parent.width - width - Settings.space2; y: Settings.space2; kind: "main"; text: "Done"; onClicked: root.arranging = false }
+        }
         Scroller {
             id: shelfView
+            visible: !shelf.drops
             anchors.fill: parent
             anchors.margins: Settings.space1
+            anchors.topMargin: Settings.space1 + top.height
             contentHeight: names.height
             Column {
                 id: names
@@ -280,16 +299,16 @@ Item {
                 if (active) {
                     const at = point.position
                     moved = false
-                    pressedBox = root.boxAt(at.x, at.y)
+                    pressedBox = root.free && root.overShelf(at.x, at.y) ? null : root.boxAt(at.x, at.y)
                     corner = root.arranging && pressedBox != null && root.onCorner(pressedBox, at.x, at.y)
-                    const row = shelf.visible && shelf.contains(shelf.mapFromItem(parent, at.x, at.y)) ? Math.floor((at.y - shelf.y - Settings.space1 + shelfView.contentY) / Settings.row) : -1
+                    const row = shelf.visible && shelf.contains(shelf.mapFromItem(parent, at.x, at.y)) ? Math.floor((at.y - shelf.y - top.height - Settings.space1 + shelfView.contentY) / Settings.row) : -1
                     fromShelf = root.waiting[row]?.type ?? ""
                     root.byKeys = false
                     if (!root.arranging && pressedBox) hold.restart()
                 } else {
                     hold.stop()
-                    root.spread = root.arranging
                     if (root.lifted != "" || root.sizing != "") root.drop(true)
+                    root.spread = root.arranging
                 }
             }
             onPointChanged: {

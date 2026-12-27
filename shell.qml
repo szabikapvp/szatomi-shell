@@ -8,9 +8,11 @@ import Quickshell.Hyprland
 
 import qs.config
 import qs.services
+import "modules/apps"
 import "modules/bar"
 import "modules/barmenu"
 import "modules/controlcenter"
+import "modules/firststart"
 import "modules/settings"
 import "modules/lock"
 import "modules/tools"
@@ -28,7 +30,7 @@ ShellRoot {
     LazyLoader { active: Power.test; source: "tests/ipc.qml" }
 
     Variants { id: wallpapers; model: Quickshell.screens; Background {} }
-    Startup { wallpaper: wallpapers.instances.length > 0 && wallpapers.instances.every(one => one.ready) }
+    Startup { id: startup; wallpaper: wallpapers.instances.length > 0 && wallpapers.instances.every(one => one.ready) }
     Variants { model: Scene.phase == "" ? [] : Quickshell.screens; ScreenSquares {} }
 
     // The bar of each display, by its name
@@ -79,6 +81,22 @@ ShellRoot {
         model: Displays.identifying && Quickshell.screens.length > 1 ? Quickshell.screens : []
         DisplayName {}
     }
+
+    // SMALL APPS
+
+    component App: LazyLoader { function call() { if (active) item.call(); else active = true } }
+    App { id: music; MusicWindow { onFinished: music.active = false } }
+    App { id: timer; TimerWindow { onFinished: timer.active = false } }
+    App { id: clicker; ClickerWindow { onFinished: clicker.active = false } }
+    Connections { target: AutoClicker; function onAttentionNeeded() { if (!clicker.active) clicker.active = true } }
+    Variants { model: AutoClicker.picking ? Quickshell.screens : []; ClickPicker {} }
+    LazyLoader { id: notes; NotesPanel { onFinished: notes.active = false } }
+
+    LazyLoader { id: selector; WallpaperRow { onFinished: selector.active = false } }
+
+    // New here: once the desktop has appeared
+    LazyLoader { id: first; FirstStart { onFinished: first.active = false } }
+    Timer { running: !Settings.firstStartDone && startup.over; interval: 600; onTriggered: first.active = true }
 
     // TOOLS
 
@@ -132,6 +150,12 @@ ShellRoot {
                 if (clipboard.active) clipboard.item.leave()
                 else { clipboard.page = action; clipboard.active = true }
             }
+            else if (action == "music") music.call()
+            else if (action == "timer") timer.call()
+            else if (action == "autoclicker") clicker.call()
+            else if (action == "note") { if (notes.active) notes.item.leave(); else notes.active = true }
+            else if (action == "wallpaper") { if (selector.active) selector.item.leave(); else selector.active = true }
+            else if (action == "firststart") first.active = true
             else if (action == "lock") Locker.lock(false)
             else if (action == "power") power.active = !power.active
             else if (action == "overview") overview.active = !overview.active

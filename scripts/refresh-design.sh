@@ -23,4 +23,5 @@ for font in Geist GeistMono; do
     cp "$work/$font.ttf" "$to/fonts/$font.ttf"
 done
 chmod 644 "$to"/fonts/* "$to"/sounds/* "$to"/assets/*
+"$to/scripts/build-app-colors.py"
 echo "Copied from $from"

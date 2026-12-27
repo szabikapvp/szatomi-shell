@@ -12,7 +12,7 @@ function fits(box, layout, columns, rows) {
 
 // Known boxes once each, at a size they have and on free cells. One that doesn't fit where it was goes to the first
 // place it fits, so a narrower board loses as little as possible. `lost` are those with no place at all
-function clean(saved, find, columns, rows) {
+function clean(saved, find, columns, rows, free) {
     const layout = [], homeless = []
     for (const one of saved) {
         const entry = find(one.type)
@@ -26,7 +26,7 @@ function clean(saved, find, columns, rows) {
         const place = spot(box.type, find(box.type).sizes, layout, columns, rows)
         if (place) layout.push(place)
     }
-    return pack(layout)
+    return free ? layout : pack(layout)
 }
 
 // Rows with nothing in them close up
