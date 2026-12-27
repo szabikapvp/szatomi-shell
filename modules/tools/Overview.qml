@@ -113,13 +113,15 @@ PanelWindow {
                 Column {
                     id: one
                     required property int modelData
+                    // The numbers stay in one line when the displays have different shapes
+                    anchors.bottom: parent?.bottom
                     spacing: Settings.space2
                     Rectangle {
-                        width: strip.each
+                        width: shot.width
                         height: shot.height
                         radius: Settings.radiusMd
                         color: "transparent"
-                        WorkspacePicture { id: shot; width: parent.width; workspace: one.modelData; without: root.held?.window ?? null }
+                        WorkspacePicture { id: shot; width: Math.min(strip.each, Math.round(strip.each * 0.625 * screenWidth / screenHeight)); workspace: one.modelData; without: root.held?.window ?? null }
                         Rectangle { anchors.fill: parent; anchors.margins: -Settings.space1; radius: parent.radius + Settings.space1; color: "transparent"; border.width: root.over == one.modelData ? Settings.focusRing : 0; border.color: Colors.text }
                     }
                     Rectangle {

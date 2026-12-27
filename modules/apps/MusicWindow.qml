@@ -49,13 +49,16 @@ AppWindow {
                 x: Settings.space3
                 y: Settings.space3
                 radius: Settings.inner(Settings.radiusBox, Settings.space3, Settings.radiusSm)
-                size: Math.round(Math.min(Math.max(Settings.px(232), side.height), parent.width * 0.4))
+                // The buttons need their room first. A cover too small to be seen goes
+                readonly property int room: parent.width - buttons.width - x - Settings.space5 * 2
+                visible: room >= Settings.px(72)
+                size: visible ? Math.round(Math.min(Math.max(Settings.px(232), side.height), parent.width * 0.4, room)) : 0
                 source: Music.current?.cover ? Music.fileUrl(Music.current.cover) : ""
             }
 
             Column {
                 id: side
-                x: cover.x + cover.size + Settings.space5
+                x: cover.visible ? cover.x + cover.size + Settings.space5 : Settings.space5
                 width: parent.width - x - Settings.space5
                 anchors.verticalCenter: parent.verticalCenter
 
@@ -65,8 +68,8 @@ AppWindow {
                     Column {
                         id: words
                         width: parent.width - heart.width - Settings.space2
-                        StyledText { width: parent.width; elide: Text.ElideRight; kind: "h2"; text: Music.current?.title ?? "Nothing is playing" }
-                        StyledText { width: parent.width; elide: Text.ElideRight; quiet: true; color: Music.error != "" ? Colors.error : Colors.muted; text: Music.error != "" ? "This song can't be played." : Music.current?.artist ?? "Pick a song below." }
+                        StyledText { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; kind: "h2"; text: Music.current?.title ?? "Nothing is playing" }
+                        StyledText { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; quiet: true; color: Music.error != "" ? Colors.error : Colors.muted; text: Music.error != "" ? "This song can't be played." : Music.current?.artist ?? "Pick a song below." }
                     }
                     Button {
                         id: heart

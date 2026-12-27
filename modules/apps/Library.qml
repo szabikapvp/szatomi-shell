@@ -94,6 +94,7 @@ FocusScope {
             id: tabs
             visible: root.opened == "" && !(top.narrow && (finder.activeFocus || finder.text != ""))
             focusPolicy: Qt.NoFocus
+            width: Math.min(implicitWidth, (plus.visible ? plus.x : finder.x) - Settings.space2)
             tabs: [{ value: "songs", text: "Songs" }, { value: "albums", text: "Albums" }, { value: "artists", text: "Artists" }, { value: "playlists", text: "Playlists" }]
             current: root.page
             onPicked: value => root.show(value)

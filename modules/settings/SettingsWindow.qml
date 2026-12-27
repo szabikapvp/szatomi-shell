@@ -27,8 +27,9 @@ FloatingWindow {
 
     title: "Settings"
     color: Colors.bg
-    implicitWidth: Settings.px(1000)
-    implicitHeight: Settings.px(720)
+    // It tiles, but someone can let it float
+    implicitWidth: Math.min(Settings.px(1000), Math.round((screen?.width ?? 1920) * 0.9))
+    implicitHeight: Math.min(Settings.px(720), Math.round((screen?.height ?? 1080) * 0.85))
     minimumSize: Qt.size(Settings.px(360), Settings.px(320))
     onVisibleChanged: if (!visible) finished()
 
@@ -128,8 +129,10 @@ FloatingWindow {
                             onYChanged: reveal()
                             readonly property bool current: root.page == modelData.id
                             onCurrentChanged: reveal()
+                            // With a new height, from the top: the search stays in view while there is room for it
+                            Connections { target: side; function onHeightChanged() { if (root.page == modelData.id) { side.contentY = 0; reveal() } } }
                             function reveal() {
-                                if (!current) return
+                                if (!current || side.height <= 0) return
                                 const top = y + Settings.space3
                                 if (top < side.contentY) side.contentY = Math.max(0, top - Settings.space3)
                                 else if (top + height > side.contentY + side.height) side.contentY = Math.min(side.furthest, top + height + Settings.space3 - side.height)
