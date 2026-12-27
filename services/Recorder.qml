@@ -1,5 +1,6 @@
 pragma Singleton
 
+import QtCore
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -13,14 +14,18 @@ Singleton {
 
     property bool running: false
     property bool stopping: false
-    property int passed: 0
+    // In milliseconds, like the times of the timers
+    property real passed: 0
     property real since: 0
     readonly property string script: decodeURIComponent(Qt.resolvedUrl("../scripts/record.sh").toString().replace(/^file:\/\//, ""))
+
+    // In the folder this computer has for videos, whatever its language calls it
+    readonly property string folder: decodeURIComponent(StandardPaths.writableLocation(StandardPaths.MoviesLocation).toString().replace(/^file:\/\//, "")) + "/Recordings"
 
     // Without an area it's the whole display
     function start(display, area) {
         if (running) return
-        const file = `${Settings.home}/Videos/Recording ${Qt.formatDateTime(new Date(), "yyyy-MM-dd hh.mm.ss")}.mp4`
+        const file = `${folder}/Recording ${Qt.formatDateTime(new Date(), "yyyy-MM-dd hh.mm.ss")}.mp4`
         // Sizes have to be even for the video
         const even = size => Math.max(2, Math.floor(size / 2) * 2)
         const what = area ? ["-w", "region", "-region", `${even(area.width)}x${even(area.height)}+${Math.round(area.x)}+${Math.round(area.y)}`] : ["-w", display]
@@ -44,7 +49,7 @@ Singleton {
         Quickshell.execDetached([script, "stop", Settings.runtime])
     }
 
-    Timer { interval: 1000; repeat: true; running: root.running; onTriggered: root.passed = Math.round((Date.now() - root.since) / 1000) }
+    Timer { interval: 1000; repeat: true; running: root.running; onTriggered: root.passed = Date.now() - root.since }
 
     // Also at the start: one may still be running, or have ended while there was no shell
     Process {
@@ -63,7 +68,7 @@ Singleton {
     function finished(good, file, problem) {
         if (good) Sounds.play("recording-stops")
         Notifications.send(good
-            ? { app: "Recording", glyph: "record", title: "Recording", body: "It's in Videos.", insists: true, button: { text: "Show", run: () => Quickshell.execDetached(["xdg-open", file.slice(0, file.lastIndexOf("/"))]) } }
+            ? { app: "Recording", glyph: "record", title: "Recording", body: "It's in Recordings.", insists: true, button: { text: "Show", run: () => Quickshell.execDetached(["xdg-open", file.slice(0, file.lastIndexOf("/"))]) } }
             : { app: "Recording", glyph: "record", title: "Recording", body: "It stopped by itself." + (problem != "" ? " " + problem : ""), insists: true })
     }
 }
