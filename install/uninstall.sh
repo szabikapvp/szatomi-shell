@@ -19,6 +19,10 @@ while IFS=$'\t' read -r place before; do
     if [ -n "$before" ] && [ -e "$before" ]; then mv "$before" "$place"; echo "Back: $place"; else echo "Gone: $place"; fi
 done < "$state/replaced"
 mv "$state/replaced" "$state/replaced-$(date +%Y%m%d-%H%M%S)"
+if [ -s "$state/agents" ]; then
+    while read -r one; do systemctl --user enable "$one" || true; done < "$state/agents"
+    mv "$state/agents" "$state/agents-$(date +%Y%m%d-%H%M%S)"
+fi
 
 echo
 echo "The shell itself is still in $here. You can delete that folder. Your Hyprland settings are in hypr/user.lua there."

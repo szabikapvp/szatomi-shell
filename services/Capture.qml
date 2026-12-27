@@ -116,7 +116,7 @@ Singleton {
             whole=$(magick identify -format %w "$1") && magick "$1" -crop "$(awk -v s="$whole" -v w="$4" -v a="$3" 'BEGIN { split(a, p, " "); f = s / w; printf "%dx%d+%d+%d", p[3] * f + .5, p[4] * f + .5, p[1] * f + .5, p[2] * f + .5 }')" +repage -quality 15 "$2" || exit 1
             rm -f "$XDG_RUNTIME_DIR"/szatomi-screen-*.ppm
             case $5 in
-                text) magick "$2" -colorspace gray -resize 200% png:- | tesseract - - -l "$(tesseract --list-langs 2>/dev/null | grep -xE 'eng|hun' | paste -sd+)" 2>/dev/null ;;
+                text) magick "$2" -colorspace gray -resize 200% png:- | tesseract - - -l "$(tesseract --list-langs 2>/dev/null | grep -xE '[a-z]{3}(_[a-z]+)?' | grep -vx osd | paste -sd+)" 2>/dev/null ;;
                 code) zbarimg -q --raw "$2" ;;
                 *) wl-copy --type image/png < "$2" ;;
             esac; true`, "sh", picture(display), file, [area.x, area.y, area.width, area.height].map(Math.round).join(" "), String(screen.width), what]

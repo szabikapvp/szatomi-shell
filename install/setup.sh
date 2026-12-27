@@ -27,7 +27,7 @@ bad() { printf '  \033[31m%s\033[0m\n' "$*"; problems+=("$*"); }
 has() { command -v "$1" > /dev/null 2>&1; }
 ask() { local answer; [ -z "$yes" ] || return 1; [ -z "$try" ] || { note "Would ask: $1"; return 1; }; read -rp "  $1 [y/N] " answer; [[ $answer == [yY]* ]]; }
 run() { if [ -n "$try" ]; then note "Would run: $*"; else "$@"; fi; }
-problems=()
+problems=() lacks=()
 
 [ "$(id -u)" != 0 ] || { echo "Run this as yourself, not as root." >&2; exit 1; }
 if [ -z "$try" ]; then
@@ -70,13 +70,21 @@ if [ -z "$links" ]; then
     install "${wanted[@]}"
     if [ -z "$try" ]; then
         for program in Hyprland qs kitty python3 wl-copy grim; do has $program || bad "$program is missing. The shell doesn't work without it."; done
-        # On Fedora some come from elsewhere. The shell hides what they are for
-        for program in gpu-screen-recorder tesseract zbarimg ddcutil brightnessctl; do has $program || note "$program couldn't be installed. The shell hides what needs it."; done
     fi
 
     say "Extras"
+    if [ $family = fedora ] && ! has gpu-screen-recorder && ask "Recording the screen? Fedora doesn't have its program, so it comes from someone's own collection, copr $recorder_from."; then
+        run sudo dnf copr enable -y "$recorder_from"
+        install gpu-screen-recorder
+    fi
     if [ -n "$(missing "${phone[@]}")" ] && ask "KDE Connect, to share files and the clipboard with a phone?"; then install "${phone[@]}"; fi
     if [ -n "$(missing "${boot[@]}")" ] && ask "Plymouth, a picture instead of text while the computer starts? It needs a change of the boot settings by hand."; then install "${boot[@]}"; fi
+
+    if [ -z "$try" ]; then
+        still=$(missing "${wanted[@]}" | paste -sd' ')
+        [ -z "$still" ] || lacks+=("These packages couldn't be installed: $still")
+        for program in "${!without[@]}"; do has "$program" || lacks+=("Without $program there is no ${without[$program]}."); done
+    fi
 fi
 
 # SETTINGS
@@ -145,6 +153,14 @@ if [ -z "$links" ]; then
         rm -r "$work"
     fi
 
+    # The shell asks for passwords itself, and only one program can do that
+    for one in hyprpolkitagent.service plasma-polkit-agent.service; do
+        if systemctl --user is-enabled --quiet $one 2> /dev/null && [ "$(systemctl --user is-enabled $one)" = enabled ] && ask "$one asks for passwords already. Switch it off, so the shell can do it?"; then
+            run systemctl --user disable $one
+            [ -n "$try" ] || echo "$one" >> "$state/agents"
+        fi
+    done
+
     say "Folders"
     run mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/screenshots" "$HOME/Videos" "$HOME/Music"
 
@@ -169,6 +185,10 @@ if [ ${#problems[@]} -gt 0 ]; then
     exit 1
 fi
 [ -z "$links" ] || exit 0
+if [ ${#lacks[@]} -gt 0 ]; then
+    say "What isn't there on this computer"
+    for one in "${lacks[@]}"; do note "$one"; done
+fi
 say "Done"
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then note "Log out and in again to start the shell."
 else note "Choose Hyprland on the login screen to start it."; fi

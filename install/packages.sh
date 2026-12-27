@@ -13,13 +13,33 @@ fedora=(
     kitty dolphin wl-clipboard grim slurp ImageMagick zbar tesseract gpu-screen-recorder
     pipewire pipewire-pulseaudio wireplumber playerctl NetworkManager NetworkManager-wifi bluez upower power-profiles-daemon
     brightnessctl ddcutil fd-find fontconfig glib2 xdg-utils google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-color-emoji-fonts
-    gcc-c++ pkgconf-pkg-config hyprland-devel
+    gcc-c++ pkgconf-pkg-config hyprland-devel cairo-devel libinput-devel systemd-devel
 )
-# Text in screenshots, in the language of the computer too
-declare -A words=([hu]=hun [de]=deu [fr]=fra [es]=spa [it]=ita [pl]=pol [pt]=por [cs]=ces [sk]=slk [ro]=ron [nl]=nld [sv]=swe [uk]=ukr [ru]=rus)
-language=${words[${LANG%%_*}]:-}
-if [ -n "$language" ]; then arch+=("tesseract-data-$language"); fedora+=("tesseract-langpack-$language"); fi
+# Text in screenshots, in English and in every language this computer is set to or has a keyboard for
+declare -A words=(
+    [hu]=hun [de]=deu [at]=deu [ch]=deu [fr]=fra [be]=fra [es]=spa [latam]=spa [it]=ita [pl]=pol [pt]=por [br]=por [cs]=ces [cz]=ces
+    [sk]=slk [ro]=ron [nl]=nld [sv]=swe [se]=swe [uk]=ukr [ua]=ukr [ru]=rus [da]=dan [dk]=dan [nb]=nor [nn]=nor [no]=nor [fi]=fin
+    [hr]=hrv [sl]=slv [si]=slv [sr]=srp [rs]=srp [bg]=bul [el]=ell [gr]=ell [tr]=tur [lt]=lit [lv]=lav [et]=est [ee]=est
+)
+languages() {
+    {
+        printf '%s\n' "${LANG:-}" "${LC_ALL:-}" "${LC_CTYPE:-}" "${LC_TIME:-}" "${LANGUAGE:-}" | tr ':' '\n' | sed 's/[_.@].*//'
+        localectl status 2> /dev/null | sed -n 's/.*X11 Layout: *//p' | tr ',' '\n'
+        sed -n 's/^ *kb_layout *= *"\([^"]*\)".*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/user.lua" 2> /dev/null | tr ',' '\n'
+    } | while read -r one; do [ -z "$one" ] || echo "${words[$one]:-}"; done | grep . | sort -u
+}
+for language in $(languages); do arch+=("tesseract-data-$language"); fedora+=("tesseract-langpack-$language"); done
 
 # Asked about one by one
 arch_phone=(kdeconnect);     fedora_phone=(kde-connect)
 arch_boot=(plymouth);        fedora_boot=(plymouth)
+
+# What doesn't work without a program. The shell hides it then
+declare -A without=(
+    [gpu-screen-recorder]="recording the screen" [tesseract]="copying text out of a picture" [zbarimg]="reading QR codes"
+    [ddcutil]="brightness of external displays" [brightnessctl]="brightness of a laptop" [playerctl]="control by music keys"
+    [powerprofilesctl]="choice of power modes" [bluetoothctl]="Bluetooth" [nmcli]="Wi-Fi and networks" [g++]="autoclicker and no title bars"
+    [ffmpeg]="shrinking recordings" [magick]="reading, hiding or marking in screenshots" [wpctl]="volume"
+)
+# Not in Fedora itself. The recorder's own page names this place
+recorder_from=brycensranch/gpu-screen-recorder-git
