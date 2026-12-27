@@ -16,13 +16,24 @@ Singleton {
     // Setting key of each shortcut, by the action it runs. The control center opens pages, the autoclicker starts and stops
     readonly property var actions: ({
         controlcenter: "shortcutControlCenter",
-        launcher: "shortcutLauncher",
+        overview: "shortcutOverview",
+        workspaces: "shortcutWorkspaces",
+        clipboard: "shortcutClipboard",
+        emoji: "shortcutEmoji",
+        screenshot: "shortcutScreenshot",
+        record: "shortcutRecord",
+        colorpicker: "shortcutColorPicker",
+        note: "shortcutNote",
+        timer: "shortcutTimer",
+        notification: "shortcutNotification",
+        music: "shortcutMusic",
+        autoclicker: "shortcutAutoClicker",
+        autoclickertoggle: "shortcutAutoClickerToggle",
         settings: "shortcutSettings",
         wallpaper: "shortcutWallpaper",
         displays: "shortcutDisplays",
-        autoclicker: "shortcutAutoClicker",
-        autoclickertoggle: "shortcutAutoClickerToggle",
-        music: "shortcutMusic"
+        lock: "shortcutLock",
+        power: "shortcutPower"
     })
 
     signal triggered(string action)
@@ -37,8 +48,8 @@ Singleton {
     property var bound: []
 
     readonly property var wanted: Object.keys(actions)
-        .map(action => ({ action: action, combo: Settings[actions[action]] }))
-        .filter(shortcut => !usedByConfig(shortcut.combo))
+        .map(action => ({ action: action, combo: Settings.value(actions[action]) }))
+        .filter(shortcut => shortcut.combo != "" && !usedByConfig(shortcut.combo))
     onWantedChanged: if (configRead) Qt.callLater(apply)
 
     // Setting key of the shortcut being recorded, empty otherwise
@@ -96,7 +107,7 @@ Singleton {
                     return
                 }
                 root.configBinds = root.binds
-                    .filter(bind => bind.submap == "" && !Object.keys(root.actions).some(action => bind.description == "quickshell:" + action))
+                    .filter(bind => bind.submap == "" && !bind.description.startsWith("quickshell:"))
                     .map(bind => ({ modmask: bind.modmask, key: bind.key.toLowerCase(), keycode: bind.keycode }))
                 root.configRead = true
                 root.apply()
@@ -116,6 +127,8 @@ Singleton {
         const combos = [...new Set(bound.concat(wanted.map(shortcut => shortcut.combo)))]
         const lua = combos.map(combo => `hl.unbind(${JSON.stringify(combo)})`)
             .concat(wanted.map(shortcut => `hl.bind(${JSON.stringify(shortcut.combo)}, hl.dsp.global("quickshell:${shortcut.action}"), { description = "quickshell:${shortcut.action}"${isTap(shortcut.combo) ? ", release = true" : ""} })`))
+            // Caps lock keeps working, the shell only hears that it was pressed. Hyprland has no event for it
+            .concat([`hl.unbind("Caps_Lock")`, `hl.bind("Caps_Lock", hl.dsp.event("szatomi-caps"), { non_consuming = true, release = true, ignore_mods = true, locked = true, description = "quickshell:caps" })`])
             // Nothing but Escape is bound while recording, so the keys reach the shell instead of running binds
             .concat([`hl.define_submap("quickshell-record", function() hl.unbind("ESCAPE") hl.bind("ESCAPE", hl.dsp.submap("reset")) end)`])
         Quickshell.execDetached(["hyprctl", "eval", lua.join("\n")])
@@ -192,7 +205,7 @@ Singleton {
         if (bare && !/^F[0-9]+$|^Print$/.test(name)) return "Add Super, Ctrl or Alt, so typing " + display(name) + " still works"
         if (parts.length == 2 && parts[0] == "SHIFT") return "Shift alone would get in the way of typing, add Super, Ctrl or Alt"
 
-        const other = Object.values(actions).find(other => other != key && Settings[other] == combo)
+        const other = Object.values(actions).find(other => other != key && Settings.value(other) == combo)
         if (other) return format(combo) + " is already the shortcut for " + Settings.schema.entries.find(entry => entry.key == other).label.toLowerCase()
         if (usedByConfig(combo)) return format(combo) + " is already used in your Hyprland config"
         return ""

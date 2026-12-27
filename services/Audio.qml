@@ -121,8 +121,8 @@ Singleton {
         }
     }
 
-    property bool isMuted: Pipewire.defaultAudioSink?.audio.muted ?? false
-    readonly property int reportedLevel: Pipewire.defaultAudioSink?.audio.volume != null
+    property bool isMuted: Pipewire.defaultAudioSink?.audio?.muted ?? false
+    readonly property int reportedLevel: Pipewire.defaultAudioSink?.audio?.volume != null
         ? Math.round(Pipewire.defaultAudioSink.audio.volume * 100) : 0
 
     // Touchpads and drags ask for changes far faster than Pipewire applies them, and sending every one
@@ -134,12 +134,7 @@ Singleton {
 
     readonly property int level: targetLevel >= 0 ? Math.round(targetLevel) : reportedLevel
 
-    readonly property string icon: {
-        if (isMuted) return "volume-mute"
-        if (level < 20) return "volume-0"
-        if (level < 50) return "volume-1"
-        return "volume-2"
-    }
+    readonly property string icon: isMuted ? "speaker-mute" : "speaker-2"
 
     function getLevel() {
         return level
@@ -244,14 +239,13 @@ Singleton {
 
     function nodeIcon(node) {
         const formFactor = node.properties["device.form-factor"] ?? ""
-        if (formFactor == "headphone") return "headphones"
-        if (formFactor == "headset" || formFactor == "hands-free") return "headset"
+        if (["headphone", "headset", "hands-free"].includes(formFactor)) return "headphones"
         if (!node.isSink) return "mic"
-        if (node.name.includes("hdmi")) return "computer"
-        return "speaker"
+        if (node.name.includes("hdmi")) return "desktop"
+        return "speaker-box"
     }
 
-    readonly property bool micMuted: Pipewire.defaultAudioSource?.audio.muted ?? false
+    readonly property bool micMuted: Pipewire.defaultAudioSource?.audio?.muted ?? false
 
     function toggleMicMute() {
         if (Pipewire.defaultAudioSource?.audio) Pipewire.defaultAudioSource.audio.muted = !micMuted

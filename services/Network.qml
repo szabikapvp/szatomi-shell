@@ -21,23 +21,14 @@ Singleton {
     property string networkName: ""
     property int networkStrength
 
-    property string icon: root.ethernet
-        ? "lan"
-        : (root.wifiEnabled && root.wifiStatus === "connected") 
-            ? (
-                root.networkStrength > 80 ? "wifi-4" :
-                root.networkStrength > 60 ? "wifi-3" :
-                root.networkStrength > 40 ? "wifi-2" :
-                root.networkStrength > 20 ? "wifi-1" :
-                "wifi-0"
-            )
-            : (root.wifiStatus === "connecting")
-                ? "wifi-connecting"
-                : (root.wifiStatus === "disconnected")
-                    ? "wifi-find"
-                    : (root.wifiStatus === "disabled")
-                        ? "no-wifi"
-                        : "wifi-bad"
+    // Whether there is anything to connect with at all
+    property bool hasWifi: false
+    readonly property bool online: ethernet || wifiStatus == "connected"
+    readonly property string icon: ethernet ? "connector" : wifiStatus != "connected" ? "wifi-off" : strengthIcon(networkStrength)
+
+    function strengthIcon(strength) {
+        return strength > 66 ? "wifi-1" : strength > 33 ? "wifi-2" : "wifi-3"
+    }
 
     function enableWifi(enabled = true): void {
         const cmd = enabled ? "on" : "off";
@@ -166,6 +157,7 @@ Singleton {
 
             let hasEthernet = false;
             let wifiStatus = "disconnected";
+            let hasWifi = false;
 
             // TYPE:STATE per device. States can carry a note, like "connected (externally)", and "disconnected"
             // contains "connected", so they're matched from the start
@@ -174,6 +166,7 @@ Singleton {
                 if (type == "ethernet") {
                     if (state.startsWith("connected")) hasEthernet = true
                 } else if (type == "wifi") {
+                    hasWifi = true
                     if (state.startsWith("connected")) wifiStatus = connectivity == "limited" ? "limited" : "connected"
                     else if (state.startsWith("connecting")) wifiStatus = "connecting"
                     else if (state.startsWith("unavailable")) wifiStatus = "disabled"
@@ -181,6 +174,7 @@ Singleton {
             });
 
             root.wifiStatus = wifiStatus;
+            root.hasWifi = hasWifi;
             root.ethernet = hasEthernet;
         }
     }

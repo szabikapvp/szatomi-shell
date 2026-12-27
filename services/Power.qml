@@ -2,23 +2,36 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 
 import qs.config
 
-// Runs power actions once the control center has closed. A lock screen stops its frames mid animation,
-// so the half closed panel would flash back after unlocking
+// Going away, and how hard the computer works. In a test desktop nothing real happens, it's only written to the log
 Singleton {
-    property string pending: ""
+    id: root
+
+    readonly property bool test: Quickshell.env("SZATOMI_TEST") != null && Quickshell.env("SZATOMI_TEST") != ""
+    readonly property var commands: ({
+        sleep: ["systemctl", "suspend"],
+        restart: ["systemctl", "reboot"],
+        firmware: ["systemctl", "reboot", "--firmware-setup"],
+        off: ["systemctl", "poweroff"],
+        logout: ["hyprctl", "dispatch", "hl.dsp.exit()"]
+    })
 
     function run(action) {
-        pending = action
-        delay.restart()
+        if (test) console.log("power action, not run in a test:", action)
+        else Quickshell.execDetached(commands[action])
     }
 
-    Timer {
-        id: delay
-        // Double, so the hidden window's last frame is on screen before the command runs
-        interval: Settings.motionDuration * 2
-        onTriggered: Quickshell.execDetached(Settings.powerCommands[pending])
+    // PROFILES
+
+    readonly property var profiles: [{ value: "quiet", text: "Quiet" }, { value: "balanced", text: "Balanced" }]
+        .concat(PowerProfiles.hasPerformanceProfile ? [{ value: "performance", text: "Performance" }] : [])
+    readonly property string profile: ({ [PowerProfile.PowerSaver]: "quiet", [PowerProfile.Performance]: "performance" })[PowerProfiles.profile] ?? "balanced"
+
+    function setProfile(name) {
+        if (test) { console.log("power profile, not set in a test:", name); return }
+        PowerProfiles.profile = ({ quiet: PowerProfile.PowerSaver, performance: PowerProfile.Performance })[name] ?? PowerProfile.Balanced
     }
 }

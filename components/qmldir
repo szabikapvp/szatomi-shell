@@ -35,3 +35,6 @@ Tag Tag.qml
 Tooltip Tooltip.qml
 Wait Wait.qml
 Grow Grow.qml
+Divider Divider.qml
+ListRow ListRow.qml
+Cover Cover.qml

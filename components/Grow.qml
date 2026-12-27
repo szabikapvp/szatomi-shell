@@ -3,51 +3,49 @@ import QtQuick
 import qs.config
 import qs.utils
 
-// The button turns into the panel. It starts with the place, size and corners of `from`, a rect in this item's parent,
-// and grows to its own x, y, width and height. What's inside keeps its size and is uncovered. Closing is the same
-// backwards, faster and without a bounce. With less movement it fades in where it belongs
+// The button turns into the panel. It starts with the place, size and corners of `from` and grows to `goal`, both in
+// this item's coordinates. What's inside keeps its size and is uncovered. Closing is the same backwards, faster and
+// without a bounce. A new goal while it's open slides the same panel over. With less movement it fades in where it is
 Item {
     id: root
 
     property rect from
+    property rect goal
     property real fromRadius: Settings.radiusMd
     property real radius: Settings.radiusLg
     property color color: Colors.surface
     // The cream ring that keeps a white panel visible over a window
     property int ring: 0
     property bool open: false
-    // Bounces on the way in, which only large panels do
+    // Only large panels bounce on the way in
     property bool bounces: true
     default property alias content: inside.data
+    property alias box: box
 
-    readonly property bool showing: open || part.running || fade.running || opacity > 0 && Settings.fades
     readonly property real progress: part.value
-    // The box as it is drawn now
-    readonly property alias box: box
-
-    signal closed()
+    readonly property bool showing: open || part.value > 0 || opacity > 0 && Settings.fades
 
     opacity: Settings.fades ? (open ? 1 : 0) : 1
-    Behavior on opacity { Fade { id: fade } }
-    onOpacityChanged: if (Settings.fades && opacity == 0 && !open) closed()
+    Behavior on opacity { Fade {} }
 
     Spring {
         id: part
         to: root.open ? 1 : 0
         kind: root.open ? (root.bounces ? "bounce" : "panel") : "panelClose"
         epsilon: 0.002
-        onSettled: if (!root.open && !Settings.fades) root.closed()
     }
 
-    // The next menu of the bar is the same panel, which slides over and changes its size
-    Spring { id: wide; to: root.width; kind: "bounce"; instant: Settings.still || part.value == 0 }
-    Spring { id: high; to: root.height; kind: "bounce"; instant: Settings.still || part.value == 0 }
+    component Side: Spring { kind: root.bounces ? "bounce" : "panel"; instant: Settings.still || part.value == 0 }
+    Side { id: left; to: root.goal.x }
+    Side { id: up; to: root.goal.y }
+    Side { id: wide; to: root.goal.width }
+    Side { id: high; to: root.goal.height }
 
     function mix(a, b) { return a + (b - a) * part.value }
 
     Rectangle {
         anchors.fill: box
-        anchors.margins: -root.ring * Math.min(1, part.value)
+        anchors.margins: -root.ring * Math.max(0, Math.min(1, part.value))
         visible: root.ring > 0 && box.visible
         radius: box.radius + root.ring
         color: Colors.bg
@@ -55,19 +53,28 @@ Item {
 
     Rectangle {
         id: box
-        visible: Settings.fades || part.value > 0
-        x: root.mix(root.from.x - root.x, root.width - wide.value)
-        y: root.mix(root.from.y - root.y, root.height - high.value)
-        width: Math.max(1, root.mix(root.from.width, wide.value))
-        height: Math.max(1, root.mix(root.from.height, high.value))
-        radius: Math.min(Math.max(0, root.mix(root.fromRadius, root.radius)), width / 2, height / 2)
+        visible: Settings.fades ? root.opacity > 0 : part.value > 0
+        x: Settings.fades ? left.value : root.mix(root.from.x, left.value)
+        y: Settings.fades ? up.value : root.mix(root.from.y, up.value)
+        width: Settings.fades ? wide.value : Math.max(1, root.mix(root.from.width, wide.value))
+        height: Settings.fades ? high.value : Math.max(1, root.mix(root.from.height, high.value))
+        radius: Settings.fades ? root.radius : Math.max(0, root.mix(root.fromRadius, root.radius))
         color: root.color
-        clip: true
 
+        // Cut off at the box. The padding of a panel keeps its content away from the round corners
         Item {
-            id: inside
-            width: root.width
-            height: root.height
+            anchors.fill: parent
+            clip: true
+            Item {
+                id: inside
+                x: left.value - box.x
+                y: up.value - box.y
+                width: root.goal.width
+                height: root.goal.height
+            }
         }
+
+        // Clicks on the panel stay in it
+        MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons }
     }
 }

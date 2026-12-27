@@ -16,6 +16,14 @@ singleton Shortcuts Shortcuts.qml
 singleton Displays Displays.qml
 singleton AutoClicker AutoClicker.qml
 singleton Music Music.qml
-singleton CloseConfirm CloseConfirm.qml
 singleton Sounds Sounds.qml
 singleton Look Look.qml
+singleton Panels Panels.qml
+singleton Popups Popups.qml
+singleton Playing Playing.qml
+singleton Timers Timers.qml
+singleton Notifications Notifications.qml
+singleton Updates Updates.qml
+singleton Clock Clock.qml
+singleton Live Live.qml
+singleton Keyboard Keyboard.qml

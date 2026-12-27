@@ -1,98 +1,43 @@
 //@ pragma IconTheme Adwaita
+//@ pragma UseQApplication
 
-import Quickshell
 import QtQuick
-import "./old/modules/bar"
-import "./old/modules/popup"
-import "./old/modules/controlcenter"
-import "./old/modules/barmenu"
-import "./old/components/widgets"
+import Quickshell
+
+import qs.config
 import qs.services
+import "modules/bar"
+import "modules/barmenu"
 
 ShellRoot {
+    id: shell
 
-    // Each display shows its own wallpaper, or the one for all of them
+    // Services nobody else asks for, which have to run from the start
+    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted]
+
+    readonly property var barScreens: Quickshell.screens.filter(screen => Settings.barEverywhere || screen.name == Displays.mainScreen?.name)
+
+    LazyLoader { active: Power.test; source: "tests/ipc.qml" }
+
     Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
-            id: wallpaperWindow
-
+        model: shell.barScreens
+        Scope {
+            id: place
             required property var modelData
-            readonly property string wallpaper: Wallpaper.forScreen(modelData.name)
-
-            screen: modelData
-
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
-            aboveWindows: false
-            exclusionMode: ExclusionMode.Ignore
-
-            Image {
-                anchors.fill: parent
-                source: wallpaperWindow.wallpaper ? "file://" + wallpaperWindow.wallpaper : ""
-                fillMode: Image.PreserveAspectCrop
-            }
+            Bar { id: bar; modelData: place.modelData }
+            BarMenu { bar: bar }
         }
     }
 
-    // The bar, the control center and pop-ups live on the main display
-    SliderPopup {
-        screen: Displays.mainScreen
-        icon: BrightnessIcon {}
-        prop: Brightness.getLevel()
-        suppressed: controlCenterWindow.showing
-    }
-
-    SliderPopup {
-        screen: Displays.mainScreen
-        icon: VolumeIcon {}
-        prop: Audio.getLevel()
-        suppressed: controlCenterWindow.showing || barMenu.currentPage === mainBar.volumeMenu.toString()
-    }
-
-    ControlCenter {
-        id: controlCenterWindow
-        screen: Displays.mainScreen
-        bar: mainBar
-    }
-
-    Bar {
-        id: mainBar
-        modelData: Displays.mainScreen
-        controlCenter: controlCenterWindow
-        menu: barMenu
-    }
-
-    BarMenu {
-        id: barMenu
-        screen: Displays.mainScreen
-        bar: mainBar
-        controlCenter: controlCenterWindow
-    }
-
     Variants {
         model: Quickshell.screens
-        DisplayBadge {}
+        PopupPiece { barred: shell.barScreens.includes(modelData) }
     }
 
-    Variants {
-        model: Quickshell.screens
-        DisplayConfirm {}
-    }
-
-    Variants {
-        model: Quickshell.screens
-        ClickPointPicker {}
-    }
-
-    Variants {
-        model: Quickshell.screens
-        CloseOutline {}
+    Connections {
+        target: Shortcuts
+        function onTriggered(action) {
+            if (action == "notification" && Notifications.line) Notifications.focused = true
+        }
     }
 }

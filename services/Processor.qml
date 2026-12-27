@@ -10,7 +10,7 @@ Singleton {
 
     property int usage: 0
     property int temp: 0
-    readonly property bool hot: temp >= Settings.cpuHotTemp
+    readonly property bool hot: temp >= Settings.processorHot
 
     // Recent temperatures, oldest first, one per update
     property var tempHistory: []

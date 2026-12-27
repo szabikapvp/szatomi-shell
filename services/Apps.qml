@@ -59,7 +59,7 @@ Singleton {
 
     function launch(entry) {
         // execute() ignores the terminal flag, so terminal apps go through the configured terminal
-        if (entry.runInTerminal) Quickshell.execDetached({ command: Settings.launcherTerminal.concat(entry.command), workingDirectory: entry.workingDirectory })
+        if (entry.runInTerminal) Quickshell.execDetached({ command: Settings.terminal.concat(entry.command), workingDirectory: entry.workingDirectory })
         else entry.execute()
         count(entry.id)
     }

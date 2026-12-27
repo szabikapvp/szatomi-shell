@@ -10,11 +10,11 @@ Item {
     property Item target: parent
     property string text: ""
     property var keys: []
-    property bool wanted: target?.lit ?? false
+    property bool wanted: text != "" && (target?.lit ?? false)
     property bool shown: false
 
     onWantedChanged: {
-        if (wanted && text != "") {
+        if (wanted) {
             if (Tooltips.warm) shown = true
             else delay.restart()
         } else {

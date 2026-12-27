@@ -13,10 +13,9 @@ import qs.config
 Singleton {
     id: root
 
-    // The folder setting with ~ expanded
-    readonly property string folder: Settings.musicFolder.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
+    readonly property string folder: Settings.musicFolder
     readonly property string scanScript: decodeURIComponent(Qt.resolvedUrl("music/scan.py").toString().replace(/^file:\/\//, ""))
-    readonly property string cacheFolder: Quickshell.env("HOME") + "/.cache/quickshell/music"
+    readonly property string cacheFolder: Quickshell.cachePath("music")
 
     // Every song as { path, title, artist, album, year, track, duration, cover, playlist }, in folder order
     property var tracks: []

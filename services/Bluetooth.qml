@@ -28,13 +28,7 @@ Singleton {
     property var pairTarget: null
     property var connectTarget: null
 
-    property string icon: !enabled
-        ? "bluetooth-off"
-        : connectedDevice
-            ? "bluetooth-connected"
-            : discovering
-                ? "bluetooth-searching"
-                : "bluetooth"
+    readonly property string icon: !enabled ? "bluetooth-disabled" : connectedDevice ? "bluetooth-connected" : "bluetooth"
 
     function rank(device) {
         if (device.connected) return 0
@@ -45,15 +39,15 @@ Singleton {
     // Maps the BlueZ icon name to a device type icon
     function deviceIcon(device): string {
         const type = device.icon ?? ""
-        if (type === "audio-headset") return "bt-headset"
-        if (type === "audio-headphones") return "bt-headphones"
-        if (type.startsWith("audio")) return "bt-speaker"
-        if (type === "input-keyboard") return "bt-keyboard"
-        if (type === "input-mouse" || type === "input-tablet") return "bt-mouse"
-        if (type === "input-gaming") return "bt-gamepad"
-        if (type === "phone") return "bt-phone"
-        if (type === "computer") return "bt-computer"
-        if (type.startsWith("video")) return "bt-display"
+        if (type === "audio-headset") return "headphones"
+        if (type === "audio-headphones") return "headphones"
+        if (type.startsWith("audio")) return "speaker-box"
+        if (type === "input-keyboard") return "keyboard"
+        if (type === "input-mouse" || type === "input-tablet") return "mouse"
+        if (type === "input-gaming") return "games"
+        if (type === "phone") return "phone"
+        if (type === "computer") return "desktop"
+        if (type.startsWith("video")) return "desktop"
         return "bluetooth"
     }
 
