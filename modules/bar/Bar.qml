@@ -261,7 +261,7 @@ PanelWindow {
                     spacing: Settings.space2
                     Mark { anchors.verticalCenter: parent.verticalCenter; visible: Notifications.unseen; tone: clock.open ? Colors.black : Colors.ground }
                     StyledText { visible: Settings.barDate; anchors.verticalCenter: parent.verticalCenter; text: Clock.date; color: clock.open ? Colors.black.muted : Colors.ground.muted }
-                    StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "action"; text: Clock.time; color: clock.ink }
+                    StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "time"; text: Clock.time; color: clock.ink }
                 }
             }
         }

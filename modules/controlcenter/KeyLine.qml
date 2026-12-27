@@ -8,7 +8,6 @@ Flow {
     id: root
     property var actions: []
     spacing: Settings.space3
-    leftPadding: Settings.space2
 
     Repeater {
         model: root.actions

@@ -74,7 +74,7 @@ QtObject {
     readonly property int radiusXs: 4 // The least round a nested shape gets, such as a key hint inside a button.
     readonly property int radiusSm: 5 // Tags, key hints, checkboxes, small buttons, and shapes 3px inside a control.
     readonly property int radiusMd: 8 // Buttons, fields, pictures and chart tiles.
-    readonly property int radiusRow: 12 // The highlighted row in a panel, 4px from its edge.
+    readonly property int radiusRow: 8 // The highlighted row of a list, the same as a button. More would make a row of 30px completely round.
     readonly property int radiusLg: 16 // Panels, cards and dialogs.
     readonly property int radiusBox: 20 // A box on a board.
     readonly property int radiusBoard: 32 // A panel that holds a grid of boxes: 20 for the box plus the 12px gap. The control center, the launcher, the window switcher.
@@ -103,7 +103,7 @@ QtObject {
     readonly property int motionClose: 85 // Small things that close.
     readonly property int motionPanel: 180 // Windows, questions and quick pop-ups that open or move.
     readonly property int motionPanelClose: 125 // Every panel, window and question that closes.
-    readonly property int motionBounce: 180 // Big things that go a hair too far: the control center and the menus of the bar opening, a panel changing its size, a notification arriving, a box dropped on the board.
+    readonly property int motionBounce: 180 // A notification arriving or getting wider, and a box dropped on the board. Never a panel that opens or changes its size.
     readonly property int motionThrow: 300 // What a hand has thrown. It keeps the speed of the hand, which CSS alone can't do.
     readonly property int motionReduced: 150 // Fading in place, when the computer asks for less movement.
     readonly property int timeHold: 800 // How long a button is held for something that can’t be undone.
@@ -146,6 +146,7 @@ QtObject {
     readonly property font textBodySm: Qt.font({ family: "Geist", pixelSize: 13, weight: 400, letterSpacing: 0 }) // Lines are 18 high. Rows, tables and text inside panels.
     readonly property font textLabel: Qt.font({ family: "Geist", pixelSize: 12, weight: 400, letterSpacing: 0 }) // Lines are 16 high. Field labels, hints and captions, in muted. Sentence case, never capitals.
     readonly property font textAction: Qt.font({ family: "Geist", pixelSize: 13, weight: 500, letterSpacing: 0 }) // Lines are 18 high. Buttons, tabs and nav links.
+    readonly property font textTime: Qt.font({ family: "Geist", pixelSize: 13, weight: 700, letterSpacing: 0 }) // Lines are 18 high. The time on the bar, and nothing else. The only thing bolder than Medium.
     readonly property font textMono: Qt.font({ family: "Geist Mono", pixelSize: 13, weight: 400, letterSpacing: 0 }) // Lines are 18 high. Commands and code.
     readonly property font textMonoSm: Qt.font({ family: "Geist Mono", pixelSize: 12, weight: 400, letterSpacing: 0 }) // Lines are 16 high. Code blocks and terminal output.
     readonly property font textNumXl: Qt.font({ family: "Geist", pixelSize: 88, weight: 500, letterSpacing: -5.28 }) // Lines are 80 high. The one number of an open view.

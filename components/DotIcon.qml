@@ -1,6 +1,7 @@
 import QtQuick
 
 import qs.config
+import "../utils/Pixels.js" as Pixels
 
 // A filled Fluent icon in square dots on a grid of 18 × 18: 72, 144 or 216 px
 Canvas {
@@ -39,11 +40,15 @@ Canvas {
     function read(context) {
         const fine = Math.floor(width / grid)
         const full = fine * grid
+        const real = Pixels.perUnit(context, full)
+        context.save()
+        context.scale(1 / real, 1 / real)
         context.font = `${full}px "${Fonts.iconFilled.name}"`
         context.textAlign = "center"
         context.textBaseline = "alphabetic"
         context.fillStyle = "#000000"
         context.fillText(Fonts.glyph(name), full / 2, full * Fonts.iconAscent)
+        context.restore()
         const data = context.getImageData(0, 0, full, full).data
         const found = []
         for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) {

@@ -127,7 +127,8 @@ FocusScope {
         x: Settings.space1
         y: top.y + top.height + Settings.space2
         width: parent.width - x * 2
-        height: parent.height - y - Settings.space1
+        // Its corners are sharper than the box's, so the last row stays away from them
+        height: parent.height - y - Settings.space3
         clip: true
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
@@ -180,7 +181,6 @@ FocusScope {
                 width: parent.width
                 visible: !row.named
                 focusPolicy: Qt.NoFocus
-                radius: Settings.inner(Settings.radiusBox, Settings.space1, Settings.radiusFloat)
                 on: row.plays && row.song
                 highlighted: row.index == root.marked || row.held
                 text: row.song ? row.modelData.title : row.modelData.name

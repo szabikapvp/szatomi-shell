@@ -71,6 +71,8 @@ Page {
         title: "New"
         Repeater { model: root.fresh; DeviceRow {} }
         Row {
+            // Away from the row above, which can be filled
+            topPadding: root.fresh.length > 0 ? Settings.space3 : 0
             spacing: Settings.space2
             Wait { running: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter }
             StyledText { visible: Bluetooth.discovering; anchors.verticalCenter: parent.verticalCenter; quiet: true; text: "Looking for devices" }

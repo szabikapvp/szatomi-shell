@@ -16,7 +16,7 @@ PanelWindow {
     readonly property bool open: Panels.display == bar.display && pages[Panels.open] !== undefined
     // The page stays while the panel closes
     property string page: ""
-    readonly property int away: Settings.space3
+    readonly property int away: Settings.panelGap + Settings.ring
     readonly property int edge: Settings.barGap + Settings.bar + away
     readonly property int most: height - edge - away
 

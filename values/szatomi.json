@@ -139,6 +139,13 @@
       "weight": 500,
       "spacingEm": 0
     },
+    "time": {
+      "font": "Geist",
+      "size": 13,
+      "line": 18,
+      "weight": 700,
+      "spacingEm": 0
+    },
     "mono": {
       "font": "Geist Mono",
       "size": 13,
@@ -203,7 +210,7 @@
     "radius-xs": 4,
     "radius-sm": 5,
     "radius-md": 8,
-    "radius-row": 12,
+    "radius-row": 8,
     "radius-lg": 16,
     "radius-box": 20,
     "radius-board": 32,

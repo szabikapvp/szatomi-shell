@@ -15,7 +15,7 @@ PanelWindow {
 
     property bool open: false
     property var before: null
-    readonly property int away: Settings.space3
+    readonly property int away: Settings.panelGap
     readonly property var choices: Wallpaper.choices
     readonly property int at: choices.findIndex(choice => choice.value == (Wallpaper.file || Wallpaper.selected))
     readonly property bool dotted: Wallpaper.selected.startsWith("dots")

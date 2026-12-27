@@ -117,7 +117,6 @@ FloatingWindow {
                                 width: parent.width
                                 tone: Colors.ground
                                 focusPolicy: Qt.NoFocus
-                                radius: Settings.radiusLg
                                 leftPadding: root.narrow ? 0 : Settings.padding
                                 rightPadding: leftPadding
                                 glyph: row.modelData.icon
@@ -129,7 +128,7 @@ FloatingWindow {
                                 Mark { visible: row.modelData.id == "updates" && Updates.count > 0; anchors.verticalCenter: parent.verticalCenter }
                             }
                             // The keyboard is on the whole list, the ring on the page it is at
-                            Item { anchors.fill: line; FocusRing { targetRadius: Settings.radiusLg; tone: Colors.ground; shown: home.visualFocus && row.current } }
+                            Item { anchors.fill: line; FocusRing { targetRadius: Settings.radiusRow; tone: Colors.ground; shown: home.visualFocus && row.current } }
                             onYChanged: reveal()
                             readonly property bool current: root.page == modelData.id
                             onCurrentChanged: reveal()

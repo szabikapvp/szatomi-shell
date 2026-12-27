@@ -1,6 +1,7 @@
 import QtQuick
 
 import qs.config
+import "../utils/Pixels.js" as Pixels
 
 // A photo in square dots, as a wallpaper. Every square is as large and as gray as the others, so the picture comes from
 // where they are: on black where the photo is light, on cream where it is dark
@@ -49,7 +50,11 @@ Canvas {
         const context = getContext("2d")
         context.reset()
         if (!isImageLoaded(source) || columns < 1 || rows < 1) return
+        const real = Pixels.perUnit(context, Math.min(columns, rows))
+        context.save()
+        context.scale(1 / real, 1 / real)
         context.drawImage(source, Math.round((columns - covering.width) / 2), Math.round((rows - covering.height) / 2), covering.width, covering.height)
+        context.restore()
         const data = context.getImageData(0, 0, columns, rows).data
         context.clearRect(0, 0, width, height)
         const light = []

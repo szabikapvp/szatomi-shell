@@ -270,7 +270,6 @@ Item {
                     ListRow {
                         required property var modelData
                         width: names.width
-                        radius: Settings.radiusBox - Settings.space1
                         glyph: modelData.glyph
                         text: modelData.name
                         side: modelData.sizes.map(size => size[0] + " × " + size[1]).slice(0, 1).join("")

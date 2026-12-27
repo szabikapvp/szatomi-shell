@@ -21,7 +21,7 @@ Pressable {
     default property alias end: trail.data
     readonly property color ink: !enabled ? tone.faint : on ? tone.textOnSelected : danger ? tone.errorText : tone.text
 
-    radius: Settings.radiusFloat
+    radius: Settings.radiusRow
     implicitHeight: detail != "" ? Settings.rowTall : Settings.row
     implicitWidth: Settings.px(200)
     leftPadding: Settings.padding

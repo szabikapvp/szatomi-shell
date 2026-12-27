@@ -59,7 +59,7 @@ Page {
     Group {
         title: "Installed"
         Field { visible: FontFiles.installed.length > Settings.searchFrom; width: parent.width; glyph: "search"; hint: `Search ${FontFiles.installed.length} fonts`; onEdited: { root.typed = text.trim(); root.most = 30 } }
-        Wait { visible: running; running: !FontFiles.looked }
+        Item { visible: !FontFiles.looked; width: 1; height: looks.height + Settings.space3; Wait { id: looks; y: Settings.space3; running: !FontFiles.looked } }
         Repeater {
             model: root.shown.slice(0, root.most)
             Item {

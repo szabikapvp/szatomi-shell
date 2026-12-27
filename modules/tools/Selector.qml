@@ -108,35 +108,52 @@ PanelWindow {
             }
         }
 
+        // Above and on the left of the area, on the other side when there's no room, and in it only when neither has any
         Dimension {
+            id: across
+            readonly property bool over: root.chosen.y >= height + Settings.space2
+            readonly property bool under: !over && root.chosen.y + root.chosen.height + Settings.space2 + height <= parent.height
             visible: root.any && root.drawn
             tone: Colors.veil
             x: root.chosen.x
-            y: root.chosen.y >= height + Settings.space2 ? root.chosen.y - height - Settings.space2 : root.chosen.y + Settings.space2
+            y: over ? root.chosen.y - height - Settings.space2 : under ? root.chosen.y + root.chosen.height + Settings.space2 : root.chosen.y + Settings.space2
             width: root.chosen.width
             text: String(Math.round(root.chosen.width * root.modelData.devicePixelRatio))
         }
         Dimension {
+            id: down
+            readonly property bool before: root.chosen.x >= width + Settings.space2
+            readonly property bool after: !before && root.chosen.x + root.chosen.width + Settings.space2 + width <= parent.width
             visible: root.any && root.drawn
             standing: true
             tone: Colors.veil
-            x: root.chosen.x >= width + Settings.space2 ? root.chosen.x - width - Settings.space2 : root.chosen.x + Settings.space2
+            x: before ? root.chosen.x - width - Settings.space2 : after ? root.chosen.x + root.chosen.width + Settings.space2 : root.chosen.x + Settings.space2
             y: root.chosen.y
             height: root.chosen.height
             text: String(Math.round(root.chosen.height * root.modelData.devicePixelRatio))
         }
 
-        // Below the area, above it when there's no room, and in it when it's as high as the screen
+        // Below the area, above it when there's no room, and in it when it's as high as the screen. Never over a line that
+        // says how large the area is
         Rectangle {
             id: tools
             readonly property int edge: Settings.bar + Settings.barGap * 2 + Settings.space3
             readonly property int far: parent.height - height - Settings.space3
+            readonly property int below: root.chosen.y + root.chosen.height + Settings.space3 + (across.under ? across.height + Settings.space2 : 0)
+            readonly property int above: root.chosen.y - height - Settings.space3 - (across.over ? Settings.px(24) : 0)
+            readonly property bool within: !alone && below > far && above < 0
+            // An area too narrow for it: beside it
+            readonly property int toRight: root.chosen.x + root.chosen.width + Settings.space3 + (down.after ? down.width + Settings.space2 : 0)
+            readonly property int toLeft: root.chosen.x - width - Settings.space3 - (down.before ? down.width + Settings.space2 : 0)
+            readonly property bool beside: within && root.chosen.width < width + Settings.space6 * 2
             readonly property bool alone: !root.any || !root.drawn
             visible: root.main
-            x: alone ? (parent.width - width) / 2 : Math.max(Settings.space3, Math.min(parent.width - width - Settings.space3, root.chosen.x + (root.chosen.width - width) / 2))
+            x: alone ? (parent.width - width) / 2
+                : beside && toRight + width + Settings.space3 <= parent.width ? toRight
+                : beside && toLeft >= Settings.space3 ? toLeft
+                : Math.max(Settings.space3, Math.min(parent.width - width - Settings.space3, root.chosen.x + (root.chosen.width - width) / 2))
             y: alone ? parent.height - height - edge
-                : root.chosen.y + root.chosen.height + Settings.space3 <= far ? root.chosen.y + root.chosen.height + Settings.space3
-                : root.chosen.y - height - Settings.space3 - Settings.px(24) >= 0 ? root.chosen.y - height - Settings.space3 - Settings.px(24) : far
+                : below <= far ? below : above >= 0 ? above : Math.min(far, root.chosen.y + root.chosen.height - height - Settings.space3)
             width: row.width + Settings.space2 * 2
             height: row.height + Settings.space2 * 2
             radius: Settings.radiusLg

@@ -20,7 +20,7 @@ PanelWindow {
     property var bar: null
     readonly property string display: modelData.name
     readonly property bool open: Panels.isOpen("control", display)
-    readonly property int away: Settings.space3
+    readonly property int away: Settings.panelGap
     readonly property int barred: bar ? Settings.barGap + Settings.bar : 0
     readonly property rect room: Qt.rect(away, Settings.barOnTop ? barred + away : away, width - away * 2, height - barred - away * 2)
 
@@ -351,6 +351,9 @@ PanelWindow {
 
                     Row {
                         visible: root.view == "page"
+                        // Its button is 24 from the corner of the panel: 32 less 24 is the 8 it is round
+                        leftPadding: Settings.space3
+                        topPadding: Settings.space3
                         spacing: Settings.space2
                         Button { id: arrow; tone: Colors.ground; glyph: "arrow-left"; tip: "Back"; onClicked: root.back() }
                         StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; tone: Colors.ground; text: root.page == "load" ? "Processor and memory" : Settings.schema.pages.find(page => page.id == root.page)?.name ?? "" }
@@ -376,11 +379,12 @@ PanelWindow {
                         onPicked: index => { if (!(root.searching && Launcher.old)) root.act(found.results[index], 0) }
                     }
 
-                    StyledText { visible: root.searching && Launcher.nothing; leftPadding: Settings.space4; bottomPadding: Settings.space1; quiet: true; tone: Colors.ground; text: "Nothing found." }
+                    StyledText { visible: root.searching && Launcher.nothing; leftPadding: glass.x; bottomPadding: Settings.space1; quiet: true; tone: Colors.ground; text: "Nothing found." }
 
                     KeyLine {
                         visible: actions.length > 0 && (root.searching || root.view == "answer")
                         width: parent.width
+                        leftPadding: glass.x
                         actions: root.asking ? [{ text: root.asking.sure, keys: ["Enter"] }, { text: "No", keys: ["Esc"] }]
                             : (found.chosen?.actions ?? []).concat(root.view == "answer" && Assistant.answer != "" ? [{ text: "Copy answer", keys: ["Ctrl", "C"] }] : [])
                     }

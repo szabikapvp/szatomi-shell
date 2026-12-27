@@ -5,9 +5,9 @@ import qs.components
 import qs.config
 import qs.services
 
-// The list of the launcher, the selected row black. Seven rows fit and the eighth is cut in half, so it's clear that
+// The list of the launcher, right on the panel, the selected row black. Seven rows fit and the eighth is cut in half, so it's clear that
 // there are more
-Rectangle {
+Item {
     id: root
 
     property var results: []
@@ -31,19 +31,17 @@ Rectangle {
 
     // More may still come, so it doesn't get shorter until it's sure
     property bool settling: false
-    readonly property real needed: Math.min(list.height, Settings.row * 7.5) + Settings.space1 * 2
+    readonly property real needed: Math.min(list.height, Settings.row * 7.5)
     property real held: 0
     onNeededChanged: if (!settling) held = needed
     onSettlingChanged: held = settling ? implicitHeight : needed
 
     implicitHeight: settling ? Math.max(needed, held) : needed
-    radius: Settings.radiusBox
-    color: Colors.surface
 
     Scroller {
         id: view
         anchors.fill: parent
-        anchors.margins: Settings.space1
+        tone: Colors.ground
         contentHeight: list.height
 
         Column {
@@ -60,15 +58,23 @@ Rectangle {
                     focusPolicy: Qt.NoFocus
                     width: list.width
                     implicitHeight: modelData.large ? Settings.rowTall : Settings.row
-                    radius: Settings.radiusBox - Settings.space1
+                    tone: Colors.ground
+                    // Icon and name stand below those of the field
+                    leftPadding: Settings.px(14)
+                    rightPadding: Settings.space4
                     glyph: picture == "" ? modelData.glyph : ""
                     text: modelData.large ? "" : modelData.name
                     side: modelData.kind
                     on: root.active && index == root.marked
-                    lead: Image { visible: row.picture != ""; width: visible ? Settings.px(18) : 0; height: Settings.px(18); source: row.picture; sourceSize: Qt.size(36, 36) }
+                    lead: Item {
+                        visible: row.picture != ""
+                        width: visible ? Settings.iconSize + Settings.space2 - Settings.space3 : 0
+                        height: Settings.iconSize
+                        Image { x: (Settings.iconSize - width) / 2; y: x; width: Settings.px(18); height: width; source: row.picture; sourceSize: Qt.size(36, 36) }
+                    }
                     onClicked: { root.marked = index; root.picked(index) }
 
-                    StyledText { visible: row.modelData.large ?? false; x: Settings.padding + Settings.space5 + Settings.space1; anchors.verticalCenter: parent.verticalCenter; kind: "num"; text: row.modelData.name; color: row.ink; parent: row }
+                    StyledText { visible: row.modelData.large ?? false; x: Settings.px(14) + Settings.iconSize + Settings.space2; anchors.verticalCenter: parent.verticalCenter; kind: "num"; text: row.modelData.name; color: row.ink; parent: row }
                 }
             }
         }

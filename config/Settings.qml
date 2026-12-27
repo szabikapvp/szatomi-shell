@@ -116,6 +116,8 @@ QtObject {
     // A floating bar stands as far from the edge as windows do from each other, times two
     readonly property int barGap: barFloating ? space1 : 0
     readonly property int ring: px(Szatomi.panelRing)
+    // Between a panel and the bar or the edge of the screen, the same for all of them. A ring lies outside of it
+    readonly property int panelGap: space3 - ring
     // Real pixels, because Hyprland's gaps are too
     readonly property int windowGap: Szatomi.windowGap
     readonly property int windowRadius: Szatomi.radiusWindow
@@ -129,6 +131,7 @@ QtObject {
     readonly property int radiusMark: px(Szatomi.radiusMark)
     readonly property int radiusSm: corner(Szatomi.radiusSm)
     readonly property int radiusMd: corner(Szatomi.radiusMd)
+    readonly property int radiusRow: corner(Szatomi.radiusRow)
     readonly property int radiusLg: corner(Szatomi.radiusLg)
     readonly property int radiusFloat: corner(Szatomi.radiusFloat)
     readonly property int radiusBox: corner(Szatomi.radiusBox)
@@ -154,6 +157,7 @@ QtObject {
         body: { font: Szatomi.textBody, line: 24 },
         bodySm: { font: Szatomi.textBodySm, line: 18 },
         action: { font: Szatomi.textAction, line: 18 },
+        time: { font: Szatomi.textTime, line: 18 },
         label: { font: Szatomi.textLabel, line: 16 },
         num: { font: Szatomi.textNum, line: 44 },
         // Only on the lock screen
