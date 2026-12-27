@@ -11,6 +11,7 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 | 06 Text | Icons beside text at 1.5 times | They grow with the text. Icons alone in a box don't |
 | 11 Charts | A dial with large text | The number stops growing at 72% of the ring's width, so it never touches the ticks |
 | 12 Motion | Slower and faster | All springs and colors take 1.5 or 0.67 times as long |
+| 09 Controls | Tabs with too little room | They scroll sideways, and the chosen one stays in view |
 | 09 Controls | Dragging a filled block | It moves with the hand from where the value was. Touching it doesn't jump the value to the pointer |
 
 ## 21 Bar: missing or decided while building
@@ -90,6 +91,7 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **Playlists are lists of files.** The folders of the old player were read in once as playlists. Taking a song out of one never touches the file, and can be undone.
 - **The first playlist is Favorites,** filled with the heart. It can't be renamed or deleted.
 - **A row of a song has the artist too,** where there is room.
+- **A narrow music window**: the title takes two lines, the cover gets smaller and then goes, and the buttons stay whole.
 - **The dots of the music** follow how loud it was in the last moments, so quiet songs move as well.
 - **In the timer** a number alone is minutes, and "1:30" is an hour and a half, as in the launcher. Seconds are "45 s".
 - **"5 more minutes"** is beside Stop in the time menu, not in the line of the bar, which has room for one action.

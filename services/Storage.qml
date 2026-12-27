@@ -36,7 +36,7 @@ Singleton {
     }
     Process {
         id: sizes
-        command: ["sh", "-c", "cd \"$HOME\" && du -xb --max-depth=1 . 2>/dev/null | sort -rn | sed -n '2,11p'"]
+        command: ["sh", "-c", "cd \"$HOME\" && du -xb --max-depth=1 . 2>/dev/null | grep -v '\t\.$' | sort -rn | head -n 10"]
         stdout: StdioCollector { onStreamFinished: root.folders = text.trim().split("\n").filter(line => line).map(line => { const [size, path] = line.split("\t"); return { name: path.replace(/^\.\//, ""), path: Quickshell.env("HOME") + path.slice(1), size: Number(size) } }) }
     }
     Process {

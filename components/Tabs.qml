@@ -22,7 +22,7 @@ T.Control {
 
     function reveal() {
         const tab = all.itemAt(index)
-        if (tab) flick.contentX = Math.max(0, Math.min(tab.x, Math.max(flick.contentX, tab.x + tab.width - flick.width)))
+        if (tab && width > 0) flick.contentX = Math.max(0, tab.x + tab.width - width)
     }
     onIndexChanged: reveal()
     onWidthChanged: reveal()

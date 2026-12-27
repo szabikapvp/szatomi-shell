@@ -37,7 +37,16 @@ if [ ! -f "$so" ] || [ -n "$(find "$dir" -name '*.?pp' -newer "$so")" ]; then
     # A loaded plugin can't be replaced in place, the new build loads after the next login
     loaded || rm -f "$out"/szatomi-*.so
     mv "$so.tmp" "$so"
+    rm -f "$out/trying"
     [ "$mode" = login ] && mode=build
+fi
+
+# When Hyprland went down twice right after loading it at login, it stays off until there is a new build
+if [ "$mode" = login ] && ! loaded; then
+    tries="$(cat "$out/trying" 2>/dev/null || echo 0)"
+    [ "$tries" -lt 2 ] || { echo "The plugin stopped Hyprland, so it isn't loaded"; exit 1; }
+    echo $((tries + 1)) > "$out/trying"
+    (sleep 20; rm -f "$out/trying") &
 fi
 
 # Loading again would only fail, so check first
