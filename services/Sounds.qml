@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import QtMultimedia
+import Quickshell.Io
 
 import qs.config
 
@@ -45,22 +45,24 @@ Singleton {
         if (waiting == "") return
         const next = waiting
         waiting = ""
-        if (player.playing && current != "" && all[current].rank > all[next].rank) return
+        if (player.running && current != "" && all[current].rank > all[next].rank) return
         current = next
-        player.stop()
-        player.source = Qt.resolvedUrl("../sounds/" + next + ".wav")
-        player.play()
+        player.running = false
+        player.file = decodeURIComponent(Qt.resolvedUrl("../sounds/" + next + ".wav").toString().replace(/^file:\/\//, ""))
+        player.running = true
     }
 
     function stop() {
-        player.stop()
+        player.running = false
     }
 
-    MediaDevices { id: devices }
+    // Under a name of their own, so a recording can leave them out and still have the music, which the shell plays itself
+    readonly property string stream: "szatomi sounds"
 
-    // The files are already matched to each other. Half the volume is the most they may have
-    MediaPlayer {
+    // The files are already matched to each other, and this is the most they may have
+    Process {
         id: player
-        audioOutput: AudioOutput { device: devices.defaultAudioOutput; volume: 0.5 }
+        property string file: ""
+        command: ["pw-play", "--volume", "0.354", "--latency", "20ms", "-P", JSON.stringify({ "application.name": root.stream, "node.name": root.stream, "media.name": root.stream }), file]
     }
 }
