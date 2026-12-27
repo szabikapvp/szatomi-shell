@@ -151,16 +151,19 @@ FloatingWindow {
 
         Scroller {
             id: view
+            // A little earlier than the page, so the keyboard ring of a button at its edge isn't cut
+            readonly property int room: Settings.focusRing * 2
             tone: Colors.ground
-            x: side.width
+            x: side.width - room
             width: parent.width - x
             height: parent.height
             contentHeight: body.height + Settings.space3 * 2
 
             Column {
                 id: body
+                x: view.room
                 y: Settings.space3
-                width: view.width - Settings.space3
+                width: view.width - x - Settings.space3
                 spacing: Settings.space3
 
                 Loader {
