@@ -68,6 +68,11 @@ if [ -z "$links" ]; then
         run sudo dnf copr enable -y nett00n/hyprland
     fi
     install "${wanted[@]}"
+    # Some may only be there because of another program. When that one goes, they have to stay
+    if [ $family = arch ]; then
+        mapfile -t kept < <(comm -12 <(printf '%s\n' "${wanted[@]}" | sort -u) <(pacman -Qqd | sort))
+        [ ${#kept[@]} = 0 ] || run sudo pacman -D --asexplicit "${kept[@]}" > /dev/null
+    fi
     if [ -z "$try" ]; then
         for program in Hyprland qs kitty python3 wl-copy grim; do has $program || bad "$program is missing. The shell doesn't work without it."; done
     fi

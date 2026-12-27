@@ -1,53 +1,78 @@
-# szatomi-shell
+# szatomi shell
 
-A Quickshell desktop shell for Hyprland, with its Hyprland config.
+A desktop for Hyprland, made with Quickshell: the bar, the control center, every tool you need every day, the lock screen, and the Hyprland setup that goes with it. It follows the szatomi guidebook, and scales from a small laptop to a large display.
 
 ## Install
 
-Works on Arch-based and Fedora-based distros. Run it as your normal user; it asks for sudo when it needs it:
+On Arch, Fedora, and what is made from them. Run it as yourself, it asks for your password when it needs it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/szabikapvp/szatomi-shell/main/install.sh | bash
 ```
 
-The installer:
+To read it first, or to only see what it would do:
 
-- installs Hyprland 0.56+, Quickshell and everything the shell uses (on Fedora through the `nett00n/hyprland` COPR). Tools you already use, like another network manager or PulseAudio, are left alone.
-- clones the shell to `~/.config/quickshell` and links `~/.config/hypr` and `~/.config/kitty` to the configs inside it.
-- moves any existing `~/.config/quickshell`, `~/.config/hypr` or `~/.config/kitty` to a `.bak-<date>` folder next to it.
-- optionally builds the HyprCapture plugin (Arch only, run it from inside Hyprland for this).
+```sh
+git clone https://github.com/szabikapvp/szatomi-shell.git ~/.config/quickshell
+bash ~/.config/quickshell/install/setup.sh --try
+```
 
-Then log into Hyprland.
+The installer
 
-## Update
+- installs Hyprland, Quickshell and the programs the shell uses. On Fedora, Hyprland comes from the `nett00n/hyprland` COPR.
+- puts the shell in `~/.config/quickshell` and links `~/.config/hypr` and `~/.config/kitty` to the folders in it. What was there is moved beside it, with `.before-szatomi-` and the date in its name.
+- says at the end what it couldn't get, and what isn't there without it.
 
-Run the same command again.
+Then log out, choose Hyprland and log in. A few questions on the first start set the rest.
+
+**Updates** come in Settings, on the Updates page: the shell, the system and the AUR in one place. If a new version of the shell doesn't start, the last one comes back by itself.
+
+**To take it off:** `bash ~/.config/quickshell/install/uninstall.sh`. It puts back what was there before.
+
+## Keys
+
+| | |
+| --- | --- |
+| `Super` | Control center. Start typing to search programs, files and settings, or to calculate |
+| `Super Tab` | All workspaces and windows |
+| `Super V`, `Super .` | Clipboard, emoji |
+| `Super Shift S`, `Super Shift R`, `Super Shift C` | Screenshot, recording, pick a color |
+| `Super N`, `Super T` | Note, timer and alarms |
+| `Super M`, `Super W` | Music, wallpaper |
+| `Super A`, `Super Shift A` | Autoclicker, start and stop it |
+| `Super O`, `Super I` | Displays, settings |
+| `Super L`, `Super Esc` | Lock, power menu |
+| `Super Enter`, `Super E`, `Super Q` | Terminal, files, close the window |
+| `Super C`, `Super` and the mouse | Let a window float, move it or change its size |
+
+The keys of the shell can be changed in Settings, on the Shortcuts page.
 
 ## Your own Hyprland settings
 
-Don't edit `hyprland.lua`, or updates will conflict with your changes. Put your overrides in `~/.config/hypr/user.lua` instead. It loads last and updates never touch it:
+They go into `~/.config/hypr/user.lua`. It loads last and updates never touch it. If you change `hyprland.lua` instead, updates can't be installed anymore without losing that.
 
 ```lua
 hl.config({ input = { kb_layout = "us" } })
 ```
 
-## Autoclicker
+## Good to know
 
-Open it with `Super + A`, from the launcher (`>autoclicker`), or add its widget to the control center (hold the grid, then `+`). `Super + Shift + A` starts and stops it from anywhere with the last settings. Both can be changed in Settings → Input.
+- **Music** plays the songs of a folder you choose in Settings. Playlists are lists, so no song is ever copied or moved.
+- **The assistant** runs on your own computer with Ollama. Nothing is downloaded before you press "Get the assistant".
+- **The autoclicker and the title bars** of floating windows come from a small Hyprland plugin in `services/plugin`. It is built on your computer when you log in, and again after an update of Hyprland. Then it is there from the next login on. Everything else works without it.
+- **The login screen** isn't switched on by the installer. With greetd installed, `sudo ~/.config/quickshell/login/on.sh` does it, and `off.sh` beside it goes back.
+- **What your computer doesn't have**, like a battery or Bluetooth, doesn't show up.
+- **If the lock screen ever fails**, press `Ctrl Alt F3`, log in, and run `~/.config/quickshell/scripts/lock-help.sh`.
 
-- **Click in** an app's window, even one on another workspace or under other windows, or on the screen.
-- **Where**: click or drag on the app's live picture to aim. On the screen, clicks follow the pointer or land on a fixed point picked right on the display, without moving the pointer.
-- **Button** and **speed**, from 0.1 to 1000 clicks per second.
+## For changing it
 
-Wayland doesn't let one app click another, so the clicks come from a small Hyprland plugin in `services/autoclicker`. The shell builds it with `g++` the first time it's needed and again after each Hyprland update. Loading a plugin makes Hyprland reload its config, which can blink the displays, so the Hyprland config's start hook loads it at login. In a session that started without it, the first start loads it. Nothing is clicked while the screen is locked, and clicks in the background wait while you hold a mouse button, so they never pull a drag away.
+| Folder | |
+| --- | --- |
+| `modules/` | What you see: bar, control center, settings, tools, lock screen |
+| `components/` | Buttons, fields and everything else they are made of |
+| `services/` | What they know: sound, network, windows, notifications |
+| `config/` | Colors, sizes and all settings. `SettingsSchema.js` has every setting once |
+| `values/` | The guidebook's values. They are generated, so `scripts/refresh-design.sh` replaces them |
+| `docs/guidebook-notes.md` | What the guidebook doesn't say, and what the shell does there |
 
-## Music player
-
-Plays the songs in `~/Music/player` (change it in Settings → Audio). Open it with `Super + M`, from the launcher (`>music`, or `>songs`, `>playlist`, `>player`), or add its widget to the control center. A click on the widget plays or pauses, a right click opens the player.
-
-- **Playlists** are the folders inside `playlists`, like `~/Music/player/playlists/christmas`. **All songs** holds everything in the music folder.
-- **Library**: the button next to the title swaps the player for the songs and playlists. Type to search, Enter plays, Left and Right move between the two lists.
-- **Shuffle**, and **loop** the playlist or the song: the buttons on each side of the controls. Space plays and pauses.
-- **Tags and covers** come from the files. A cover can also be an image next to the song with the same name, or a `cover.jpg` in its folder. Without one, a note stands in.
-
-Any format FFmpeg plays works: mp3, flac, opus, ogg, m4a, aac, wav and more.
+Fonts, icons and their licenses are in `fonts/`.

@@ -14,7 +14,7 @@ id greeter > /dev/null 2>&1 || { echo "The user greeter is missing, it comes wit
 
 # Its own copy, because the login screen can't look into anyone's home
 new=$(mktemp -d /usr/local/share/.szatomi-login.XXXXXX)
-for part in greeter.qml assets components config fonts icons login modules services sounds utils values; do [ -e "$shell/$part" ] && cp -r "$shell/$part" "$new/"; done
+for part in greeter.qml assets components config fonts login modules services sounds utils values; do [ -e "$shell/$part" ] && cp -r "$shell/$part" "$new/"; done
 chown -R root:root "$new"
 chmod -R u=rwX,go=rX "$new"
 [ -d "$place" ] && mv "$place" "$place.old-$(date +%s)"
