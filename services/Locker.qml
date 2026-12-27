@@ -23,7 +23,11 @@ Singleton {
         if (locked) tell()
     }
 
+    // Another lock screen can be used instead of this one. It isn't waited for before sleeping
+    readonly property bool foreign: Settings.value("lockCommand") != ""
+
     function lock(idle) {
+        if (foreign) { Quickshell.execDetached(["sh", "-c", 'pidof -q "${1%% *}" || exec $1', "sh", Settings.value("lockCommand")]); return }
         // Asked again it does nothing, the script knows for sure whether one is there. This file only says what it was last
         locking = true
         patience.restart()

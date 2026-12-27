@@ -121,6 +121,7 @@ var entries = [
     { key: "idleDisplay", value: 15, page: "lock", group: "When nobody is there", label: "Display off", type: "choice", options: minutes(0, 5, 10, 15, 30, 60) },
     { key: "idleSleep", value: 30, page: "lock", group: "When nobody is there", label: "Sleep on battery", description: "Never while it's plugged in.", type: "choice", options: minutes(0, 15, 30, 60, 120), laptop: true },
     { key: "lidSleep", value: true, page: "lock", group: "When nobody is there", label: "Sleep when the lid closes", type: "bool", laptop: true },
+    { key: "lockCommand", value: "", page: "lock", label: "Another program that locks the screen", type: "text", hidden: true },
     { key: "startupPicture", value: true, page: "lock", group: "Startup", label: "Logo at startup", type: "bool" },
 
     // AUDIO

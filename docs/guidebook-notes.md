@@ -107,3 +107,4 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **KDE's programs** like Dolphin get the colors from two files made out of the values. They change between light and dark when they are opened again.
 - **What other apps looked like before** is kept, and comes back when "Other apps follow" is switched off.
 - **The first start** leaves out Wi-Fi on a computer that has none, so it has three squares there. It shows six wallpapers, the rest is in the selector.
+- **Another lock screen** can be used instead of the shell's own, with the hidden setting `lockCommand`. Then the computer isn't locked before it sleeps.

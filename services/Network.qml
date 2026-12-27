@@ -126,8 +126,9 @@ Singleton {
 
     Process {
         id: subscriber
+        // Ends with the shell, however that ends. A child process would live on otherwise
         running: true
-        command: ["nmcli", "monitor"]
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         stdout: SplitParser {
             onRead: root.update()
         }

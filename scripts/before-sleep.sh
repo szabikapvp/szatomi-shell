@@ -2,7 +2,7 @@
 # Says "sleep" before the computer sleeps and "wake" after it, and "lock" when the system asks for it, like
 # loginctl lock-session does. Until the screen is locked it holds the sleep back, for 3 seconds at most
 folder=${1:?needs the folder for its state}
-signals() { exec gdbus monitor --system --dest org.freedesktop.login1; }
+signals() { exec setpriv --pdeathsig TERM gdbus monitor --system --dest org.freedesktop.login1; }
 [ -n "$SZATOMI_SIGNALS" ] && signals() { exec cat "$SZATOMI_SIGNALS"; }
 
 hold() { exec 8> >(exec systemd-inhibit --what=sleep --who=szatomi --why="Locks the screen first" --mode=delay cat > /dev/null); }

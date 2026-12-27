@@ -111,9 +111,7 @@ hl.config({
 
 hl.config({
     input = {
-        kb_layout = "hu",
         follow_mouse = 1,
-        sensitivity = 0.5,
         touchpad = {
             natural_scroll = true,
         },

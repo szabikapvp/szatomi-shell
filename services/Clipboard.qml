@@ -31,7 +31,7 @@ Singleton {
 
     Process {
         id: watcher
-        command: ["wl-paste", "--watch", root.script, root.folder]
+        command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--watch", root.script, root.folder]
         stdout: SplitParser { onRead: line => root.hear(line) }
         onExited: again.restart()
     }

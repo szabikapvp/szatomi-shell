@@ -44,10 +44,10 @@ Singleton {
     Process {
         id: guard
         running: !Power.test
-        command: [Locker.shell + "/scripts/before-sleep.sh", Settings.runtime]
+        command: ["setpriv", "--pdeathsig", "TERM", Locker.shell + "/scripts/before-sleep.sh", Settings.runtime]
         stdout: SplitParser {
             onRead: line => {
-                if (line == "sleep" || line == "lock") Locker.lock(true)
+                if (line == "lock" || line == "sleep" && !Locker.foreign) Locker.lock(true)
                 else if (line == "wake") Power.displaysOn()
             }
         }
