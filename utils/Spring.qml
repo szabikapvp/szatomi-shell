@@ -2,63 +2,62 @@ import QtQuick
 
 import qs.config
 
-// A value that springs towards `to` from wherever it is, keeping its velocity, so it can be redirected mid-flight
-// without a jolt. Tuned like Apple's springs: response is roughly how long it takes in seconds, a damping ratio
-// of 1 settles without overshoot and lower ones bounce. Only runs while moving
+// A value that springs towards `to` from wherever it is and keeps its speed, so it can get a new goal at any moment.
+// `kind` is one of Settings.springs. Only runs while it moves
 FrameAnimation {
     id: root
 
     property real to: 0
     property real value: 0
-    // Units per second. Set it before animate() to carry a gesture's speed into the spring
+    // Units per second. Set it before animate() to carry the speed of a hand into the spring
     property real velocity: 0
-    property real response: Settings.springResponse
-    property real dampingRatio: 1
-    // Close enough to rest, in the animated unit. A tenth of a pixel can't be seen
+    property string kind: "small"
+    readonly property var spring: Settings.springs[kind]
+    readonly property real response: spring.response * Settings.motionFactor
+    readonly property real damping: spring.damping
+    // Close enough to rest, in the animated unit
     property real epsilon: 0.1
-    // Jumps straight to the target, like a disabled Behavior
-    property bool instant: Settings.reduceMotion
+    // Goes straight to the goal
+    property bool instant: Settings.still
 
-    // At rest on the target, after moving there or jumping. Not sent when stopped midway
+    // At rest on the goal, after moving there or jumping. Not sent when it is stopped midway
     signal settled()
 
     Component.onCompleted: value = to
     onToChanged: animate()
 
-    // Solved exactly for each frame's length, so it moves the same at any refresh rate. A stall, like a page
-    // being built, only counts as a slow frame, so it can't skip the animation
+    // Exact for a frame of any length, so it moves the same on every display. A stall only counts as a slow frame
     onTriggered: {
-        const omega = 2 * Math.PI / Math.max(response, 0.001)
+        const w = 2 * Math.PI / Math.max(response, 0.001)
         const t = Math.min(frameTime, 1 / 30)
         const x = value - to
-        let nx, nv
+        let distance, speed
 
-        if (dampingRatio >= 1) {
-            const decay = Math.exp(-omega * t)
-            const b = velocity + omega * x
-            nx = (x + b * t) * decay
-            nv = (b - omega * (x + b * t)) * decay
+        if (damping >= 1) {
+            const b = velocity + w * x
+            const e = Math.exp(-w * t)
+            distance = e * (x + b * t)
+            speed = b * e - w * distance
         } else {
-            const zw = dampingRatio * omega
-            const wd = omega * Math.sqrt(1 - dampingRatio * dampingRatio)
-            const decay = Math.exp(-zw * t)
-            const b = (velocity + zw * x) / wd
-            const cos = Math.cos(wd * t)
-            const sin = Math.sin(wd * t)
-            nx = decay * (x * cos + b * sin)
-            nv = decay * ((wd * b - zw * x) * cos - (zw * b + wd * x) * sin)
+            const z = damping * w
+            const q = w * Math.sqrt(1 - damping * damping)
+            const b = (velocity + z * x) / q
+            const e = Math.exp(-z * t)
+            const c = Math.cos(q * t)
+            const s = Math.sin(q * t)
+            distance = e * (x * c + b * s)
+            speed = e * q * (b * c - x * s) - z * distance
         }
 
-        // Rests once neither what's left nor the next frame's step would show
-        if (Math.abs(nx) + Math.abs(nv) * t < epsilon) {
+        // 60 times the distance is 6 px a second for a tenth of a pixel
+        if (Math.abs(distance) < epsilon && Math.abs(speed) < epsilon * 60) {
             jump()
             return
         }
-        velocity = nv
-        value = to + nx
+        velocity = speed
+        value = to + distance
     }
 
-    // Heads for the target from the current value and velocity
     function animate() {
         if (instant) jump()
         else start()

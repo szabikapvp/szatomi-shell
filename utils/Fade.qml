@@ -2,9 +2,7 @@ import QtQuick
 
 import qs.config
 
-// For Behaviors on opacity. Still plays with reduce motion, since fading is what replaces movement there
+// For Behaviors on opacity. Only plays with less movement, where it takes the place of moving
 NumberAnimation {
-    duration: Settings.motionDuration
-    easing.type: Easing.BezierSpline
-    easing.bezierCurve: Settings.springCurve
+    duration: Settings.fadeTime
 }

@@ -2,12 +2,12 @@ import QtQuick
 
 import qs.config
 
-// For Behaviors on position, size and scale. Traces the default spring's curve, and snaps with reduce motion
+// For Behaviors on small things: a switch, a press, a row that makes room. Larger things and anything that can be
+// caught use Spring
 NumberAnimation {
-    // Press and hover feedback, which has to keep up with the pointer
-    property bool fast: false
+    property bool closing: false
 
-    duration: Settings.reduceMotion ? 0 : fast ? Settings.motionFastDuration : Settings.motionDuration
+    duration: Settings.still ? 0 : Math.round(Settings.springs[closing ? "smallClose" : "small"].response * 1273 * Settings.motionFactor)
     easing.type: Easing.BezierSpline
     easing.bezierCurve: Settings.springCurve
 }

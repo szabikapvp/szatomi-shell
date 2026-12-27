@@ -1,36 +1,28 @@
 import QtQuick
-import Qt5Compat.GraphicalEffects
-import QtQuick.Layouts
 
 import qs.config
 
-Item {
+// A Fluent icon by its name. A line, filled when what it stands for is on
+Text {
     id: root
 
-    property color color: Colors.text
-    property string icon: "disk" 
-    property int size: Settings.px(18)
+    property string name: ""
+    property bool filled: false
+    property int size: Settings.iconSize
+    property var tone: Colors.plain
 
-    Layout.preferredWidth: size
-    Layout.preferredHeight: size
+    // Fluent draws these reversed when filled: a full battery would look empty
+    readonly property bool reversed: name.startsWith("battery-") || name == "record"
 
     width: size
     height: size
-    
-    Layout.alignment: Qt.AlignVCenter
-
-    Image {
-        id: iconId
-        source: icon != "" ? Qt.resolvedUrl("../icons/" + icon + ".svg") : ""
-        width: size
-        height: size
-        fillMode: Image.PreserveAspectFit
-        anchors.centerIn: parent
-        visible: false
-    }
-    ColorOverlay {
-        anchors.fill: iconId
-        source: iconId
-        color: root.color
-    }
+    text: Fonts.glyph(name)
+    textFormat: Text.PlainText
+    renderType: Text.NativeRendering
+    color: tone.text
+    font.family: filled && !reversed ? Fonts.iconFilled.name : Fonts.iconLine.name
+    font.pixelSize: size
+    horizontalAlignment: Text.AlignHCenter
+    verticalAlignment: Text.AlignVCenter
+    Accessible.ignored: true
 }

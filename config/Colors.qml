@@ -1,87 +1,155 @@
 pragma Singleton
 
-import Quickshell
-import Quickshell.Io
 import QtQuick
 
-// The palette, from the colors in Settings, or from pywal's palette for the wallpaper when autoColors is on
+import qs.values
+
+// The guidebook's colors, by what they are for. Light and dark follow the setting. Things that can also sit in a black
+// box or on a float take a tone, which holds the same names for each ground
 QtObject {
     id: root
 
-    // Parsed colors.json, null until it loads. Also tells which wallpaper pywal last ran on
-    property var pywal: null
-    readonly property bool generated: Settings.autoColors && pywal !== null
+    Component.onCompleted: Szatomi.dark = Qt.binding(() => Settings.dark)
+    readonly property bool dark: Szatomi.dark
 
-    property color background: generated ? pywal.special.background : Settings.colorBackground
-    property color foreground: generated ? pywal.special.foreground : Settings.colorForeground
-    property color primary: generated ? readable(accent(pywal.colors), pywal.special.foreground) : Settings.colorPrimary
-    property color text: generated ? pywal.special.foreground : Settings.colorText
-    property color danger: Settings.colorDanger
+    readonly property color bg: Szatomi.bg
+    readonly property color surface: Szatomi.surface
+    readonly property color surfaceSide: Szatomi.surfaceSide
+    readonly property color surfaceHover: Szatomi.surfaceHover
+    readonly property color control: Szatomi.control
+    readonly property color controlHover: Szatomi.controlHover
+    readonly property color inverse: Szatomi.inverse
+    readonly property color inverseHover: Szatomi.inverseHover
+    readonly property color textOnInverse: Szatomi.textOnInverse
+    readonly property color border: Szatomi.border
+    readonly property color borderStrong: Szatomi.borderStrong
+    readonly property color text: Szatomi.text
+    readonly property color muted: Szatomi.muted
+    readonly property color faint: Szatomi.faint
+    readonly property color dim: Szatomi.dim
 
-    // lighter() can't brighten pure black, so tint with the foreground instead
-    property color backgroundSubtle: Qt.tint(background, Qt.alpha(foreground, 0.07))
+    // What is live, today, a pointer and the control center button. The user can pick another color for these
+    readonly property bool stockAccent: Settings.accent == "#d71921"
+    readonly property color accent: Settings.accent
+    readonly property color accentHover: stockAccent ? Szatomi.accentHover : Qt.darker(accent, 1.2)
+    readonly property color textOnAccent: contrast(accent, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a"
 
-    property color foregroundHover: Qt.darker(foreground, hover)
-    property color primaryHover: Qt.darker(primary, hover)
-    property color primaryActive: Qt.darker(primary, active)
+    // Errors and deleting are always red
+    readonly property color error: Szatomi.accent
+    readonly property color errorHover: Szatomi.accentHover
+    readonly property color textOnError: Szatomi.textOnAccent
 
-    property double hover: 1.5
-    property double active: 2
-
-    // The 16 ANSI colors for terminals. Generated: pywal's. Custom: greys between the background and the text,
-    // each its own brightness so they stay apart, with the accent in place of red
-    readonly property list<color> terminal: generated
-        ? [...Array(16).keys()].map(i => pywal.colors["color" + i])
-        : [0, 1, 1, 0.83, 0.62, 0.69, 0.78, 0.74, 0.48, 1, 1, 0.92, 0.76, 0.82, 0.88, 1]
-            .map((level, i) => i == 1 ? primary : i == 9 ? Qt.lighter(primary, 1.25) : mix(background, text, level))
-
-    // b over a at the given strength, 0 to 1
-    function mix(a, b, amount) {
-        return Qt.tint(a, Qt.alpha(b, amount))
+    component Tone: QtObject {
+        property color fill
+        property color hover
+        property color text
+        property color muted
+        property color faint: root.faint
+        property color control
+        property color controlHover
+        // Empty tick boxes and switches that are off
+        property color controlOff
+        property color selected
+        property color selectedHover
+        property color textOnSelected
+        property color mutedOnSelected
+        property color accentText
+        property color errorText
+        property color line
+        property color ring
     }
 
-    property FileView pywalWatcher: FileView {
-        path: Quickshell.env("HOME") + "/.cache/wal/colors.json"
-        watchChanges: true
-        // Loaded before the first frame, so a generated palette doesn't flash in after the custom one
-        blockLoading: true
-
-        onFileChanged: reload()
-
-        onLoaded: {
-            try {
-                root.pywal = JSON.parse(text())
-            } catch (e) {
-                console.log("Could not load or parse Pywal colors: " + e)
-            }
-        }
+    // White panels and boxes
+    readonly property Tone plain: Tone {
+        fill: Szatomi.surface
+        hover: Szatomi.surfaceHover
+        text: Szatomi.text
+        muted: Szatomi.muted
+        control: Szatomi.control
+        controlHover: Szatomi.controlHover
+        controlOff: Szatomi.controlActive
+        selected: Szatomi.inverse
+        selectedHover: Szatomi.inverseHover
+        textOnSelected: Szatomi.textOnInverse
+        mutedOnSelected: Szatomi.inverseMuted
+        accentText: root.readable(Szatomi.accentText, Szatomi.surface)
+        errorText: Szatomi.accentText
+        line: Szatomi.border
+        ring: Szatomi.focus
     }
 
-    Component.onCompleted: pywalWatcher.text()
-
-    // The most saturated of the palette's main colors, so the accent stands out on any wallpaper
-    function accent(colors) {
-        return [1, 2, 3, 4, 5, 6]
-            .map(i => Qt.color(colors["color" + i]))
-            .reduce((best, color) => color.hslSaturation > best.hslSaturation ? color : best)
+    // Right on the cream
+    readonly property Tone ground: Tone {
+        fill: Szatomi.bg
+        hover: Szatomi.control
+        text: Szatomi.text
+        muted: Szatomi.muted
+        control: Szatomi.control
+        controlHover: Szatomi.controlHover
+        controlOff: Szatomi.controlActive
+        selected: Szatomi.inverse
+        selectedHover: Szatomi.inverseHover
+        textOnSelected: Szatomi.textOnInverse
+        mutedOnSelected: Szatomi.inverseMuted
+        accentText: root.readable(Szatomi.accentText, Szatomi.bg)
+        errorText: Szatomi.accentText
+        line: Szatomi.borderStrong
+        ring: Szatomi.focus
     }
 
-    // Pastel palettes give an accent about as light as the text on it, so its lightness is moved
-    // away from the text's, keeping the hue, until the two reach Settings.accentContrast
-    function readable(color, textColor) {
-        // pywal's colors arrive as strings
-        const text = Qt.color(textColor)
-        const away = luminance(text) > luminance(color) ? -0.02 : 0.02
-        let result = color
-        while (contrast(result, text) < Settings.accentContrast && result.hslLightness > 0 && result.hslLightness < 1)
-            result = Qt.hsla(result.hslHue, result.hslSaturation, Math.max(0, Math.min(1, result.hslLightness + away)), 1)
+    // Inside a black box, where everything swaps
+    readonly property Tone black: Tone {
+        fill: Szatomi.inverse
+        hover: Szatomi.inverseHover
+        text: Szatomi.textOnInverse
+        muted: Szatomi.inverseMuted
+        faint: Szatomi.inverseMuted
+        control: Szatomi.inverseControl
+        controlHover: Szatomi.inverseControlHover
+        controlOff: Szatomi.inverseControlHover
+        selected: Szatomi.textOnInverse
+        selectedHover: Szatomi.dark ? "#2a2a29" : "#dad9d3"
+        textOnSelected: Szatomi.inverse
+        mutedOnSelected: Szatomi.dark ? "#a19f9a" : "#5f5e5a"
+        accentText: root.readable(Szatomi.inverseAccentText, Szatomi.inverse)
+        errorText: Szatomi.inverseAccentText
+        line: Szatomi.inverseControl
+        ring: Szatomi.textOnInverse
+    }
+
+    // Menus, tooltips and short messages
+    readonly property Tone floating: Tone {
+        fill: Szatomi.float
+        hover: Szatomi.floatHover
+        text: Szatomi.text
+        muted: Szatomi.muted
+        control: Szatomi.floatHover
+        controlHover: Szatomi.floatActive
+        controlOff: Szatomi.floatActive
+        selected: Szatomi.inverse
+        selectedHover: Szatomi.inverseHover
+        textOnSelected: Szatomi.textOnInverse
+        mutedOnSelected: Szatomi.inverseMuted
+        accentText: root.readable(Szatomi.accentTextStrong, Szatomi.float)
+        errorText: Szatomi.accentTextStrong
+        line: Szatomi.floatHover
+        ring: Szatomi.focus
+    }
+
+    // The stock red text, or the user's accent moved lighter or darker until it can be read on the ground
+    function readable(stock, ground) {
+        if (stockAccent) return stock
+        const away = luminance(ground) > 0.4 ? -0.02 : 0.02
+        let result = Qt.color(accent)
+        while (contrast(result, ground) < 4.5 && result.hslLightness > 0.02 && result.hslLightness < 0.98)
+            result = Qt.hsla(Math.max(0, result.hslHue), result.hslSaturation, result.hslLightness + away, 1)
         return result
     }
 
     // WCAG relative luminance and contrast ratio
     function luminance(value) {
         const color = Qt.color(value)
-        const linear = value => value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
+        const linear = part => part <= 0.03928 ? part / 12.92 : Math.pow((part + 0.055) / 1.055, 2.4)
         return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b)
     }
 

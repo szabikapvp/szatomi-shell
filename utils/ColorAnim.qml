@@ -1,10 +1,11 @@
 import QtQuick
 
 import qs.config
+import qs.values
 
-// For Behaviors on color. Fast, so hover and press feedback keeps up with the pointer
+// For Behaviors on color, the one thing with a fixed time
 ColorAnimation {
-    duration: Settings.motionFastDuration
+    duration: Settings.colorTime
     easing.type: Easing.BezierSpline
-    easing.bezierCurve: Settings.springCurve
+    easing.bezierCurve: Szatomi.colorCurve
 }

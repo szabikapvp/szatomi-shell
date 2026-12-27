@@ -2,35 +2,31 @@ import QtQuick
 
 import qs.config
 
-// Text in the shell's font and colors, used for every label. Digits are tabular, all the same width, so numbers that
-// change, like percentages, never change the size of what holds them
+// All text. `kind` is one of the guidebook's sizes, `tone` the ground it stands on. Figures have equal width, so numbers
+// that change never move what's beside them
 Text {
     id: root
 
-    // Clocks turn it off for the font's own digits and sit in a fixed width instead
+    property string kind: "bodySm"
+    property var tone: Colors.plain
+    property bool quiet: false
+    // A number nobody compares or watches can have the font's own figures
     property bool tabular: true
 
-    // Bounds hug the glyphs instead of the line, which leaves room above and below them. Lets large numbers line up
-    // with the edges of what's beside them
-    property bool trimmed: false
+    readonly property var style: Settings.kinds[kind]
+    readonly property real size: style.font.pixelSize * Settings.textFactor
 
-    color: Colors.text
-    font.family: Settings.fontFamily
-    font.pixelSize: Settings.fontSize
+    color: quiet ? tone.muted : tone.text
+    textFormat: Text.PlainText
+    renderType: Text.NativeRendering
+    font.family: style.font.family == "Geist Mono" ? Fonts.mono.name : Fonts.sans.name
+    font.pixelSize: Math.round(size)
+    // Qt doesn't pick the weight of a variable font that is loaded from a file, so the axis is set too
+    font.weight: style.font.weight
+    font.variableAxes: ({ wght: style.font.weight })
+    font.letterSpacing: style.font.letterSpacing * Settings.textFactor
     font.features: tabular ? { "tnum": 1 } : {}
-
-    topPadding: trimmed ? -(ink.tightBoundingRect.y + line.ascent) : 0
-    bottomPadding: trimmed ? ink.tightBoundingRect.y + ink.tightBoundingRect.height - line.descent : 0
-
-    // Only measure when trimmed, so plain labels aren't laid out twice
-    TextMetrics {
-        id: ink
-        font: root.font
-        text: root.trimmed ? root.text : ""
-    }
-
-    FontMetrics {
-        id: line
-        font: root.font
-    }
+    lineHeightMode: Text.FixedHeight
+    lineHeight: Settings.line(kind)
+    verticalAlignment: Text.AlignVCenter
 }

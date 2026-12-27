@@ -1,425 +1,339 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
-import QtQuick
+import Quickshell.Services.UPower
 
+import qs.values
 import "SettingsSchema.js" as Schema
 
-// Defaults for every setting. Those wrapped in value() can be changed on the Settings page,
-// see SettingsSchema.js for their ranges
+// What the user can change, over the guidebook's stock values, and the sizes and times that follow from it.
+// Settings are described in SettingsSchema.js. Read them here by name, change them with set() and reset()
 QtObject {
     id: root
 
-    // THEME
+    // SETTINGS
 
-    // An absolute path, empty until one is picked, which shows the wallpaper pywal last set
-    property string wallpaper: value("wallpaper", "")
-    // Wallpapers set for one display, by display key, over the one above
-    property var wallpapers: value("wallpapers", ({}))
-    property string wallpaperFolder: value("wallpaperFolder", "~/Pictures/wallpapers")
-    property bool autoColors: value("autoColors", false)
+    readonly property bool dark: value("dark")
+    readonly property string accent: value("accent")
+    readonly property bool themeApps: value("themeApps")
+    readonly property int scale: value("scale")
+    readonly property int textScale: value("textScale")
+    readonly property string corners: value("corners")
+    readonly property bool dimWindows: value("dimWindows")
+    readonly property bool titleBars: value("titleBars")
+    readonly property int pointerSize: value("pointerSize")
 
-    // Used while autoColors is off
-    property color colorBackground: value("colorBackground", "#0a0a0a")
-    property color colorForeground: value("colorForeground", "#f4f1f2")
-    property color colorPrimary: value("colorPrimary", "#d71921")
-    property color colorText: value("colorText", "#f4f1f2")
-    // Warnings, like the outline on a window about to close. Red whatever the palette, since it means danger
-    property color colorDanger: "#ff3b30"
+    readonly property string wallpaper: value("wallpaper")
+    readonly property var wallpapers: value("wallpapers")
+    readonly property string wallpaperFolder: expand(value("wallpaperFolder"))
+    readonly property string wallpaperIcon: value("wallpaperIcon")
+    readonly property var wallpaperWidgets: value("wallpaperWidgets")
 
-    property int wallpaperPageWidth: px(1200)
-    property int wallpaperThumbHeight: px(200)
-    property real wallpaperScrollSpeed: 3
-    // Least contrast (WCAG ratio) between a generated accent and the text drawn on it. 3 is the minimum for icons and bold text
-    property real accentContrast: 3
+    readonly property string mainDisplay: value("mainDisplay")
+    readonly property int brightnessMin: value("brightnessMin")
 
-    // SCALE
+    readonly property bool barOnTop: value("barPosition") == "top"
+    readonly property bool barFloating: value("barFloating")
+    readonly property bool barEverywhere: value("barEverywhere")
+    readonly property bool barMusic: value("barMusic")
+    readonly property bool barWifi: value("barWifi")
+    readonly property bool barBluetooth: value("barBluetooth")
+    readonly property bool barVolume: value("barVolume")
+    readonly property bool barBattery: value("barBattery")
+    readonly property bool barLanguage: value("barLanguage")
+    readonly property bool barDate: value("barDate")
 
-    // Every size goes through px(), so the whole shell grows and shrinks together. Sizes are designed at 125%
-    property string uiScale: value("uiScale", "125%")
-    readonly property real scaleFactor: parseInt(uiScale) / 125
+    readonly property int controlCenterColumns: value("controlCenterColumns")
+    readonly property var servers: value("servers")
 
-    property int fontSize: px(value("fontSize", 16))
-    property string fontFamily: value("fontFamily", "Space Grotesk")
+    readonly property bool launcherSuggestions: value("launcherSuggestions")
+    readonly property bool launcherFiles: value("launcherFiles")
+    readonly property string projectFolder: expand(value("projectFolder"))
+    readonly property bool assistant: value("assistant")
+    readonly property string assistantModel: value("assistantModel")
 
-    // Hyprland's gaps_out, so floating panels line up with windows. In real pixels like Hyprland's, so not scaled.
-    // When its sides differ, the first (top) one
-    property int windowSpacing: 0
-    // Hyprland's decoration:rounding, so outlines drawn on windows follow their corners. Real pixels too, so not scaled
-    property int windowRounding: 0
-    property int spacing: px(10)
+    readonly property string animationSpeed: value("animationSpeed")
+    readonly property bool lessMotion: value("lessMotion")
 
-    // Scales every corner radius together
-    property int roundness: value("roundness", 100)
-    property int radiusSm: px(8 * roundness / 100)
-    property int radiusMd: px(16 * roundness / 100)
-    property int radiusLg: px(32 * roundness / 100)
+    readonly property bool doNotDisturb: value("doNotDisturb")
+    readonly property var mutedApps: value("mutedApps")
+    readonly property bool sounds: value("sounds")
 
-    property int spinnerSize: px(24)
+    readonly property int idleScreensaver: value("idleScreensaver")
+    readonly property int idleLock: value("idleLock")
+    readonly property int idleDisplay: value("idleDisplay")
+    readonly property int idleSleep: value("idleSleep")
+    readonly property bool lidSleep: value("lidSleep")
+    readonly property bool startupPicture: value("startupPicture")
 
-    // BUTTON
+    readonly property string musicFolder: expand(value("musicFolder"))
 
-    property var buttonPadding: ({ lg: spacing * 2, md: spacing, sm: spacing })
-    property var buttonFontSize: ({ lg: fontSize, md: fontSize, sm: fontSize - px(2) })
-    property int buttonIconSize: px(24)
-    // Buttons joined into one pill, like the options of a setting: the gap between them and their inner corners
-    property int buttonGroupGap: px(2)
-    property int buttonJoinedRadius: radiusSm / 2
+    readonly property string keyboardLayout: value("keyboardLayout")
+    readonly property int pointerSpeed: value("pointerSpeed")
+    readonly property bool pointerAcceleration: value("pointerAcceleration")
+    readonly property bool naturalScroll: value("naturalScroll")
+    readonly property bool tapToClick: value("tapToClick")
 
-    // Heights follow from the padding and the taller of icon and text, so buttons never set one explicitly
-    readonly property var buttonHeight: ({
-        lg: Math.max(buttonIconSize, buttonMetrics.height) + buttonPadding.lg * 2,
-        md: Math.max(buttonIconSize, buttonMetrics.height) + buttonPadding.md * 2,
-        sm: Math.max(buttonIconSize, buttonMetricsSm.height) + buttonPadding.sm * 2
+    readonly property string timeFormat: value("timeFormat")
+    readonly property string dateFormat: value("dateFormat")
+    readonly property int firstWeekday: value("firstWeekday")
+
+    readonly property bool updateChecks: value("updateChecks")
+    readonly property bool firstStartDone: value("firstStartDone")
+
+    // SIZES
+
+    // Every size is the guidebook's at 100% and goes through px(), so everything grows and shrinks together
+    readonly property real scaleFactor: scale / 100
+    readonly property real textFactor: scaleFactor * textScale / 100
+
+    readonly property int space1: px(Szatomi.space1)
+    readonly property int space2: px(Szatomi.space2)
+    readonly property int space3: px(Szatomi.space3)
+    readonly property int space4: px(Szatomi.space4)
+    readonly property int space5: px(Szatomi.space5)
+    readonly property int space6: px(Szatomi.space6)
+
+    // Heights are a line of text and what's around it, so larger text makes them higher
+    readonly property int control: line("action") + px(Szatomi.padYMd) * 2
+    readonly property int controlSmall: line("action") + px(Szatomi.padYSm) * 2
+    readonly property int row: control
+    // A row with an explanation under its name, or a person in it
+    readonly property int rowTall: line("bodySm") + line("label") + px(10)
+    readonly property int tag: line("label") + px(Szatomi.padYXs) * 2
+    readonly property int padding: px(Szatomi.padXMd)
+    readonly property int iconSize: px(16)
+    readonly property int iconSizeTitle: px(18)
+    readonly property int iconSizeAlone: px(24)
+
+    readonly property int cell: px(Szatomi.cell)
+    readonly property int bar: Math.max(px(Szatomi.bar), control + px(8))
+    // A floating bar stands as far from the edge as windows do from each other, times two
+    readonly property int barGap: barFloating ? space1 : 0
+    readonly property int ring: px(Szatomi.panelRing)
+    // Real pixels, because Hyprland's gaps are too
+    readonly property int windowGap: Szatomi.windowGap
+    readonly property int windowRadius: Szatomi.radiusWindow
+    readonly property int hairline: Math.max(1, Math.floor(scaleFactor))
+    readonly property int focusRing: px(2)
+
+    // CORNERS
+
+    readonly property real cornerFactor: ({ small: 0.5, normal: 1, large: 1.3 })[corners]
+
+    readonly property int radiusMark: px(Szatomi.radiusMark)
+    readonly property int radiusSm: corner(Szatomi.radiusSm)
+    readonly property int radiusMd: corner(Szatomi.radiusMd)
+    readonly property int radiusLg: corner(Szatomi.radiusLg)
+    readonly property int radiusFloat: corner(Szatomi.radiusFloat)
+    readonly property int radiusBox: corner(Szatomi.radiusBox)
+    // Counted from the inside out: the box and the space around it
+    readonly property int radiusBoard: radiusBox + space3
+
+    function corner(size) {
+        return Math.max(px(Math.min(size, 4)), px(size * cornerFactor))
+    }
+
+    // Corners of a shape inside another one: the outer corner minus the gap, or its own once the gap is as large
+    function inner(outer, gap, own) {
+        return gap >= outer ? own : Math.max(px(4), outer - gap)
+    }
+
+    // TEXT
+
+    readonly property var kinds: ({
+        display: { font: Szatomi.textDisplay, line: 53 },
+        h1: { font: Szatomi.textH1, line: 38 },
+        h2: { font: Szatomi.textH2, line: 32 },
+        h3: { font: Szatomi.textH3, line: 22 },
+        body: { font: Szatomi.textBody, line: 24 },
+        bodySm: { font: Szatomi.textBodySm, line: 18 },
+        action: { font: Szatomi.textAction, line: 18 },
+        label: { font: Szatomi.textLabel, line: 16 },
+        num: { font: Szatomi.textNum, line: 44 },
+        numLg: { font: Szatomi.textNumLg, line: 66 },
+        numXl: { font: Szatomi.textNumXl, line: 80 },
+        mono: { font: Szatomi.textMono, line: 18 },
+        monoSm: { font: Szatomi.textMonoSm, line: 16 }
     })
 
-    readonly property FontMetrics buttonMetrics: FontMetrics {
-        font.family: root.fontFamily
-        font.pixelSize: root.buttonFontSize.lg
-        font.bold: true
+    function line(kind) {
+        return Math.round(kinds[kind].line * textFactor)
     }
 
-    readonly property FontMetrics buttonMetricsSm: FontMetrics {
-        font.family: root.fontFamily
-        font.pixelSize: root.buttonFontSize.sm
-        font.bold: true
+    // MOVEMENT
+
+    // Nothing moves in power saver mode, and with less movement things only fade
+    readonly property bool powerSaver: PowerProfiles.profile == PowerProfile.PowerSaver
+    readonly property bool still: powerSaver || lessMotion
+    readonly property bool fades: lessMotion && !powerSaver
+    readonly property real motionFactor: ({ slow: 1.5, normal: 1, fast: 0.67 })[animationSpeed]
+    readonly property int colorTime: powerSaver ? 0 : Math.round(Szatomi.motionColor * motionFactor)
+    readonly property int fadeTime: fades ? Szatomi.motionReduced : 0
+
+    readonly property var springs: ({
+        small: Szatomi.spring,
+        smallClose: Szatomi.springClose,
+        panel: Szatomi.springPanel,
+        panelClose: Szatomi.springPanelClose,
+        bounce: Szatomi.springBounce,
+        toss: Szatomi.springThrow
+    })
+
+    // The path of a spring that doesn't bounce, as a curve for Behaviors. It is over in 1.273 times its response
+    readonly property var springCurve: {
+        const w = 2 * Math.PI * 1.273
+        const at = t => (1 - (1 + w * t) * Math.exp(-w * t)) / (1 - (1 + w) * Math.exp(-w))
+        const speed = t => w * w * t * Math.exp(-w * t)
+        const parts = 8
+        const curve = []
+        for (let i = 0; i < parts; i++) {
+            const a = i / parts, b = (i + 1) / parts, third = (b - a) / 3
+            curve.push(a + third, at(a) + speed(a) * third, b - third, at(b) - speed(b) * third, b, i == parts - 1 ? 1 : at(b))
+        }
+        return curve
     }
 
-    // SCROLLBAR
+    // SHELL VALUES
 
-    property int scrollbarWidth: px(3)
-    property int scrollbarHoverWidth: px(6)
-    property int scrollbarMargin: px(3)
-
-    // ANIMATIONS
-
-    // Motion follows Apple's springs: response is roughly how long a move takes in seconds, a damping ratio of 1
-    // settles without overshoot and lower ones bounce. Animation speed scales every one of them
-    property int animationSpeed: value("animationSpeed", 100)
-    // Fades instead of sliding and growing, and snaps moved things into place
-    property bool reduceMotion: value("reduceMotion", false)
-    readonly property real motionScale: 100 / animationSpeed
-
-    // Opening panels, moving and resizing things
-    readonly property real springResponse: 0.3 * motionScale
-    // The control center settling into a corner after a throw. It carries momentum, so it may bounce a little
-    readonly property real flickResponse: 0.4 * motionScale
-    property real flickDamping: 0.8
-    // How far a throw carries, the rate scrolling slows down at. Lower stops sooner
-    property real flickDeceleration: 0.998
-
-    // Behaviors can't run a real spring, so they trace the default one's curve over the time it takes to settle,
-    // which is 1.273 times its response
-    readonly property var springCurve: [0.3, 0.43, 0.105, 1, 1, 1]
-    readonly property int motionDuration: Math.round(springResponse * 1273)
-    // Hover, press and color feedback
-    readonly property int motionFastDuration: Math.round(150 * motionScale)
-    // Buttons sink a little while held
-    property real pressScale: 0.97
-
-    property string dateFormat: value("dateFormat", "MM/dd ddd")
-    property string timeFormat: value("timeFormat", "h:mm")
-    property string longDateFormat: value("longDateFormat", "dddd, MMMM d")
-
-    // KEYBINDS
-
-    property list<string> backShortcuts: ["Escape"]
-    property int backSwipeThreshold: 120
-    property int backSwipeResetDelay: 300
-    property bool naturalScroll: value("naturalScroll", true) // match the compositor's touchpad setting
-
-    // SHORTCUTS
-
-    // Written the way Hyprland binds them. SUPER + SUPER_L is a tap of the Super key on its own
-    property string shortcutControlCenter: value("shortcutControlCenter", "SUPER + SUPER_L")
-    property string shortcutLauncher: value("shortcutLauncher", "SUPER + R")
-    property string shortcutSettings: value("shortcutSettings", "SUPER + I")
-    property string shortcutWallpaper: value("shortcutWallpaper", "SUPER + W")
-    property string shortcutDisplays: value("shortcutDisplays", "SUPER + O")
-    property string shortcutAutoClicker: value("shortcutAutoClicker", "SUPER + A")
-    property string shortcutAutoClickerToggle: value("shortcutAutoClickerToggle", "SUPER + SHIFT + A")
-    property string shortcutMusic: value("shortcutMusic", "SUPER + M")
-    // Recording a new shortcut gives up after this long, handing the keyboard back to Hyprland
-    property int shortcutRecordTimeout: 10000
-
-    // WINDOWS
-
-    // Closing a window takes the close shortcut twice: the first press outlines it, a second one closes it
-    property bool closeConfirm: value("closeConfirm", true)
-    // The outline goes away after this long, and the next press only warns again
-    property int closeConfirmTimeout: 2000
-    property int closeOutlineWidth: px(3)
-
-    // BAR
-
-    property int barHeight: px(value("barHeight", 44))
-    property string barPosition: value("barPosition", "bottom")
-    property bool barFloating: value("barFloating", false)
-    property int workspaceCount: value("workspaceCount", 9)
-    property int tooltipDelay: 500
-    // Room around a bar button's content, which its hover highlight fills
-    property int barButtonPadding: px(8)
-    // Corners of the square accent buttons, like the one opening the control center
-    property int barSquareRadius: radiusSm / 2
-    // Pulled in from the bar's padding on every side, so it sits a little smaller than the bar's content
-    property int barSquareInset: px(1)
-    // The date and time keep these widths, so their proportional digits don't resize the bar as they tick
-    property int barDateWidth: fontSize * 5.25
-    property int barTimeWidth: fontSize * 4.5
-
-    // BAR MENU
-
-    property int barMenuWidth: px(380)
-    property int barMenuPadding: spacing * 2
-    // Rows of a right click menu
-    property int barMenuItemWidth: px(220)
-
-    // OSD
-
-    property int osdYPosition: barPosition == "bottom"
-        ? barHeight + (windowSpacing * 2)
-        : windowSpacing * 2
-
-    // CONTROL CENTER
-
-    property int controlCenterColumns: value("controlCenterColumns", 4)
-    property int controlCenterMaxRows: value("controlCenterMaxRows", 6)
-    // Rows fit a large button with room around it, so the grid follows the font size
-    property int controlCenterCellSize: buttonHeight.lg + spacing * 3
-    property int controlCenterPadding: spacing * 4
-    property int controlCenterHoldDuration: 500
-    property int controlCenterPageHeight: px(500)
-    property int settingsPageSize: px(720)
-    property int wifiRescanDelay: 1500
-    property int bluetoothScanDuration: 20000
-    property int bluetoothAgentRestartDelay: 3000
-
-    // LAUNCHER
-
-    property int launcherWidth: px(value("launcherWidth", 440))
-    property int launcherHeight: px(value("launcherHeight", 360))
-    property int launcherFontSize: fontSize + px(2)
-    // App icons stay twice the height of their name
-    property int launcherIconSize: launcherFontSize * 2
-    readonly property int launcherItemHeight: launcherIconSize + spacing * 2
-    // Tighter than the control center, the panel's corners shrink with it
-    property int launcherPadding: spacing * 4
-    // Apps marked to run in a terminal are started through this, with their command appended
-    property list<string> launcherTerminal: ["kitty", "-e"]
-
-    // AUDIO
-
-    // How often the volume mixer looks for apps that connected or quit
-    property int audioClientRefresh: 3000
+    readonly property list<string> terminal: ["kitty", "-e"]
+    readonly property string home: Quickshell.env("HOME")
+    // A finger or mouse has to move this far before it drags
+    readonly property int dragDistance: px(4)
+    readonly property int holdBoxTime: 500
+    readonly property int powerHoldTime: Szatomi.timeHold
+    readonly property int searchFrom: 20
+    readonly property int backSwipeThreshold: 120
+    readonly property int backSwipeResetDelay: 300
+    readonly property int shortcutRecordTimeout: 10000
+    readonly property int bluetoothScanDuration: 20000
+    readonly property int bluetoothAgentRestartDelay: 3000
+    readonly property int wifiRescanDelay: 1500
+    readonly property int batteryLow: 15
+    readonly property int batteryCritical: 5
+    readonly property int processorHot: 85
+    readonly property int statusInterval: 2000
 
     // DISPLAYS
 
-    // Key of the display the bar, the control center and pop-ups show on. Empty picks the built in one, or the first
-    property string mainDisplay: value("mainDisplay", "")
-
-    // Changed display settings go back unless kept within this long, in case a display went dark
-    property int displayConfirmTimeout: 15000
+    readonly property int displayConfirmTimeout: 15000
     // Scales that would leave a display shorter than this aren't offered
-    property int displayMinLogicalHeight: 600
-    property int displayCanvasHeight: px(220)
-    // How close a dragged display has to get to lining up with another before it snaps to it
-    property int displaySnapDistance: px(16)
-    // Wait after displays are plugged in or out before putting a saved layout back, while Hyprland sets them up
-    property int displaySettleDelay: 1500
+    readonly property int displayMinLogicalHeight: 600
+    readonly property int displaySettleDelay: 1500
     // Gap between turning mirrors off and on, since Hyprland drops both done at once
-    property int displayMirrorDelay: 300
-
-    // DROPDOWN
-
-    // Tallest an open dropdown list gets before it scrolls
-    property int dropdownMaxHeight: px(280)
-
-    // KEYBOARD
-
-    // Outline around whatever the keyboard is on
-    property int focusRingWidth: px(2)
-    // Gap kept between a control reached with the keyboard and the edge of the list it scrolls into view in
-    property int focusScrollMargin: spacing * 2
+    readonly property int displayMirrorDelay: 300
 
     // AUTOCLICKER
 
-    property int autoClickerPageWidth: px(800)
-    // The live picture of what's clicked, which is also where the click point is picked
-    property int autoClickerPreviewHeight: px(240)
-    // Clicks per second the speed slider spans, it moves in equal ratios so slow speeds get as much room as fast ones
-    property real autoClickerMinCps: 0.1
-    property real autoClickerMaxCps: 1000
-    property real autoClickerDefaultCps: 10
-    // How often the click count is read while clicking
-    property int autoClickerStatusInterval: 500
-    // Marker on the preview where the clicks land
-    property int autoClickerMarkerSize: px(28)
+    readonly property real autoClickerMinCps: 0.1
+    readonly property real autoClickerMaxCps: 1000
+    readonly property real autoClickerDefaultCps: 10
+    readonly property int autoClickerStatusInterval: 500
 
     // MUSIC
 
-    // Every song in it plays, folders in its playlists folder are the playlists
-    property string musicFolder: value("musicFolder", "~/Music/player")
-    // Files the player lists, everything Qt's FFmpeg backend plays
-    property list<string> musicExtensions: ["mp3", "flac", "opus", "ogg", "oga", "m4a", "mp4", "aac", "alac", "wav", "wv",
+    // Everything Qt's FFmpeg backend plays
+    readonly property list<string> musicExtensions: ["mp3", "flac", "opus", "ogg", "oga", "m4a", "mp4", "aac", "alac", "wav", "wv",
         "aif", "aiff", "ape", "wma", "mka", "webm", "mpc", "tta", "spx", "dsf", "caf"]
-    property int musicPageWidth: px(720)
-    // As tall as the wallpaper selector, with the cover filling that height
-    property int musicPlayerHeight: wallpaperThumbHeight
-    // The library replaces the player and needs room for its lists
-    property int musicLibraryHeight: px(520)
-    property int musicCoverThumbSize: px(40)
     // Going back past this far into a song starts it over instead of going to the previous one
-    property int musicRestartThreshold: 3000
-    // How far arrow keys move on the seek bar, Page Up and Down move ten times as far
-    property int musicSeekStep: 5000
+    readonly property int musicRestartThreshold: 3000
 
-    // SLIDERS
+    // STORING
 
-    property int sliderScrollStep: 5
-    property int brightnessMin: value("brightnessMin", 5) // 0% turns some backlights fully off
-
-    // BATTERY
-
-    // At or below this percentage, while unplugged, the bar's battery turns the accent color
-    property int batteryLowLevel: 20
-
-    // CPU
-
-    property int cpuHotTemp: 80
-
-    // POWER
-
-    property int powerConfirmTimeout: 3000
-    property var powerCommands: ({
-        lock: ["hyprlock"],
-        sleep: ["systemctl", "suspend"],
-        logout: ["hyprctl", "dispatch", "hl.dsp.exit()"],
-        restart: ["systemctl", "reboot"],
-        shutdown: ["systemctl", "poweroff"]
-    })
-
-    // SAVED CHANGES
-
-    readonly property var schema: ({ categories: Schema.categories, entries: Schema.entries, fonts: Schema.fonts, maxFormatLength: Schema.maxFormatLength, sanitize: Schema.sanitize })
+    readonly property var schema: ({ entries: Schema.entries, find: Schema.find })
 
     readonly property FileView store: FileView {
         id: file
 
-        path: Quickshell.statePath("settings.json")
+        path: Quickshell.statePath("config.json")
         blockLoading: true
+        printErrors: false
+        // Other processes of the shell, like the lock screen, follow changes
+        watchChanges: true
+        onFileChanged: reload()
         // Deferred, since writing right away drops further changes made in the same tick
         onAdapterUpdated: Qt.callLater(file.writeAdapter)
 
         adapter: JsonAdapter {
             id: saved
-            property var overrides: ({})
+            property int version: 0
+            property var values: ({})
         }
     }
 
-    // Reading the text forces the first load right away. It is queued otherwise, so the shell would start
-    // with the defaults and then jump
+    // The settings of the shell from before the guidebook. Never written to, so the old shell still works with them
+    readonly property FileView oldStore: FileView {
+        id: oldFile
+        path: Quickshell.statePath("settings.json")
+        blockLoading: true
+        printErrors: false
+    }
+
+    // Reading the text loads it right away. It is queued otherwise, and the shell would start with stock values and jump
     Component.onCompleted: {
         file.text()
-        gapsReader.running = true
-        roundingReader.running = true
+        if (saved.version == 0) migrate()
     }
 
-    // HYPRLAND
-
-    readonly property Process gapsReader: Process {
-        id: gapsReader
-
-        command: ["hyprctl", "getoption", "general:gaps_out", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let gap
-                try {
-                    // Newer Hyprland names it "css", older "custom"
-                    const option = JSON.parse(text)
-                    gap = parseInt(option.css ?? option.custom)
-                } catch (error) {
-                    return
-                }
-                if (!isNaN(gap)) root.windowSpacing = gap
-            }
+    // Keeps the wallpapers, folders and changed shortcuts of the old shell. The rest starts out stock
+    function migrate() {
+        const kept = ["wallpaper", "wallpapers", "wallpaperFolder", "musicFolder", "mainDisplay", "naturalScroll"]
+        const values = Object.assign({}, saved.values)
+        let old = {}
+        try { old = JSON.parse(oldFile.text()).overrides ?? {} } catch (error) {}
+        for (const key in old) {
+            const entry = Schema.find(key)
+            if (!entry || !(kept.includes(key) || key.startsWith("shortcut"))) continue
+            const safe = Schema.sanitize(entry, old[key])
+            if (safe !== undefined) values[key] = safe
         }
+        // The old player's stock folder, which isn't the new one's
+        if (oldFile.text() != "" && !values.musicFolder) values.musicFolder = "~/Music/player"
+        if (oldFile.text() != "") values.firstStartDone = true
+        saved.values = values
+        saved.version = 1
     }
 
-    readonly property Process roundingReader: Process {
-        id: roundingReader
-
-        command: ["hyprctl", "getoption", "decoration:rounding", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let rounding
-                try {
-                    rounding = parseInt(JSON.parse(text).int)
-                } catch (error) {
-                    return
-                }
-                if (!isNaN(rounding)) root.windowRounding = rounding
-            }
-        }
-    }
-
-    // A changed config can change the gap and the rounding
-    readonly property Connections hyprlandEvents: Connections {
-        target: Hyprland
-
-        function onRawEvent(event) {
-            if (event.name != "configreloaded") return
-            gapsReader.running = true
-            roundingReader.running = true
-        }
-    }
-
-    // Defaults as declared above, noted down as each setting is read
-    readonly property var defaults: ({})
-
-    // The saved value if there's a usable one, made safe for its range, otherwise the default
-    function value(key, fallback) {
-        defaults[key] = fallback
+    // The saved value if there's a usable one, otherwise the stock value
+    function value(key) {
         const entry = Schema.find(key)
-        const override = saved.overrides?.[key]
-        if (!entry || override === undefined) return fallback
-        return Schema.sanitize(entry, override) ?? fallback
-    }
-
-    function px(size) {
-        return Math.round(size * scaleFactor)
-    }
-
-    // The value as saved, before scaling, for the Settings page to show and change
-    function stored(key) {
-        return value(key, defaults[key])
+        const own = saved.values?.[key]
+        if (own === undefined) return entry.value
+        return Schema.sanitize(entry, own) ?? entry.value
     }
 
     function set(key, newValue) {
         const entry = Schema.find(key)
         const safe = entry ? Schema.sanitize(entry, newValue) : undefined
         if (safe === undefined) return false
-
-        // Only changes are saved, so a setting set back to its default counts as unchanged
-        if (safe === defaults[key]) {
-            reset(key)
-            return true
-        }
-
-        const overrides = Object.assign({}, saved.overrides)
-        overrides[key] = safe
-        saved.overrides = overrides
+        const values = Object.assign({}, saved.values)
+        // Only changes are saved, so a setting put back to its stock value counts as unchanged
+        if (JSON.stringify(safe) === JSON.stringify(entry.value)) delete values[key]
+        else values[key] = safe
+        saved.values = values
         return true
     }
 
     function reset(key) {
-        const overrides = Object.assign({}, saved.overrides)
-        delete overrides[key]
-        saved.overrides = overrides
+        set(key, Schema.find(key).value)
     }
 
-    function isModified(key) {
-        return saved.overrides?.[key] !== undefined
+    function isChanged(key) {
+        return saved.values?.[key] !== undefined
+    }
+
+    function px(size) {
+        return Math.round(size * scaleFactor)
+    }
+
+    // Square dots and lines have to land on whole pixels and never vanish
+    function dot(size) {
+        return Math.max(1, Math.round(size * scaleFactor))
+    }
+
+    function expand(path) {
+        return path.replace(/^~(?=\/|$)/, home)
     }
 }

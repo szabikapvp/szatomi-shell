@@ -1,156 +1,172 @@
 .pragma library
 
-// Describes every setting the Settings page can change: where it's listed, which control it gets,
-// and the range it's held to. To add one, declare it in Settings.qml with value() and describe it here.
-// Only what people actually tune belongs here, the rest stays a plain property in Settings.qml.
+// Every setting there is: its stock value, which page and group it's on, and what it accepts. A setting that isn't here
+// can't be saved. Stock values are the guidebook's.
 //
 // Types:
-//   bool    toggle
-//   int     slider from min to max in steps of step, shown with unit
-//   choice  one of options
-//   font    an installed font family
-//   format  a Qt date/time format string, up to maxFormatLength characters
-//   path    a file or folder path, ~ allowed
-//   color   a #rrggbb color
-//   wallpaper  the wallpaper of every display or of one, with a button that opens the selector
-//   wallpapers per display wallpapers, by display. Not listed, the wallpaper row sets it
-//   mixer      volume of every app that's playing. Stores nothing
-//   devices    output devices, or input devices with input: true, each opening its own page. Stores nothing
-//   shortcut   a key combo as Hyprland writes it, like SUPER + I, recorded by pressing it
-//   display    one of the connected displays, empty for automatic
-//   displayMode     extend or mirror, and which display is mirrored. Stores nothing
-//   arrangement     where the displays sit next to each other. Stores nothing
-//   displays   every connected display, each opening its own page. Stores nothing
-//
-// group is a small heading the setting is listed under within its category, kept in order here.
-// hidden settings are stored and checked like the rest, but never listed.
-// overriddenBy names a bool setting that, while on, takes over the setting and greys its row out.
-//
-// Ranges are picked so that no combination of values breaks the layout on a 1080p screen.
+//   bool      switch
+//   choice    one of options, each { value, text }
+//   int       whole number from min to max
+//   text      free text up to 200 characters
+//   format    a Qt date or time format
+//   path      a file or folder, ~ allowed
+//   color     #rrggbb
+//   shortcut  a key combo the way Hyprland binds it, "" for none
+//   data      anything else, checked by whoever uses it
+// hidden settings are saved like the rest, but a page of their own or no page at all shows them.
 
-var categories = ["Appearance", "Theme", "Displays", "Bar", "Control center", "Launcher", "Audio", "Animations", "Date & time", "Input"]
+function pick() {
+    return Array.from(arguments).map(option => typeof option === "object" ? option : { value: option, text: String(option) })
+}
 
-var maxFormatLength = 32
+const shortcut = (key, value, icon, label, description) =>
+    ({ key: key, value: value, page: "shortcuts", group: "Shell", icon: icon, label: label, description: description, type: "shortcut" })
 
-// Modifiers, then one key: a name like I, F5 or Page_Up, or code:N for a raw keycode
-var shortcutPattern = /^((SUPER|CTRL|ALT|SHIFT) \+ )*[A-Za-z0-9_]+$|^((SUPER|CTRL|ALT|SHIFT) \+ )*code:[0-9]+$/
+const sound = (key, label) =>
+    ({ key: "sound" + key, value: true, page: "notifications", group: "Sounds", label: label, type: "bool", needs: "sounds" })
 
 var entries = [
-    // APPEARANCE
-    { key: "uiScale", category: "Appearance", group: "Size", label: "Scale", description: "Size of everything in the shell", type: "choice", options: ["75%", "100%", "125%", "150%"] },
-    { key: "fontSize", category: "Appearance", group: "Size", label: "Font size", description: "Buttons and the control center grid grow with it", type: "int", min: 12, max: 20, step: 1, unit: "px" },
-    { key: "fontFamily", category: "Appearance", group: "Fonts", label: "Font", description: "Used for all regular text", type: "font" },
-    { key: "roundness", category: "Appearance", group: "Shape", label: "Roundness", description: "Corners of panels, buttons and cards", type: "int", min: 0, max: 125, step: 5, unit: "%" },
-
     // THEME
-    { key: "wallpaper", category: "Theme", group: "Wallpaper", label: "Wallpaper", type: "wallpaper" },
-    { key: "wallpapers", category: "Theme", label: "Display wallpapers", type: "wallpapers", hidden: true },
-    { key: "wallpaperFolder", category: "Theme", group: "Wallpaper", label: "Wallpaper folder", description: "Where the wallpaper selector looks for images", type: "path" },
-    { key: "autoColors", category: "Theme", group: "Colors", label: "Colors from wallpaper", description: "Generate the palette with pywal whenever the main display's wallpaper changes", type: "bool" },
-    { key: "colorBackground", category: "Theme", group: "Colors", label: "Background", description: "Panels and the bar", type: "color", overriddenBy: "autoColors" },
-    { key: "colorForeground", category: "Theme", group: "Colors", label: "Foreground", description: "Hover and pressed highlights, slider fills", type: "color", overriddenBy: "autoColors" },
-    { key: "colorPrimary", category: "Theme", group: "Colors", label: "Accent", description: "Active toggles and highlights", type: "color", overriddenBy: "autoColors" },
-    { key: "colorText", category: "Theme", group: "Colors", label: "Text", description: "Text and icons", type: "color", overriddenBy: "autoColors" },
+    { key: "dark", value: true, page: "theme", group: "Colors", label: "Mode", type: "choice", options: pick({ value: false, text: "Light" }, { value: true, text: "Dark" }) },
+    { key: "accent", value: "#d71921", page: "theme", group: "Colors", label: "Accent", description: "What is live, today and the control center button. Errors stay red.", type: "color" },
+    { key: "themeApps", value: true, page: "theme", group: "Colors", label: "Other apps follow", description: "Files, the terminal and GTK apps get the same colors and font.", type: "bool" },
+    { key: "scale", value: 100, page: "theme", group: "Size", label: "Size", description: "Makes everything in the shell larger or smaller.", type: "choice", options: pick(...[75, 100, 125, 150, 175, 200].map(value => ({ value: value, text: value + "%" }))) },
+    { key: "textScale", value: 100, page: "theme", group: "Size", label: "Text", type: "choice", options: pick(...[100, 115, 130, 150].map(value => ({ value: value, text: value + "%" }))) },
+    { key: "corners", value: "normal", page: "theme", group: "Shape", label: "Corners", type: "choice", options: pick({ value: "small", text: "Small" }, { value: "normal", text: "Normal" }, { value: "large", text: "Large" }) },
+    { key: "dimWindows", value: true, page: "theme", group: "Windows", label: "Darken other windows", description: "Windows you aren't using get darker.", type: "bool" },
+    { key: "titleBars", value: true, page: "theme", group: "Windows", label: "Title bars on floating windows", type: "bool" },
+    { key: "pointerSize", value: 24, page: "theme", group: "Pointer", label: "Pointer size", type: "choice", options: pick(16, 24, 32, 48) },
+
+    // WALLPAPER
+    { key: "wallpaper", value: "ascii", page: "wallpaper", label: "Wallpaper", type: "text", hidden: true },
+    { key: "wallpapers", value: ({}), page: "wallpaper", label: "Wallpapers of single displays", type: "data", hidden: true },
+    { key: "wallpaperFolder", value: "~/Pictures/wallpapers", page: "wallpaper", group: "Pictures", label: "Folder", description: "Where your own pictures are.", type: "path" },
+    { key: "wallpaperIcon", value: "leaf-one", page: "wallpaper", label: "Dotted picture", type: "text", hidden: true },
+    { key: "wallpaperWidgets", value: [], page: "wallpaper", label: "Widgets", type: "data", hidden: true },
 
     // DISPLAYS
-    { key: "displayMode", category: "Displays", group: "Layout", label: "Multiple displays", type: "displayMode" },
-    { key: "arrangement", category: "Displays", group: "Layout", label: "Arrangement", description: "Drag the displays to match where they sit. Arrow keys move the selected one, Enter opens it", type: "arrangement" },
-    { key: "mainDisplay", category: "Displays", group: "Layout", label: "Main display", description: "Where the bar, the control center and pop-ups show up", type: "display" },
-    { key: "displays", category: "Displays", group: "Connected", label: "Displays", description: "Pick one for its resolution, refresh rate, scale and rotation", type: "displays" },
-    { key: "brightnessMin", category: "Displays", group: "Brightness", label: "Minimum brightness", description: "Lowest level the brightness slider can set", type: "int", min: 5, max: 30, step: 1, unit: "%" },
+    { key: "mainDisplay", value: "", page: "displays", label: "Main display", type: "text", hidden: true },
+    { key: "brightnessMin", value: 5, page: "displays", label: "Lowest brightness", type: "int", min: 1, max: 30, hidden: true },
 
     // BAR
-    { key: "barPosition", category: "Bar", group: "Placement", label: "Position", type: "choice", options: ["top", "bottom"] },
-    { key: "barFloating", category: "Bar", group: "Placement", label: "Floating", description: "Detach the bar from the screen edge", type: "bool" },
-    { key: "barHeight", category: "Bar", group: "Placement", label: "Height", type: "int", min: 36, max: 60, step: 1, unit: "px" },
-    { key: "workspaceCount", category: "Bar", group: "Workspaces", label: "Workspaces", description: "Number of workspace dots", type: "int", min: 1, max: 10, step: 1, unit: "" },
+    { key: "barPosition", value: "bottom", page: "bar", group: "Place", label: "Position", type: "choice", options: pick({ value: "bottom", text: "Bottom" }, { value: "top", text: "Top" }) },
+    { key: "barFloating", value: false, page: "bar", group: "Place", label: "Floating", description: "Leaves a little space between the bar and the edge of the screen.", type: "bool" },
+    { key: "barEverywhere", value: false, page: "bar", group: "Place", label: "On every display", description: "Otherwise it is only on the main one.", type: "bool" },
+    { key: "barMusic", value: true, page: "bar", group: "What it shows", label: "Music", type: "bool" },
+    { key: "barWifi", value: true, page: "bar", group: "What it shows", label: "Network", type: "bool" },
+    { key: "barBluetooth", value: false, page: "bar", group: "What it shows", label: "Bluetooth", type: "bool" },
+    { key: "barVolume", value: true, page: "bar", group: "What it shows", label: "Volume", type: "bool" },
+    { key: "barBattery", value: true, page: "bar", group: "What it shows", label: "Battery", type: "bool" },
+    { key: "barLanguage", value: false, page: "bar", group: "What it shows", label: "Keyboard language", type: "bool" },
+    { key: "barDate", value: true, page: "bar", group: "What it shows", label: "Date", type: "bool" },
 
     // CONTROL CENTER
-    { key: "controlCenterColumns", category: "Control center", group: "Grid", label: "Columns", description: "Widgets that no longer fit are hidden until there's room again", type: "int", min: 3, max: 5, step: 1, unit: "" },
-    { key: "controlCenterMaxRows", category: "Control center", group: "Grid", label: "Rows", description: "Most rows the grid can grow to", type: "int", min: 2, max: 6, step: 1, unit: "" },
+    { key: "controlCenterColumns", value: 4, page: "controlcenter", group: "Board", label: "Width", description: "In boxes. What no longer fits waits below the board.", type: "choice", options: pick(3, 4, 5) },
+    { key: "servers", value: [], page: "controlcenter", label: "Your servers", type: "data", hidden: true },
 
     // LAUNCHER
-    { key: "launcherWidth", category: "Launcher", group: "Size", label: "Width", type: "int", min: 360, max: 800, step: 10, unit: "px" },
-    { key: "launcherHeight", category: "Launcher", group: "Size", label: "Height", type: "int", min: 300, max: 700, step: 10, unit: "px" },
-
-    // AUDIO
-    { key: "audioMixer", category: "Audio", group: "Apps", label: "Volume mixer", description: "Apps that play or can play sound. Quiet ones start at the volume set here", type: "mixer" },
-    { key: "audioOutputs", category: "Audio", group: "Devices", label: "Output devices", description: "Pick one to set its volume, balance, profile and port", type: "devices" },
-    { key: "audioInputs", category: "Audio", group: "Devices", label: "Input devices", description: "Pick one to set its volume, profile and port, or test its level", type: "devices", input: true },
-    { key: "musicFolder", category: "Audio", group: "Music", label: "Music folder", description: "Where the music player finds songs. Folders in its playlists folder become playlists", type: "path" },
+    { key: "launcherSuggestions", value: true, page: "launcher", group: "Before you type", label: "Suggestions", description: "What you use at this time of day. It is only stored on this computer.", type: "bool" },
+    { key: "launcherFiles", value: true, page: "launcher", group: "What it finds", label: "Files and folders", type: "bool" },
+    { key: "projectFolder", value: "~/Dev", page: "launcher", group: "What it finds", label: "Projects", description: "Folders with git in here can be opened in the terminal.", type: "path" },
+    { key: "assistant", value: true, page: "launcher", group: "Assistant", label: "Assistant", description: "Answers questions on your own computer. Nothing you ask leaves it.", type: "bool" },
+    { key: "assistantModel", value: "", page: "launcher", label: "Model", type: "text", hidden: true },
 
     // ANIMATIONS
-    { key: "animationSpeed", category: "Animations", group: "Motion", label: "Speed", description: "How quickly everything moves, higher is faster", type: "int", min: 50, max: 200, step: 10, unit: "%" },
-    { key: "reduceMotion", category: "Animations", group: "Motion", label: "Reduce motion", description: "Fade instead of sliding and growing", type: "bool" },
+    { key: "animationSpeed", value: "normal", page: "animations", group: "Movement", label: "Speed", type: "choice", options: pick({ value: "slow", text: "Slower" }, { value: "normal", text: "Normal" }, { value: "fast", text: "Faster" }) },
+    { key: "lessMotion", value: false, page: "animations", group: "Movement", label: "Less movement", description: "Things fade in where they belong, and nothing travels.", type: "bool" },
 
-    // DATE & TIME
-    { key: "timeFormat", category: "Date & time", group: "Formats", label: "Time format", description: "For example h:mm or HH:mm", type: "format" },
-    { key: "dateFormat", category: "Date & time", group: "Formats", label: "Date format", description: "Shown in the bar, for example MM/dd ddd", type: "format" },
-    { key: "longDateFormat", category: "Date & time", group: "Formats", label: "Long date format", description: "Shown on the clock widget, for example dddd, MMMM d", type: "format" },
+    // NOTIFICATIONS
+    { key: "doNotDisturb", value: false, page: "notifications", group: "Notifications", label: "Do not disturb", description: "Notifications wait above the clock. Timers and a low battery still come through.", type: "bool" },
+    { key: "mutedApps", value: [], page: "notifications", label: "Quiet apps", type: "data", hidden: true },
+    { key: "sounds", value: true, page: "notifications", group: "Sounds", label: "Sounds", type: "bool" },
+    sound("Notification", "A notification"),
+    sound("Urgent", "An urgent notification"),
+    sound("Timer", "A timer that ends"),
+    sound("Screenshot", "A screenshot"),
+    sound("Charger", "The charger"),
+    sound("LowBattery", "A low battery"),
+    sound("Devices", "Devices"),
+    sound("Recording", "Recording"),
+    sound("Lock", "Locking and unlocking"),
+    sound("Startup", "Startup"),
+
+    // LOCK AND LOGIN
+    { key: "idleScreensaver", value: 5, page: "lock", group: "When nobody is there", label: "Screensaver", type: "choice", options: minutes(0, 2, 5, 10, 15, 30) },
+    { key: "idleLock", value: 10, page: "lock", group: "When nobody is there", label: "Lock", type: "choice", options: minutes(0, 5, 10, 15, 30, 60) },
+    { key: "idleDisplay", value: 15, page: "lock", group: "When nobody is there", label: "Display off", type: "choice", options: minutes(0, 5, 10, 15, 30, 60) },
+    { key: "idleSleep", value: 30, page: "lock", group: "When nobody is there", label: "Sleep on battery", description: "Never while it's plugged in.", type: "choice", options: minutes(0, 15, 30, 60, 120), laptop: true },
+    { key: "lidSleep", value: true, page: "lock", group: "When nobody is there", label: "Sleep when the lid closes", type: "bool", laptop: true },
+    { key: "startupPicture", value: true, page: "lock", group: "Startup", label: "Logo at startup", type: "bool" },
+
+    // AUDIO
+    { key: "musicFolder", value: "~/Music", page: "audio", group: "Music", label: "Music folder", description: "Every song in it is in the player.", type: "path" },
 
     // INPUT
-    { key: "naturalScroll", category: "Input", group: "Scrolling", label: "Natural scrolling", description: "Match the compositor's touchpad setting", type: "bool" },
-    { key: "closeConfirm", category: "Input", group: "Windows", label: "Confirm closing windows", description: "Press the close shortcut twice to close a window. The first press outlines it in red", type: "bool" },
-    { key: "shortcutControlCenter", category: "Input", group: "Shortcuts", label: "Control center", description: "Opens or closes the control center", type: "shortcut" },
-    { key: "shortcutLauncher", category: "Input", group: "Shortcuts", label: "App launcher", description: "Type > in it for commands", type: "shortcut" },
-    { key: "shortcutSettings", category: "Input", group: "Shortcuts", label: "Settings", description: "Opens the settings", type: "shortcut" },
-    { key: "shortcutWallpaper", category: "Input", group: "Shortcuts", label: "Change wallpaper", description: "Opens the wallpaper selector", type: "shortcut" },
-    { key: "shortcutDisplays", category: "Input", group: "Shortcuts", label: "Display settings", description: "Opens the display settings", type: "shortcut" },
-    { key: "shortcutAutoClicker", category: "Input", group: "Shortcuts", label: "Autoclicker", description: "Opens the autoclicker", type: "shortcut" },
-    { key: "shortcutAutoClickerToggle", category: "Input", group: "Shortcuts", label: "Start or stop clicking", description: "Runs the autoclicker with its last settings, or stops it", type: "shortcut" },
-    { key: "shortcutMusic", category: "Input", group: "Shortcuts", label: "Music player", description: "Opens the music player", type: "shortcut" }
+    { key: "keyboardLayout", value: "", page: "input", group: "Keyboard", label: "Language", description: "Codes like us or hu, with a comma between them.", type: "text" },
+    { key: "pointerSpeed", value: 0, page: "input", group: "Mouse", label: "Pointer speed", type: "int", min: -10, max: 10, unit: "" },
+    { key: "pointerAcceleration", value: true, page: "input", group: "Mouse", label: "Acceleration", description: "The pointer goes further when you move faster.", type: "bool" },
+    { key: "naturalScroll", value: true, page: "input", group: "Touchpad", label: "Natural scrolling", description: "Content follows your fingers.", type: "bool", touchpad: true },
+    { key: "tapToClick", value: true, page: "input", group: "Touchpad", label: "Tap to click", type: "bool", touchpad: true },
+
+    // SHORTCUTS
+    shortcut("shortcutControlCenter", "SUPER + SUPER_L", "options", "Control center", "Type in it to start or find something."),
+    shortcut("shortcutOverview", "SUPER + TAB", "grid", "Overview of all windows"),
+    shortcut("shortcutWorkspaces", "ALT + TAB", "layer", "Switch workspace", "Hold it, and let go on the one you want."),
+    shortcut("shortcutClipboard", "SUPER + V", "clipboard", "Clipboard"),
+    shortcut("shortcutEmoji", "SUPER + period", "emoji", "Emoji and symbols"),
+    shortcut("shortcutScreenshot", "SUPER + SHIFT + S", "screenshot", "Screenshot"),
+    shortcut("shortcutRecord", "SUPER + SHIFT + R", "record", "Record the screen"),
+    shortcut("shortcutColorPicker", "SUPER + SHIFT + C", "eyedropper", "Color picker"),
+    shortcut("shortcutNote", "SUPER + N", "note", "Quick note"),
+    shortcut("shortcutTimer", "SUPER + T", "timer", "Timer"),
+    shortcut("shortcutNotification", "SUPER + SHIFT + N", "alert", "Go to the notification"),
+    shortcut("shortcutMusic", "SUPER + M", "music-note-2", "Music"),
+    shortcut("shortcutAutoClicker", "SUPER + A", "cursor", "Autoclicker"),
+    shortcut("shortcutAutoClickerToggle", "SUPER + SHIFT + A", "cursor", "Start or stop clicking"),
+    shortcut("shortcutSettings", "SUPER + I", "settings", "Settings"),
+    shortcut("shortcutWallpaper", "SUPER + W", "image-multiple", "Wallpaper"),
+    shortcut("shortcutDisplays", "SUPER + O", "desktop", "Displays"),
+    shortcut("shortcutLock", "SUPER + L", "lock-closed", "Lock"),
+    shortcut("shortcutPower", "SUPER + ESCAPE", "power", "Power menu"),
+
+    // DATE AND TIME
+    { key: "timeFormat", value: "HH:mm", page: "datetime", group: "Clock", label: "Time", type: "choice", options: pick({ value: "HH:mm", text: "21:45" }, { value: "h:mm AP", text: "9:45 PM" }) },
+    { key: "dateFormat", value: "MMM d, dddd", page: "datetime", group: "Clock", label: "Date", type: "choice", options: pick({ value: "MMM d, dddd", text: "Dec 25, Friday" }, { value: "dddd, d MMM", text: "Friday, 25 Dec" }, { value: "yyyy-MM-dd", text: "2026-12-25" }, { value: "dd/MM ddd", text: "25/12 Fri" }) },
+    { key: "firstWeekday", value: 1, page: "datetime", group: "Calendar", label: "First day of the week", type: "choice", options: pick({ value: 1, text: "Monday" }, { value: 0, text: "Sunday" }, { value: 6, text: "Saturday" }) },
+
+    // UPDATES
+    { key: "updateChecks", value: true, page: "updates", group: "Looking for updates", label: "Look for updates", description: "At login and every 6 hours. Nothing installs by itself.", type: "bool" },
+
+    // NOT ON A PAGE
+    { key: "firstStartDone", value: false, label: "First start", type: "bool", hidden: true }
 ]
 
-// Symbol and emoji fonts render text unreadable, which would also hide the way back
-var unreadableFont = /emoji|symbol|icon|awesome|dingbat|wingding|webding|math/i
+function minutes() {
+    return Array.from(arguments).map(value => ({ value: value, text: value == 0 ? "Never" : value < 60 ? value + " min" : value / 60 + " h" }))
+}
 
-var fonts = Qt.fontFamilies().filter(family => !unreadableFont.test(family))
+const byKey = {}
+entries.forEach(entry => byKey[entry.key] = entry)
 
 function find(key) {
-    return entries.find(entry => entry.key === key) ?? null
+    return byKey[key] ?? null
 }
+
+// Modifiers, then one key: a name like I, F5 or Page_Up, or code:N for a raw keycode
+const shortcutPattern = /^((SUPER|CTRL|ALT|SHIFT) \+ )*([A-Za-z0-9_]+|code:[0-9]+)$/
 
 // The value made safe for its setting, or undefined when there's nothing usable to make of it
 function sanitize(entry, value) {
     switch (entry.type) {
-        case "bool":
-            return typeof value === "boolean" ? value : undefined
-
-        case "int": {
-            const number = Number(value)
-            if (typeof value === "boolean" || !isFinite(number)) return undefined
-            const stepped = entry.min + Math.round((number - entry.min) / entry.step) * entry.step
-            return Math.max(entry.min, Math.min(entry.max, stepped))
-        }
-
-        case "choice":
-            return entry.options.includes(value) ? value : undefined
-
-        case "font":
-            return fonts.includes(value) ? value : undefined
-
+        case "bool": return typeof value === "boolean" ? value : undefined
+        case "choice": return entry.options.some(option => option.value === value) ? value : undefined
+        case "int": return typeof value === "number" && isFinite(value) ? Math.max(entry.min, Math.min(entry.max, Math.round(value))) : undefined
+        case "text": return typeof value === "string" ? value.trim().slice(0, 1000) : undefined
         case "format":
-            return typeof value === "string" && value.trim() !== "" && value.length <= maxFormatLength ? value : undefined
-
-        case "display":
-            return typeof value === "string" ? value : undefined
-
-        case "wallpapers": {
-            if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined
-            const valid = {}
-            for (const display in value) if (typeof value[display] === "string" && value[display] !== "") valid[display] = value[display]
-            return valid
-        }
-
-        case "path":
-        case "wallpaper":
-            return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
-
-        case "shortcut":
-            return typeof value === "string" && shortcutPattern.test(value) ? value : undefined
-
-        case "color":
-            return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : undefined
+        case "path": return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
+        case "color": return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : undefined
+        case "shortcut": return typeof value === "string" && (value === "" || shortcutPattern.test(value)) ? value : undefined
+        case "data": return value === null || value === undefined ? undefined : value
     }
     return undefined
 }

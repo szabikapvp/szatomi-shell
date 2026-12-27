@@ -2,11 +2,11 @@
 
 import Quickshell
 import QtQuick
-import "./modules/bar"
-import "./modules/popup"
-import "./modules/controlcenter"
-import "./modules/barmenu"
-import "./components/widgets"
+import "./old/modules/bar"
+import "./old/modules/popup"
+import "./old/modules/controlcenter"
+import "./old/modules/barmenu"
+import "./old/components/widgets"
 import qs.services
 
 ShellRoot {
