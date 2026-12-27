@@ -56,7 +56,8 @@ Scope {
 
     WlSessionLock {
         id: lock
-        onLockStateChanged: if (locked) state.setText("locked")
+        // Not when it was asked for, but once Hyprland has shown it on every display. The computer waits for this to sleep
+        onSecureStateChanged: if (secure) state.setText("locked")
         WlSessionLockSurface {
             id: surface
             color: Colors.bg

@@ -40,15 +40,38 @@ Singleton {
 
     // SLEEP
 
-    // The screen is locked before the computer sleeps, whoever sends it there. It waits for this for a moment
+    // The screen is locked before the computer sleeps, whoever sends it there, and it only sleeps once the lock screen can
+    // be seen, so it's also the first thing there when it wakes. Where that took too long, the displays stay off until then
+    property bool asked: false
+    property bool late: false
+    function answer() {
+        if (!asked || !Locker.locked && !Locker.foreign) return
+        asked = false
+        guard.write("go\n")
+    }
+    function wake() { late = false; hopeful.stop(); Power.displaysOn() }
+    Timer { id: hopeful; interval: 2000; onTriggered: root.wake() }
+    Connections {
+        target: Locker
+        function onLockedChanged() { root.answer(); if (Locker.locked && hopeful.running) root.wake() }
+    }
     Process {
         id: guard
         running: !Power.test
-        command: ["setpriv", "--pdeathsig", "TERM", Locker.shell + "/scripts/before-sleep.sh", Settings.runtime]
+        command: ["setpriv", "--pdeathsig", "TERM", Locker.shell + "/scripts/before-sleep.sh"]
+        stdinEnabled: true
         stdout: SplitParser {
             onRead: line => {
-                if (line == "lock" || line == "sleep" && !Locker.foreign) Locker.lock(true)
-                else if (line == "wake") Power.displaysOn()
+                if (line == "lock") Locker.lock(true)
+                else if (line == "sleep") {
+                    root.asked = true
+                    if (!Locker.foreign) Locker.lock(true)
+                    root.answer()
+                } else if (line == "late") {
+                    root.asked = false
+                    root.late = true
+                    Power.displaysOff()
+                } else if (line == "wake") root.late && !Locker.locked ? hopeful.restart() : root.wake()
             }
         }
         onExited: again.restart()
