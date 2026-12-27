@@ -28,12 +28,18 @@ Singleton {
     // Without a language here, Hyprland's config or the installer's decides
     readonly property string layout: /^[a-z]{2,}([,a-z]*)$/.test(Settings.keyboardLayout.replace(/\s/g, "")) ? ` kb_layout = "${Settings.keyboardLayout.replace(/\s/g, "")}",` : ""
 
+    // For the title bars of floating windows, which the plugin draws. Without it hyprctl only says that it doesn't know them
+    function hex(color) { const text = color.toString().slice(1); return text.length == 8 ? text : "ff" + text }
+    readonly property string bars: Settings.titleBars ? `titlebars ${Math.max(Settings.px(30), Math.round(Settings.line("bodySm") + Settings.px(8)))} ${Math.round(Settings.kinds.bodySm.font.pixelSize * Settings.textFactor)} ${hex(Colors.bg)} ${hex(Colors.text)} ${hex(Colors.muted)} ${hex(Colors.controlHover)} ${Fonts.sans.name}` : "titlebars off"
+
+    onBarsChanged: Qt.callLater(apply)
     onRulesChanged: Qt.callLater(apply)
     onPointerChanged: Qt.callLater(point)
     Component.onCompleted: { apply(); point(); follow() }
 
     function apply() {
         Quickshell.execDetached(["hyprctl", "eval", rules])
+        Quickshell.execDetached(["hyprctl", bars])
     }
 
     // Leaves the pointer alone while ours isn't installed, or programs would fall back to an ugly one

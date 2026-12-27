@@ -32,8 +32,8 @@ hl.monitor({
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function()
-    -- The shell's autoclicker plugin loads here, since loading one reloads the config and can blink the displays
-    hl.exec_cmd("sh ~/.config/quickshell/services/autoclicker/build.sh login")
+    -- The shell's plugin, for title bars and the autoclicker, loads here, since loading one reloads the config and can blink the displays
+    hl.exec_cmd("sh ~/.config/quickshell/services/plugin/build.sh login")
     hl.exec_cmd("qs -p ~/.config/quickshell")
 end)
 

@@ -1,4 +1,4 @@
-// Hyprland plugin behind the shell's autoclicker. Hyprland's own send_shortcut can click a window in the background,
+// The part of the shell's Hyprland plugin behind the autoclicker. Hyprland's own send_shortcut can click a window in the background,
 // but always at its top left corner, so this sends the same seat events at any point instead. The clicking runs on
 // Hyprland's event loop, so even 1000 clicks a second cost no more than the events themselves.
 //
@@ -12,7 +12,7 @@
 // It stops on its own when its window closes, and when the mouse is moved quickly, so there is always a way out.
 // Stopping on its own posts autoclicker>>stopped,<closed|moved> on the event socket.
 
-#include <hyprland/src/plugins/PluginAPI.hpp>
+#include "plugin.hpp"
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/desktop/state/ViewState.hpp>
 #include <hyprland/src/desktop/state/ViewHitTester.hpp>
@@ -31,8 +31,6 @@
 #include <sstream>
 
 using namespace std::chrono;
-
-inline HANDLE PHANDLE = nullptr;
 
 namespace {
     enum class eTarget : uint8_t {
@@ -308,24 +306,13 @@ namespace {
     }
 }
 
-APICALL EXPORT std::string PLUGIN_API_VERSION() {
-    return HYPRLAND_API_VERSION;
-}
-
-APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
-    PHANDLE = handle;
-
-    if (std::string{__hyprland_api_get_hash()} != __hyprland_api_get_client_hash())
-        throw std::runtime_error("[autoclicker] built for a different Hyprland, rebuild it");
-
+void Autoclicker::init() {
     state.timer   = wl_event_loop_add_timer(g_pCompositor->m_wlEventLoop, onTick, nullptr);
     loan.timer    = wl_event_loop_add_timer(g_pCompositor->m_wlEventLoop, onLoanEnd, nullptr);
     state.command = HyprlandAPI::registerHyprCtlCommand(PHANDLE, {.name = "autoclicker", .match = IPC::Socket1::COMMAND_MATCH_PREFIX, .handler = onCommand});
-
-    return {"autoclicker", "Clicks windows in the background for the Quickshell autoclicker", "quickshell", "1.0"};
 }
 
-APICALL EXPORT void PLUGIN_EXIT() {
+void Autoclicker::exit() {
     stop("");
     if (state.command)
         HyprlandAPI::unregisterHyprCtlCommand(PHANDLE, state.command);

@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 import qs.config
 
 // Clicks a window in the background, even one on another workspace, or the screen. Wayland gives no way to click
-// another app, so a small Hyprland plugin does it (autoclicker/plugin.cpp). It's built for the running Hyprland the
+// another app, so a small Hyprland plugin does it (plugin/autoclicker.cpp). It's built for the running Hyprland the
 // first time it's needed, and again only after Hyprland updates. Loading it reloads the Hyprland config, which can
 // blink the displays, so the config's start hook loads it at login and the shell only does when clicking starts
 Singleton {
@@ -22,7 +22,7 @@ Singleton {
     readonly property bool ready: pluginState == "ready"
     // Starting has to load it first, which can blink the displays
     readonly property bool needsLoad: pluginState == "built"
-    readonly property string buildScript: decodeURIComponent(Qt.resolvedUrl("autoclicker/build.sh").toString().replace(/^file:\/\//, ""))
+    readonly property string buildScript: decodeURIComponent(Qt.resolvedUrl("plugin/build.sh").toString().replace(/^file:\/\//, ""))
 
     // CLICKING
 
