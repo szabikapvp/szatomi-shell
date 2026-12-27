@@ -112,7 +112,7 @@ Singleton {
     function add(entry) {
         const transient = entry.source?.transient ?? false
         if (!transient) all = [entry].concat(all)
-        const quiet = Settings.mutedApps.includes(entry.app) || (Settings.doNotDisturb || Fullscreen.active()) && !entry.insists
+        const quiet = Settings.mutedApps.includes(entry.app) || (Settings.doNotDisturb || Live.recording || Sharing.active || Fullscreen.active()) && !entry.insists
         if (quiet) return
         Sounds.play(entry.urgent ? "urgent" : "notification")
 

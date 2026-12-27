@@ -139,6 +139,14 @@ QtObject {
         ring: Szatomi.focus
     }
 
+    // Over a picture of the screen, which can have any color: always white on something darker
+    readonly property Tone veil: Tone {
+        fill: Qt.alpha(Szatomi.szatomiBlack, 0.45)
+        text: Szatomi.szatomiWhite
+        muted: Szatomi.szatomiWhite
+        ring: Szatomi.szatomiWhite
+    }
+
     // The stock red text, or the user's accent moved lighter or darker until it can be read on the ground
     function readable(stock, ground) {
         if (stockAccent) return stock

@@ -15,19 +15,12 @@
 
 -- See https://wiki.hyprland.org/Configuring/Monitors/
 
+-- Every display at its own best size. The shell's settings change them while it runs
 hl.monitor({
-    output = "eDP-1",
-    mode = "1920x1080@60",
-    position = "0x0",
-    scale = 1,
-})
-
-hl.monitor({
-    output = "HDMI-A-1",
-    mode = "1920x1080@165",
+    output = "",
+    mode = "preferred",
     position = "auto",
-    scale = 1,
-    mirror = "eDP-1",
+    scale = "auto",
 })
 
 --################
@@ -39,15 +32,9 @@ hl.monitor({
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 hl.on("hyprland.start", function()
-    -- hyprpm plugins (hyprcapture) aren't loaded on login unless reloaded here; after an update it opens a terminal to rebuild them
-    hl.exec_cmd("sh ~/.config/hypr/hyprpm.sh")
-    -- The shell's autoclicker plugin loads here too, since loading one reloads the config and can blink the displays
+    -- The shell's autoclicker plugin loads here, since loading one reloads the config and can blink the displays
     hl.exec_cmd("sh ~/.config/quickshell/services/autoclicker/build.sh login")
-    hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-    -- `;` not `&&`: on a fresh install wal has no palette to restore yet, and the shell must start anyway
-    hl.exec_cmd("sh -c 'wal -R -s; sleep 0.2; qs -p ~/.config/quickshell'")
-    hl.exec_cmd("kitty", { workspace = "1 silent" })
-    hl.exec_cmd("copyq")
+    hl.exec_cmd("qs -p ~/.config/quickshell")
 end)
 
 --############################
@@ -57,16 +44,6 @@ end)
 --############################
 
 -- See https://wiki.hyprland.org/Configuring/Environment-variables/
-
-hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
-
-hl.env("XCURSOR_SIZE", 24)
-
-hl.env("HYPRCURSOR_SIZE", 24)
-
-hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
-
-hl.env("HYPRSHOT_DIR", os.getenv("HOME") .. "/Pictures/screenshots")
 
 --####################
 
@@ -160,9 +137,7 @@ local mainMod = "SUPER"
 -- Sets "Windows" key as main modifier
 
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
--- While the shell's "Confirm closing windows" setting is on, it takes this over and hands it back when it quits
 hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + " .. "End", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("dolphin"))
 hl.bind(mainMod .. " + " .. "C", hl.dsp.window.float())
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())
@@ -240,18 +215,8 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 -- CUSTOM
 
-hl.bind("SHIFT + ALT + C", hl.dsp.exec_cmd("hyprpicker"))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + " .. "L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + " .. "V", hl.dsp.exec_cmd("copyq toggle"))
--- Plugin functions are looked up on keypress, not at load: plugins load after the config, and indexing a missing
--- one would abort the rest of the config
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "S", function()
-    hl.plugin.hyprcapture.open()
-end, { description = "Open HyprCapture" })
-hl.bind("ALT + TAB", function()
-    hl.plugin.overview.toggle()
-end, { description = "Toggle Hyprspace overview" })
 
 --#############################
 
@@ -287,16 +252,6 @@ hl.window_rule({
 })
 
 -- CUSTOM
-
-hl.window_rule({
-    name  = "copyq-popup",
-    match = {
-        class = "^(copyq|com\\.github\\.hluk\\.copyq)$",
-    },
-    float = true,
-    size = { 300, 400 },
-    center = true,
-})
 
 -- Quickshell animates its own windows, a compositor fade on top cuts them short
 hl.layer_rule({

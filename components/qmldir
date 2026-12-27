@@ -45,3 +45,5 @@ Group Group.qml
 SetRow SetRow.qml
 Drawings Drawings.qml
 Logo Logo.qml
+Cipher Cipher.qml
+PasswordField PasswordField.qml

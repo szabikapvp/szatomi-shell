@@ -9,7 +9,9 @@ Singleton {
     // Falls back to the focused monitor for windows without an explicit screen
     function active(screen) {
         let monitor = screen ? Hyprland.monitorFor(screen) : Hyprland.focusedMonitor
-        return monitor?.activeWorkspace?.hasFullscreen ?? false
+        const workspace = monitor?.activeWorkspace
+        // Hyprland also says this of a maximized window, which leaves the bar free
+        return (workspace?.hasFullscreen ?? false) && workspace.toplevels.values.some(window => window.wayland?.fullscreen ?? false)
     }
 
     // The bar is covered in fullscreen, so its reserved space would leave a gap

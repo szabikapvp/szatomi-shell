@@ -14,6 +14,8 @@ FocusScope {
     property string glyph: ""
     property string problem: ""
     property bool secret: false
+    // Gets the keys before the field does, for a list below it
+    property Item keysFirst: null
     property var tone: Colors.plain
     readonly property real radius: Settings.radiusMd
 
@@ -48,6 +50,7 @@ FocusScope {
         T.TextField {
             id: input
             focus: true
+            Keys.forwardTo: root.keysFirst ? [root.keysFirst] : []
             anchors.fill: parent
             anchors.leftMargin: root.glyph != "" ? sign.x + sign.width + Settings.space2 : Settings.padding
             anchors.rightMargin: Settings.padding

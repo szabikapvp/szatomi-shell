@@ -11,12 +11,13 @@ import "modules/bar"
 import "modules/barmenu"
 import "modules/controlcenter"
 import "modules/settings"
+import "modules/tools"
 
 ShellRoot {
     id: shell
 
     // Services nobody else asks for, which have to run from the start
-    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted]
+    readonly property var started: [Look.rules, Notifications.unseen, Popups.shown, Shortcuts.wanted, Clipboard.entries, Passwords.flow, Sharing.active]
     Component.onCompleted: Autostart.run()
 
     readonly property var barScreens: Quickshell.screens.filter(screen => Settings.barEverywhere || screen.name == Displays.mainScreen?.name)
@@ -72,11 +73,55 @@ ShellRoot {
         DisplayName {}
     }
 
+    // TOOLS
+
+    Variants {
+        model: Capture.ready && Capture.kind != "color" ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
+        Selector {}
+    }
+    Variants {
+        model: Capture.ready && Capture.kind == "color" ? Quickshell.screens.filter(screen => Capture.displays.includes(screen.name)) : []
+        ColorPicker {}
+    }
+    LazyLoader { active: Capture.waiting != null; Corner {} }
+    Connections {
+        target: Capture
+        function onDraw(file) { editor.file = file; editor.active = true }
+    }
+    LazyLoader {
+        id: editor
+        property string file: ""
+        Drawing { file: editor.file; onFinished: editor.active = false }
+    }
+
+    LazyLoader {
+        id: switcher
+        property bool back: false
+        Switcher { backwards: switcher.back; onFinished: switcher.active = false }
+    }
+    LazyLoader {
+        id: clipboard
+        property string page: "clipboard"
+        ClipboardPanel { page: clipboard.page; onFinished: clipboard.active = false }
+    }
+    LazyLoader { active: Passwords.flow != null; PasswordPrompt {} }
+    LazyLoader { active: Sharing.request != null; SharePrompt {} }
+    LazyLoader { id: overview; Overview { onFinished: overview.active = false } }
+
     Connections {
         target: Shortcuts
         function onTriggered(action) {
             const display = Hyprland.focusedMonitor?.name ?? Displays.mainScreen?.name ?? ""
             if (action == "controlcenter") Panels.toggle("control", display)
+            else if (action == "screenshot") Capture.start("shot")
+            else if (action == "record") { if (Recorder.running) Recorder.stop(); else Capture.start("record") }
+            else if (action == "colorpicker") Capture.start("color")
+            else if (action == "workspaces") { if (switcher.active) switcher.item.step(1); else switcher.active = true }
+            else if (action == "clipboard" || action == "emoji") {
+                if (clipboard.active) clipboard.item.leave()
+                else { clipboard.page = action; clipboard.active = true }
+            }
+            else if (action == "overview") overview.active = !overview.active
             else if (action == "settings") shell.openSettings("")
             else if (Settings.schema.pages.some(one => one.id == action) && action != "wallpaper" && action != "power" && action != "lock") shell.openSettings(action)
             else if (action == "notification" && Notifications.line) Notifications.focused = true

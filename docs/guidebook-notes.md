@@ -51,3 +51,19 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **Default apps, apps that start by themselves and storage** aren't drawn. Made from the usual rows. Emptying the trash needs a held button.
 - **Your servers** are edited on the control center page. The list is empty at first.
 - **A shortcut that is taken** says who has it below its name, and keeps listening.
+
+## 25 Tools: missing or decided while building
+
+- **The clipboard opens at the pointer.** On Wayland no program is told where the text cursor of another one is.
+- **A pasted thing** is put in the clipboard and Ctrl V is pressed for you. Terminals get Ctrl Shift V.
+- **A copied thing stays** when the program it came from is closed.
+- **Emoji** start with the ones used last. Skin colors aren't in the list, only the yellow ones. The same tab has the symbols, after the emoji.
+- **Screenshot with the keyboard:** 1 to 5 or Tab choose what to take, Ctrl and the arrows change the size of the area.
+- **Text and QR code** are only in the bar when the computer has the programs to read them.
+- **Drawing has red and black.** The red square changes between them. Hide is a solid box, because blurred text can be read again.
+- **The small picture:** to the right it is thrown away, in any other direction it's dragged into a window.
+- **While recording or sharing,** notifications are quiet and the bar shows a red square. A click on it stops a recording. A shared screen can only be stopped in the program that shows it.
+- **The overview has one empty workspace** at the end, so a window can be dragged to a new one.
+- **A window whose picture can't be shown** has its icon in the middle.
+- **Who asks for a password** isn't always known. Then the prompt says "A program wants to …".
+- **Who wants to see the screen** isn't told to the shell, so it says "A program" there too. More than three choices are in rows of three.

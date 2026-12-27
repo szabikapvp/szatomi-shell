@@ -39,3 +39,9 @@ singleton FontFiles FontFiles.qml
 singleton Defaults Defaults.qml
 singleton Autostart Autostart.qml
 singleton Storage Storage.qml
+singleton Capture Capture.qml
+singleton Recorder Recorder.qml
+singleton Spaces Spaces.qml
+singleton Clipboard Clipboard.qml
+singleton Passwords Passwords.qml
+singleton Sharing Sharing.qml

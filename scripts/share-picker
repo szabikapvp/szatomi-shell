@@ -1,0 +1,14 @@
+#!/bin/sh
+# Called by xdg-desktop-portal-hyprland when a program wants to see the screen. Lets the shell ask, and says what was
+# chosen the way the portal expects it. Without a running shell the portal's own window asks
+shell=$(dirname "$(dirname "$(readlink -f "$0")")")
+pipe=$(mktemp -u "$XDG_RUNTIME_DIR/szatomi-share.XXXXXX")
+mkfifo -m 600 "$pipe" || exit 1
+trap 'rm -f "$pipe"' EXIT
+case " $* " in *" --allow-token "*) remembers=true ;; *) remembers=false ;; esac
+if ! qs -p "${SZATOMI_SHELL:-$shell}" ipc call share ask "$pipe" "$XDPH_WINDOW_SHARING_LIST" $remembers > /dev/null 2>&1; then
+    hyprland-share-picker "$@"
+    exit
+fi
+answer=$(timeout 300 head -n 1 "$pipe")
+[ -n "$answer" ] && echo "$answer"
