@@ -1,0 +1,347 @@
+{
+  "note": "szatomi values, generated from tokens.json by build-tokens.mjs. Do not edit by hand.",
+  "light": {
+    "szatomi-black": "#0a0a0a",
+    "szatomi-white": "#ffffff",
+    "szatomi-paper": "#efeeea",
+    "szatomi-red": "#d71921",
+    "bg": "#efeeea",
+    "surface": "#ffffff",
+    "surface-side": "#e2e1db",
+    "surface-hover": "#f5f4f1",
+    "surface-active": "#ecebe6",
+    "control": "#e4e3dd",
+    "control-hover": "#dad9d2",
+    "control-active": "#cfcec6",
+    "inverse": "#0a0a0a",
+    "inverse-hover": "#2a2a29",
+    "inverse-active": "#40403e",
+    "on-inverse": "#ffffff",
+    "inverse-control": "#212120",
+    "inverse-control-hover": "#353534",
+    "inverse-muted": "#a19f9a",
+    "inverse-accent-text": "#ff4a50",
+    "float": "#dfded8",
+    "float-hover": "#cfcec6",
+    "float-active": "#c1c0b8",
+    "border": "#e4e3de",
+    "border-strong": "#c9c8c2",
+    "text": "#0a0a0a",
+    "muted": "#5f5e5a",
+    "faint": "#9a9892",
+    "accent": "#d71921",
+    "accent-hover": "#b3141b",
+    "accent-active": "#8e0f15",
+    "on-accent": "#ffffff",
+    "accent-text": "#d01820",
+    "accent-text-strong": "#b3141b",
+    "accent-text-hover": "#a81219",
+    "focus": "#0a0a0a",
+    "dim": "rgb(0 0 0 / 0.45)"
+  },
+  "dark": {
+    "szatomi-black": "#0a0a0a",
+    "szatomi-white": "#ffffff",
+    "szatomi-paper": "#efeeea",
+    "szatomi-red": "#d71921",
+    "bg": "#000000",
+    "surface": "#151514",
+    "surface-side": "#1f1f1e",
+    "surface-hover": "#1c1c1b",
+    "surface-active": "#212120",
+    "control": "#262625",
+    "control-hover": "#30302e",
+    "control-active": "#3b3b39",
+    "inverse": "#f3f2ee",
+    "inverse-hover": "#dad9d3",
+    "inverse-active": "#bfbeb7",
+    "on-inverse": "#0a0a0a",
+    "inverse-control": "#dedcd6",
+    "inverse-control-hover": "#cfcdc6",
+    "inverse-muted": "#5f5e5a",
+    "inverse-accent-text": "#b3141b",
+    "float": "#232322",
+    "float-hover": "#323231",
+    "float-active": "#41413f",
+    "border": "#2b2b2a",
+    "border-strong": "#4a4a47",
+    "text": "#f3f2ee",
+    "muted": "#a19f9a",
+    "faint": "#6f6d68",
+    "accent": "#d71921",
+    "accent-hover": "#b3141b",
+    "accent-active": "#8e0f15",
+    "on-accent": "#ffffff",
+    "accent-text": "#ff4a50",
+    "accent-text-strong": "#ff4a50",
+    "accent-text-hover": "#ff7075",
+    "focus": "#f3f2ee",
+    "dim": "rgb(0 0 0 / 0.45)"
+  },
+  "fonts": {
+    "sans": "Geist",
+    "mono": "Geist Mono"
+  },
+  "text": {
+    "display": {
+      "font": "Geist",
+      "size": 50,
+      "line": 53,
+      "weight": 500,
+      "spacingEm": -0.035
+    },
+    "h1": {
+      "font": "Geist",
+      "size": 34,
+      "line": 38,
+      "weight": 500,
+      "spacingEm": -0.03
+    },
+    "h2": {
+      "font": "Geist",
+      "size": 27,
+      "line": 32,
+      "weight": 500,
+      "spacingEm": -0.03
+    },
+    "h3": {
+      "font": "Geist",
+      "size": 16,
+      "line": 22,
+      "weight": 500,
+      "spacingEm": -0.01
+    },
+    "body": {
+      "font": "Geist",
+      "size": 16,
+      "line": 24,
+      "weight": 400,
+      "spacingEm": 0
+    },
+    "body-sm": {
+      "font": "Geist",
+      "size": 13,
+      "line": 18,
+      "weight": 400,
+      "spacingEm": 0
+    },
+    "label": {
+      "font": "Geist",
+      "size": 12,
+      "line": 16,
+      "weight": 400,
+      "spacingEm": 0
+    },
+    "action": {
+      "font": "Geist",
+      "size": 13,
+      "line": 18,
+      "weight": 500,
+      "spacingEm": 0
+    },
+    "mono": {
+      "font": "Geist Mono",
+      "size": 13,
+      "line": 18,
+      "weight": 400,
+      "spacingEm": 0
+    },
+    "mono-sm": {
+      "font": "Geist Mono",
+      "size": 12,
+      "line": 16,
+      "weight": 400,
+      "spacingEm": 0
+    },
+    "num-xl": {
+      "font": "Geist",
+      "size": 88,
+      "line": 80,
+      "weight": 500,
+      "spacingEm": -0.06
+    },
+    "num-lg": {
+      "font": "Geist",
+      "size": 66,
+      "line": 66,
+      "weight": 500,
+      "spacingEm": -0.05
+    },
+    "num": {
+      "font": "Geist",
+      "size": 44,
+      "line": 44,
+      "weight": 500,
+      "spacingEm": -0.05
+    }
+  },
+  "spacing": {
+    "space-1": 4,
+    "space-2": 8,
+    "space-3": 12,
+    "space-4": 16,
+    "space-5": 24,
+    "space-6": 32,
+    "space-7": 48,
+    "space-8": 64,
+    "pad-y-2xs": 2,
+    "pad-x-2xs": 4,
+    "pad-y-xs": 2,
+    "pad-x-xs": 6,
+    "pad-y-sm": 3,
+    "pad-x-sm": 8,
+    "pad-y-md": 6,
+    "pad-x-md": 12,
+    "pad-y-lg": 10,
+    "pad-x-lg": 16,
+    "pad-icon-sm": 6,
+    "pad-icon-md": 8,
+    "pad-icon-lg": 12
+  },
+  "radius": {
+    "radius-mark": 2,
+    "radius-xs": 4,
+    "radius-sm": 5,
+    "radius-md": 8,
+    "radius-row": 12,
+    "radius-lg": 16,
+    "radius-box": 20,
+    "radius-board": 32,
+    "radius-float": 12,
+    "radius-full": 9999,
+    "radius-window": 4
+  },
+  "size": {
+    "control-sm": 24,
+    "control-md": 30,
+    "control-lg": 44,
+    "control-main": 76,
+    "content-max": 960,
+    "row": 30,
+    "cell": 72,
+    "control-round": 48,
+    "bar": 38,
+    "side-list": 240,
+    "panel-ring": 6,
+    "window-gap": 2
+  },
+  "dots": {
+    "dot-xs": 3,
+    "dot-gap-xs": 1,
+    "dot-sm": 6,
+    "dot-gap-sm": 2,
+    "dot-row": 8,
+    "dot-md": 9,
+    "dot-gap-md": 3,
+    "dot-lg": 12,
+    "dot-gap-lg": 4,
+    "dot-off": 0.14
+  },
+  "shell": {
+    "dim-window-light": 0.22,
+    "dim-window-dark": 0.4
+  },
+  "time": {
+    "motion-color": 120,
+    "motion": 120,
+    "motion-close": 85,
+    "motion-panel": 180,
+    "motion-panel-close": 125,
+    "motion-bounce": 180,
+    "motion-throw": 300,
+    "motion-reduced": 150,
+    "time-hold": 800,
+    "time-tooltip": 500,
+    "time-loading": 300,
+    "time-popup": 1500,
+    "time-message": 6000
+  },
+  "curve": [
+    0,
+    0,
+    0.58,
+    1
+  ],
+  "springs": {
+    "motion": {
+      "ms": 120,
+      "response": 0.0943,
+      "damping": 1,
+      "stiffness": 4442.8,
+      "friction": 133.31
+    },
+    "motion-close": {
+      "ms": 85,
+      "response": 0.0668,
+      "damping": 1,
+      "stiffness": 8854.8,
+      "friction": 188.2
+    },
+    "motion-panel": {
+      "ms": 180,
+      "response": 0.1414,
+      "damping": 1,
+      "stiffness": 1974.6,
+      "friction": 88.87
+    },
+    "motion-panel-close": {
+      "ms": 125,
+      "response": 0.0982,
+      "damping": 1,
+      "stiffness": 4094.5,
+      "friction": 127.98
+    },
+    "motion-bounce": {
+      "ms": 180,
+      "response": 0.1414,
+      "damping": 0.72,
+      "stiffness": 1974.6,
+      "friction": 63.99
+    },
+    "motion-throw": {
+      "ms": 300,
+      "response": 0.2357,
+      "damping": 0.8,
+      "stiffness": 710.8,
+      "friction": 42.66
+    }
+  },
+  "terminal": {
+    "light": [
+      "#0a0a0a",
+      "#d01820",
+      "#0d7a3c",
+      "#8a6100",
+      "#0b61b8",
+      "#9333a8",
+      "#0a7480",
+      "#5f5e5a",
+      "#5f5e5a",
+      "#d71921",
+      "#0c7f41",
+      "#8f6500",
+      "#0f6acb",
+      "#a43cbb",
+      "#0b7a86",
+      "#0a0a0a"
+    ],
+    "dark": [
+      "#3b3b39",
+      "#ff4a50",
+      "#3ddc84",
+      "#ffd23f",
+      "#4aa8ff",
+      "#d98cff",
+      "#4fdfe6",
+      "#dad9d3",
+      "#8a8883",
+      "#ff7075",
+      "#6aeaa3",
+      "#ffe07a",
+      "#7ec2ff",
+      "#e6b3ff",
+      "#86ecf1",
+      "#f3f2ee"
+    ]
+  }
+}

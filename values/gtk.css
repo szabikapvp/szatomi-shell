@@ -1,0 +1,83 @@
+/* szatomi values, generated from tokens.json by build-tokens.mjs. Do not edit by hand.
+   Copy to ~/.config/gtk-4.0/gtk.css. Needs GTK 4.20 or newer for dark mode. */
+:root {
+  --document-font-family: "Geist";
+  --monospace-font-family: "Geist Mono";
+  --window-bg-color: #efeeea;
+  --window-fg-color: #0a0a0a;
+  --view-bg-color: #ffffff;
+  --view-fg-color: #0a0a0a;
+  --headerbar-bg-color: #efeeea;
+  --headerbar-fg-color: #0a0a0a;
+  --sidebar-bg-color: #efeeea;
+  --sidebar-fg-color: #0a0a0a;
+  --secondary-sidebar-bg-color: #efeeea;
+  --secondary-sidebar-fg-color: #0a0a0a;
+  --card-bg-color: #ffffff;
+  --card-fg-color: #0a0a0a;
+  --dialog-bg-color: #ffffff;
+  --dialog-fg-color: #0a0a0a;
+  --popover-bg-color: #dfded8;
+  --popover-fg-color: #0a0a0a;
+  --thumbnail-bg-color: #ffffff;
+  --thumbnail-fg-color: #0a0a0a;
+  --accent-bg-color: #0a0a0a;
+  --accent-fg-color: #ffffff;
+  --destructive-bg-color: #d71921;
+  --destructive-fg-color: #ffffff;
+  --error-bg-color: #d71921;
+  --error-fg-color: #ffffff;
+  --success-bg-color: #0a0a0a;
+  --success-fg-color: #ffffff;
+  --warning-bg-color: #0a0a0a;
+  --warning-fg-color: #ffffff;
+  --headerbar-backdrop-color: #efeeea;
+  --sidebar-backdrop-color: #efeeea;
+  --secondary-sidebar-backdrop-color: #efeeea;
+  --accent-color: #0a0a0a;
+  --destructive-color: #d01820;
+  --error-color: #d01820;
+  --success-color: #0a0a0a;
+  --warning-color: #0a0a0a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window-bg-color: #000000;
+    --window-fg-color: #f3f2ee;
+    --view-bg-color: #151514;
+    --view-fg-color: #f3f2ee;
+    --headerbar-bg-color: #000000;
+    --headerbar-fg-color: #f3f2ee;
+    --sidebar-bg-color: #000000;
+    --sidebar-fg-color: #f3f2ee;
+    --secondary-sidebar-bg-color: #000000;
+    --secondary-sidebar-fg-color: #f3f2ee;
+    --card-bg-color: #151514;
+    --card-fg-color: #f3f2ee;
+    --dialog-bg-color: #151514;
+    --dialog-fg-color: #f3f2ee;
+    --popover-bg-color: #232322;
+    --popover-fg-color: #f3f2ee;
+    --thumbnail-bg-color: #151514;
+    --thumbnail-fg-color: #f3f2ee;
+    --accent-bg-color: #f3f2ee;
+    --accent-fg-color: #0a0a0a;
+    --destructive-bg-color: #d71921;
+    --destructive-fg-color: #ffffff;
+    --error-bg-color: #d71921;
+    --error-fg-color: #ffffff;
+    --success-bg-color: #f3f2ee;
+    --success-fg-color: #0a0a0a;
+    --warning-bg-color: #f3f2ee;
+    --warning-fg-color: #0a0a0a;
+    --headerbar-backdrop-color: #000000;
+    --sidebar-backdrop-color: #000000;
+    --secondary-sidebar-backdrop-color: #000000;
+    --accent-color: #f3f2ee;
+    --destructive-color: #ff4a50;
+    --error-color: #ff4a50;
+    --success-color: #f3f2ee;
+    --warning-color: #f3f2ee;
+  }
+}
+window { font-family: "Geist"; }
