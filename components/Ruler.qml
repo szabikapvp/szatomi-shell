@@ -65,8 +65,11 @@ T.Control {
         }
     }
 
+    Dragging { active: area.pressed }
     MouseArea {
+        id: area
         anchors.fill: parent
+        cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         preventStealing: true
         property real rolled: 0
 

@@ -62,7 +62,7 @@ Prompt {
                     color: on ? Colors.inverse : hover.hovered ? Colors.surfaceHover : "transparent"
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: modelData.name
-                    HoverHandler { id: hover }
+                    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.at = tile.index; view.forceActiveFocus() } onDoubleTapped: { root.at = tile.index; root.allow() } }
 
                     ClippingRectangle {

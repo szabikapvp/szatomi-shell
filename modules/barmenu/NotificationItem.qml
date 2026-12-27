@@ -26,7 +26,8 @@ Item {
         onActiveChanged: if (!active && Math.abs(translation.x + centroid.velocity.x * 0.2) > Settings.px(120)) Notifications.dismiss(root.entry)
     }
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: Notifications.dismiss(root.entry) }
-    HoverHandler { id: hover }
+    HoverHandler { id: hover; cursorShape: Qt.OpenHandCursor }
+    Dragging { active: drag.active }
 
     Row {
         id: body

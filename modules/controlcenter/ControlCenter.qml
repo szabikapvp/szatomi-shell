@@ -173,6 +173,15 @@ PanelWindow {
         if (!action.stays) Panels.close("control")
     }
 
+    // Enter came before the first result did
+    property bool hurried: false
+    onSearchingChanged: hurried = false
+    Connections {
+        target: Launcher
+        function onQueryChanged() { root.hurried = false }
+        function onResultsChanged() { if (root.hurried) Qt.callLater(() => { if (root.hurried) { root.hurried = false; root.act(Launcher.results[0], 0) } }) }
+    }
+
     function pressed(event) {
         const ctrl = event.modifiers & Qt.ControlModifier
         const chosen = list.results[list.marked]
@@ -192,7 +201,8 @@ PanelWindow {
         if (event.key == Qt.Key_Escape) board.arranging ? board.arranging = false : back()
         else if (event.key == Qt.Key_Return || event.key == Qt.Key_Enter) {
             if (view == "answer" && field.text.trim() != "") { const text = field.text; field.text = ""; Assistant.ask(text) }
-            else if (ctrl) act(chosen, which("Ctrl Enter"))
+            else if (ctrl && !(searching && Launcher.old)) act(chosen, which("Ctrl Enter"))
+            else if (searching && Launcher.old) hurried = true
             else if (searching || view == "answer" || suggestions.visible) act(chosen, 0)
         }
         else if (event.key == Qt.Key_Down) {
@@ -242,6 +252,7 @@ PanelWindow {
                 id: hand
                 anchors.fill: parent
                 enabled: !board.arranging
+                cursorShape: enabled ? Qt.OpenHandCursor : Qt.ArrowCursor
                 property point start
                 property point origin
                 property var trail: []
@@ -361,10 +372,11 @@ PanelWindow {
                         visible: (root.searching || root.view == "answer") && found.results.length > 0
                         width: parent.width
                         results: root.searching || root.view == "answer" ? root.rows : []
-                        onPicked: index => root.act(found.results[index], 0)
+                        settling: root.searching && Launcher.searching
+                        onPicked: index => { if (!(root.searching && Launcher.old)) root.act(found.results[index], 0) }
                     }
 
-                    StyledText { visible: root.searching && Launcher.results.length == 0; leftPadding: Settings.space4; bottomPadding: Settings.space1; quiet: true; tone: Colors.ground; text: "Nothing found." }
+                    StyledText { visible: root.searching && Launcher.nothing; leftPadding: Settings.space4; bottomPadding: Settings.space1; quiet: true; tone: Colors.ground; text: "Nothing found." }
 
                     KeyLine {
                         visible: actions.length > 0 && (root.searching || root.view == "answer")

@@ -21,6 +21,9 @@ T.ScrollBar {
     onPositionChanged: { recent = true; idle.restart() }
     Timer { id: idle; interval: 800; onTriggered: root.recent = false }
 
+    HoverHandler { cursorShape: root.wide ? Qt.OpenHandCursor : Qt.ArrowCursor }
+    Dragging { active: root.pressed }
+
     contentItem: Item {
         visible: root.recent || root.wide
         Rectangle {

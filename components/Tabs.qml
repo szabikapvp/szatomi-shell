@@ -57,7 +57,7 @@ T.Control {
                         StyledText { kind: "action"; text: tab.modelData.text; color: tab.on ? root.tone.textOnSelected : area.containsMouse ? root.tone.text : root.tone.muted }
                         StyledText { visible: (tab.modelData.count ?? 0) > 0; text: tab.modelData.count ?? ""; color: tab.on ? root.tone.mutedOnSelected : root.tone.muted }
                     }
-                    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: root.picked(tab.modelData.value) }
+                    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(tab.modelData.value) }
                     FocusRing { shown: root.visualFocus && tab.on; tone: root.tone }
                 }
             }

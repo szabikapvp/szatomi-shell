@@ -44,6 +44,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 kind: "action"
                 text: Qt.locale("en_US").toString(root.first, root.first.getFullYear() == Clock.now.getFullYear() ? "MMMM" : "MMMM yyyy")
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: root.go(0) }
             }
             Row {

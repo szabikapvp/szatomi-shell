@@ -111,6 +111,7 @@ PanelWindow {
                         width: word.width
                         height: parent.height
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         onEntered: root.choose(one.index)
                         onPressed: { root.choose(one.index); if (one.modelData.held) root.holding = true }
                         onReleased: root.holding = false

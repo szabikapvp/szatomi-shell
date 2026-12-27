@@ -133,6 +133,7 @@ PanelWindow {
                         color: on ? Colors.inverse : "transparent"
                         StyledText { id: number; anchors.centerIn: parent; kind: "label"; color: parent.on ? Colors.textOnInverse : Colors.muted; text: one.modelData }
                     }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { finder.text = ""; if (root.shown == one.modelData) root.go(one.modelData); else { root.shown = one.modelData; root.at = 0 } } }
                 }
             }
@@ -197,6 +198,7 @@ PanelWindow {
                         property point start
                         anchors.fill: parent
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         onEntered: if (!root.held) root.at = window.index
                         onPressed: mouse => start = Qt.point(mouse.x, mouse.y)
@@ -224,6 +226,7 @@ PanelWindow {
             StyledText { visible: root.places.length == 0; anchors.centerIn: parent; quiet: true; tone: Colors.ground; text: root.search != "" ? "Nothing found." : "No windows here." }
         }
 
+        Dragging { active: root.held != null }
         // Follows the hand, small enough to see where it goes
         ScreencopyView {
             visible: root.held != null

@@ -80,6 +80,7 @@ T.Control {
                     id: area
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: root.enabled && !option.on ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: if (!option.on) root.picked(option.modelData.value)
                 }
             }

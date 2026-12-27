@@ -21,16 +21,29 @@ Singleton {
     property var files: []
     property string filesFor: ""
 
-    readonly property var results: words == "" ? [] : find(words)
+    // Files are still being looked for, so more can come
+    function wantsFiles() { return words.length >= 2 && Settings.launcherFiles && !words.startsWith(">") }
+    // A function, because while `found` changes the properties beside it may still be the old ones
+    function looking() { return wantsFiles() && filesFor != words }
+    readonly property bool searching: looking()
 
-    onQueryChanged: { if (words.length >= 2 && Settings.launcherFiles && !words.startsWith(">")) typing.restart(); else { typing.stop(); files = [] } }
+    readonly property var found: words == "" ? [] : find(words)
+    // Nothing yet: what was there stays until it's sure, but Enter doesn't press it anymore
+    readonly property bool old: searching && found.length == 0
+    property var results: []
+    property bool nothing: false
+    function settle() { if (looking() && found.length == 0) return; results = found; nothing = words != "" && found.length == 0 }
+    onFoundChanged: settle()
+    onOldChanged: settle()
+
+    onQueryChanged: { if (wantsFiles()) typing.restart(); else { typing.stop(); files = []; filesFor = "" } }
     // Files take a moment, so they come when you stop typing
     Timer { id: typing; interval: 90; onTriggered: { finder.running = false; finder.words = root.words; finder.running = true } }
     Process {
         id: finder
         property string words: ""
         command: ["sh", decodeURIComponent(Qt.resolvedUrl("launcher/files.sh").toString().replace(/^file:\/\//, "")), Quickshell.env("HOME"), words]
-        stdout: StdioCollector { onStreamFinished: if (finder.words == root.words) root.files = text.split("\n").filter(line => line != "") }
+        stdout: StdioCollector { onStreamFinished: if (finder.words == root.words) { root.files = text.split("\n").filter(line => line != ""); root.filesFor = root.words } }
     }
 
     function copy(text) {
@@ -107,13 +120,13 @@ Singleton {
         const projects = Projects.list.filter(project => plain(project.name).includes(typed)).map(project => ({ order: near(project.name) + 3, result: projectResult(project) }))
         const runs = lower.length > 1 ? commands.search(lower).map(entry => ({ order: near(entry.words) + 4, result: commandResult(entry) })) : []
         const known = projects.map(project => project.result.key.slice(8) + "/")
-        const paths = files.filter(path => !known.includes(Quickshell.env("HOME") + "/" + path)).map((path, i) => ({ order: Math.max(10, near(path.replace(/\/$/, "").split("/").pop())) + 6 + i / 100, result: pathResult(path) }))
+        const paths = files.filter(path => plain(path.replace(/\/$/, "").split("/").pop()).includes(typed) && !known.includes(Quickshell.env("HOME") + "/" + path)).map((path, i) => ({ order: Math.max(10, near(path.replace(/\/$/, "").split("/").pop())) + 6 + i / 100, result: pathResult(path) }))
 
         // The order stays when two are equal, so what is launched most stays ahead
         const list = apps.slice(0, 12).concat(settings.slice(0, 4), projects.slice(0, 4), runs.slice(0, 4), paths)
             .map((one, i) => Object.assign(one, { i: i })).sort((a, b) => a.order - b.order || a.i - b.i).map(one => one.result)
         found.push(...list)
-        if (Settings.assistant && found.length == 0 && text.length > 2) found.push(askResult(text))
+        if (Settings.assistant && found.length == 0 && !looking() && text.length > 2) found.push(askResult(text))
         return found
     }
 

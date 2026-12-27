@@ -56,7 +56,7 @@ Item {
             Rectangle { anchors.fill: parent; radius: Settings.radiusSm; color: cell.index == root.at ? Colors.plain.control : "transparent" }
             // Not StyledText: the sign comes from the emoji font
             Text { anchors.centerIn: parent; text: cell.modelData[0]; color: Colors.text; font.pixelSize: Math.round(18 * Settings.textFactor); textFormat: Text.PlainText }
-            MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: root.at = cell.index; onClicked: root.picked(cell.modelData) }
+            MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: root.at = cell.index; onClicked: root.picked(cell.modelData) }
         }
     }
     StyledText { id: name; y: parent.height - height; x: Settings.space1; width: parent.width - x * 2; elide: Text.ElideRight; kind: "label"; quiet: true; text: root.shown[root.at]?.[1] ?? (root.active ? "Nothing found." : "") }

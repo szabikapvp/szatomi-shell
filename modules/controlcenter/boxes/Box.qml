@@ -16,6 +16,7 @@ Pressable {
     property var ground: on ? Colors.black : Colors.plain
     // A box that only shows something and has no page doesn't react
     property bool acts: true
+    pointer: acts ? Qt.PointingHandCursor : Qt.ArrowCursor
 
     signal pageRequested(string page)
     // Something was opened that takes the place of the panel

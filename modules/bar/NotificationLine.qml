@@ -35,7 +35,8 @@ Item {
     // Thrown away, it flies on with the speed of the hand
     Spring { id: flight; kind: "toss"; onSettled: if (to != 0 && root.entry) Notifications.dismiss(root.entry) }
 
-    HoverHandler { id: hover }
+    HoverHandler { id: hover; cursorShape: root.phase == "reply" ? Qt.ArrowCursor : Qt.PointingHandCursor }
+    Dragging { active: drag.active }
 
     DragHandler {
         id: drag

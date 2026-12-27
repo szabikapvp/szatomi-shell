@@ -287,6 +287,20 @@ Item {
         anchors.fill: parent
         z: 10
 
+        Dragging { active: root.lifted != "" }
+        Dragging { active: root.sizing != ""; shape: Qt.SizeFDiagCursor }
+        // Otherwise the boxes say it themselves
+        Item {
+            anchors.fill: parent
+            visible: root.arranging
+            HoverHandler {
+                readonly property point at: point.position
+                readonly property bool aside: root.overShelf(at.x, at.y)
+                readonly property var box: aside ? null : root.boxAt(at.x, at.y)
+                cursorShape: aside ? Qt.PointingHandCursor : !box ? Qt.ArrowCursor : root.onCorner(box, at.x, at.y) ? Qt.SizeFDiagCursor : Qt.OpenHandCursor
+            }
+        }
+
         PointHandler {
             id: touch
             acceptedButtons: Qt.LeftButton

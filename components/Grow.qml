@@ -97,5 +97,6 @@ Item {
 
         // Clicks on the panel stay in it
         MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons }
+        Dragging { active: root.held }
     }
 }

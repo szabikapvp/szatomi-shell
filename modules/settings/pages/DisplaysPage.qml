@@ -94,13 +94,14 @@ Page {
                     text: tile.config ? String(tile.turned ? tile.config.width : tile.config.height) : ""
                 }
 
+                Dragging { active: tile.dragging }
                 MouseArea {
                     id: area
                     property point start
                     anchors.fill: parent
                     enabled: root.several
                     preventStealing: true
-                    cursorShape: tile.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    cursorShape: Qt.OpenHandCursor
                     onPressed: mouse => { root.chosen = tile.modelData; start = mapToItem(plan, mouse.x, mouse.y) }
                     onPositionChanged: mouse => {
                         if (!pressed) return

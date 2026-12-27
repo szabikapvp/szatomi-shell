@@ -16,6 +16,9 @@ T.AbstractButton {
     property var tipKeys: []
     readonly property bool lit: enabled && (hovered || visualFocus)
 
+    // The pointer over it
+    property int pointer: Qt.PointingHandCursor
+
     signal rightClicked(real x, real y)
     signal middleClicked()
 
@@ -46,6 +49,7 @@ T.AbstractButton {
         onTapped: root.middleClicked()
     }
 
+    HoverHandler { cursorShape: root.enabled ? root.pointer : Qt.ArrowCursor }
     FocusRing {}
     Tooltip { text: root.tip; keys: root.tipKeys }
 }

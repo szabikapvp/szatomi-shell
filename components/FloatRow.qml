@@ -56,6 +56,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: root.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onEntered: root.entered()
         onClicked: if (root.usable) root.clicked()
     }

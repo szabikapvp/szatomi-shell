@@ -86,7 +86,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            cursorShape: root.drawn ? Qt.CrossCursor : Qt.ArrowCursor
+            cursorShape: root.drawn ? Qt.CrossCursor : Qt.PointingHandCursor
             onPressed: mouse => {
                 if (mouse.button == Qt.RightButton) { Capture.cancel(); return }
                 root.start = Qt.point(mouse.x, mouse.y)
@@ -143,7 +143,7 @@ PanelWindow {
             color: Colors.surface
             opacity: root.dragging ? 0.999 : 1
 
-            MouseArea { anchors.fill: parent }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.ArrowCursor }
             Row {
                 id: row
                 anchors.centerIn: parent

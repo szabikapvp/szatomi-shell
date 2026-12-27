@@ -29,7 +29,14 @@ Rectangle {
         else if (row.y + row.height > view.contentY + view.height) view.contentY = row.y + row.height - view.height
     }
 
-    implicitHeight: Math.min(list.height, Settings.row * 7.5) + Settings.space1 * 2
+    // More may still come, so it doesn't get shorter until it's sure
+    property bool settling: false
+    readonly property real needed: Math.min(list.height, Settings.row * 7.5) + Settings.space1 * 2
+    property real held: 0
+    onNeededChanged: if (!settling) held = needed
+    onSettlingChanged: held = settling ? implicitHeight : needed
+
+    implicitHeight: settling ? Math.max(needed, held) : needed
     radius: Settings.radiusBox
     color: Colors.surface
 

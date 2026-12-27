@@ -174,6 +174,7 @@ FocusScope {
                 onAtChanged: if (active && list.from >= 0) list.to = Math.max(0, Math.min(root.songs.length - 1, Math.round(row.index + at / row.height)))
             }
 
+            Dragging { active: drag.active }
             ListRow {
                 id: line
                 width: parent.width

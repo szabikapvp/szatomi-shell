@@ -95,7 +95,7 @@ PanelWindow {
                         IconImage { required property string modelData; implicitSize: Settings.px(16); source: modelData }
                     }
                 }
-                MouseArea { anchors.fill: parent; onClicked: { root.at = one.index; root.go() } }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.at = one.index; root.go() } }
             }
         }
     }

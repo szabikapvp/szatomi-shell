@@ -81,10 +81,13 @@ T.Control {
         }
     }
 
+    // Only there to be dragged, a click does nothing
+    Dragging { active: area.pressed }
     MouseArea {
         id: area
         anchors.fill: parent
         enabled: root.usable
+        cursorShape: root.usable && root.enabled ? Qt.OpenHandCursor : Qt.ArrowCursor
         preventStealing: true
         property real rolled: 0
         // Moves with the hand from where the value was, so touching it never makes the volume jump

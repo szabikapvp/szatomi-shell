@@ -1,5 +1,6 @@
 import QtQuick
 
+import qs.components
 import qs.config
 import qs.services
 
@@ -58,7 +59,9 @@ Item {
         color: Colors.accent
     }
 
+    Dragging { active: root.held >= 0 }
     MouseArea {
+        cursorShape: Music.seekable ? Qt.PointingHandCursor : Qt.ArrowCursor
         anchors.fill: parent
         enabled: Music.seekable
         preventStealing: true

@@ -19,8 +19,15 @@ PopupWindow {
 
     signal dismissed()
 
-    anchor.item: target
-    anchor.rect: Qt.rect(at.x, at.y, 1, 1)
+    // Counted from the middle of the target, which stays where it is while it's pressed and a little smaller
+    function place() {
+        const middle = target.mapToItem(null, target.width / 2, target.height / 2)
+        anchor.rect = Qt.rect(Math.round(middle.x - target.width / 2 + at.x), Math.round(middle.y - target.height / 2 + at.y), 1, 1)
+    }
+    onAtChanged: place()
+
+    anchor.window: target.QsWindow.window
+    anchor.onAnchoring: place()
     anchor.edges: Edges.Top | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
     anchor.adjustment: PopupAdjustment.Slide

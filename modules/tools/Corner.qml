@@ -70,6 +70,8 @@ PanelWindow {
             Drag.hotSpot: Qt.point(width / 2, height / 2)
             Drag.onDragFinished: action => { Drag.active = false; if (action != Qt.IgnoreAction) root.leave() }
 
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            Dragging { active: drag.active }
             TapHandler { onTapped: { Capture.draw(root.shown.file); root.leave() } }
             // To the right it follows the hand and can be thrown away. Any other way it is dragged into a window
             DragHandler {

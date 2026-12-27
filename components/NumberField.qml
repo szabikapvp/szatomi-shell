@@ -129,6 +129,7 @@ Item {
         text: root.unit
     }
 
+    Dragging { active: area.pressed && area.dragged; shape: Qt.SizeHorCursor }
     MouseArea {
         id: area
         anchors.fill: parent
