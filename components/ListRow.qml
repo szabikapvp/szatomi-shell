@@ -13,6 +13,8 @@ Pressable {
     property string side: ""
     property bool on: false
     property bool danger: false
+    // Something else than an icon in front
+    property alias lead: front.data
     default property alias end: trail.data
     readonly property color ink: !enabled ? tone.faint : on ? tone.textOnSelected : danger ? tone.errorText : tone.text
 
@@ -31,8 +33,9 @@ Pressable {
 
     contentItem: Item {
         Icon { id: icon; visible: root.glyph != ""; anchors.verticalCenter: parent.verticalCenter; name: root.glyph; filled: root.on; color: root.ink }
+        Row { id: front; anchors.verticalCenter: parent.verticalCenter }
         Column {
-            x: icon.visible ? icon.width + Settings.space2 : 0
+            x: icon.visible ? icon.width + Settings.space2 : front.width > 0 ? front.width + Settings.space3 : 0
             width: trail.x - x - (trail.width > 0 ? Settings.space2 : 0)
             anchors.verticalCenter: parent.verticalCenter
             StyledText { width: parent.width; elide: Text.ElideRight; text: root.text; color: root.ink }

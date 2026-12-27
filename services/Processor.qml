@@ -1,79 +1,56 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import Quickshell.Io
-import QtQuick
 
 import qs.config
 
+// How busy and how warm the processor is, read from the kernel every two seconds
 Singleton {
+    id: root
 
     property int usage: 0
     property int temp: 0
     readonly property bool hot: temp >= Settings.processorHot
+    // The last minutes, oldest first
+    property var history: []
 
-    // Recent temperatures, oldest first, one per update
-    property var tempHistory: []
-    readonly property int historyLength: 60
+    property real idle: 0
+    property real total: 0
 
-    property var lastCpuIdle: 0
-    property var lastCpuTotal: 0
-
-    Process {
-        id: usageProc
-        command: ["sh", "-c", "head -1 /proc/stat"]
-        stdout: SplitParser {
-            onRead: data => {
-                if (!data) return
-                const parts = data.trim().split(/\s+/)
-                const user = parseInt(parts[1]) || 0
-                const nice = parseInt(parts[2]) || 0
-                const system = parseInt(parts[3]) || 0
-                const idle = parseInt(parts[4]) || 0
-                const iowait = parseInt(parts[5]) || 0
-                const irq = parseInt(parts[6]) || 0
-                const softirq = parseInt(parts[7]) || 0
-
-                const total = user + nice + system + idle + iowait + irq + softirq
-                const idleTime = idle + iowait
-
-                if (lastCpuTotal > 0) {
-                    const totalDiff = total - lastCpuTotal
-                    const idleDiff = idleTime - lastCpuIdle
-                    if (totalDiff > 0) {
-                        usage = Math.round(100 * (totalDiff - idleDiff) / totalDiff)
-                    }
-                }
-                lastCpuTotal = total
-                lastCpuIdle = idleTime
+    FileView {
+        id: stat
+        path: "/proc/stat"
+        onLoaded: {
+            const parts = text().split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number)
+            const all = parts.reduce((sum, part) => sum + part, 0)
+            const rest = parts[3] + parts[4]
+            if (root.total > 0 && all > root.total) {
+                root.usage = Math.round(100 * (1 - (rest - root.idle) / (all - root.total)))
+                root.history = root.history.concat([root.usage]).slice(-60)
             }
+            root.total = all
+            root.idle = rest
         }
-        Component.onCompleted: running = true
     }
 
+    // The first temperature of the processor's own sensor: the whole chip on Intel (coretemp) and AMD (k10temp, zenpower)
     Process {
-        id: tempProc
-        // temp1 of the CPU's own sensor: the package on Intel (coretemp), Tctl on AMD (k10temp, zenpower)
-        command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do case $(cat $h/name) in coretemp|k10temp|zenpower|cpu_thermal) cat $h/temp1_input; exit;; esac; done"]
-        stdout: SplitParser {
-            onRead: data => {
-                // Millidegrees
-                const value = Math.round(parseInt(data) / 1000)
-                if (isNaN(value)) return
-                temp = value
-                tempHistory = tempHistory.concat([value]).slice(-historyLength)
-            }
-        }
-        Component.onCompleted: running = true
+        running: true
+        command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do case $(cat $h/name) in coretemp|k10temp|zenpower|cpu_thermal) echo $h/temp1_input; exit;; esac; done"]
+        stdout: SplitParser { onRead: path => sensor.path = path }
+    }
+    FileView {
+        id: sensor
+        printErrors: false
+        onLoaded: root.temp = Math.round(parseInt(text()) / 1000) || 0
     }
 
     Timer {
         interval: 2000
         running: true
         repeat: true
-        onTriggered: {
-            usageProc.running = true
-            tempProc.running = true
-        }
+        onTriggered: { stat.reload(); if (sensor.path != "") sensor.reload() }
     }
 }

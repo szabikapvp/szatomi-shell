@@ -25,6 +25,32 @@ const shortcut = (key, value, icon, label, description) =>
 const sound = (key, label) =>
     ({ key: "sound" + key, value: true, page: "notifications", group: "Sounds", label: label, type: "bool", needs: "sounds" })
 
+// The pages of the settings, in their order. `part` leaves a little space between looks, hardware and system
+var pages = [
+    { id: "theme", name: "Theme", icon: "color", words: ["dark", "light", "accent", "size", "scale", "corners", "appearance"] },
+    { id: "wallpaper", name: "Wallpaper", icon: "image", words: ["background", "picture"] },
+    { id: "fonts", name: "Fonts", icon: "text-font", words: ["install font"] },
+    { id: "displays", name: "Displays", icon: "desktop", words: ["monitor", "screen", "resolution"] },
+    { id: "bar", name: "Bar", icon: "panel-bottom", words: ["status icons"] },
+    { id: "controlcenter", name: "Control center", icon: "board", words: ["boxes", "servers"] },
+    { id: "launcher", name: "Launcher", icon: "search", words: ["search", "assistant", "projects"] },
+    { id: "animations", name: "Animations", icon: "play-circle", words: ["motion", "speed", "less movement"] },
+    { id: "notifications", name: "Notifications", icon: "alert", words: ["do not disturb", "sounds"] },
+    { id: "lock", name: "Lock and login", icon: "lock-closed", words: ["screensaver", "idle", "password"] },
+    { id: "network", name: "Wi-Fi", icon: "wifi-1", words: ["network", "internet", "cable"], part: 1 },
+    { id: "bluetooth", name: "Bluetooth", icon: "bluetooth", words: ["headphones", "devices"], part: 1 },
+    { id: "audio", name: "Audio", icon: "speaker-2", words: ["sound", "volume", "microphone", "output"], part: 1 },
+    { id: "input", name: "Input", icon: "keyboard", words: ["mouse", "touchpad", "layout", "pointer"], part: 1 },
+    { id: "shortcuts", name: "Shortcuts", icon: "keyboard-shift", words: ["keys", "keyboard"], part: 1 },
+    { id: "power", name: "Battery and power", icon: "battery-5", words: ["sleep", "performance", "energy"], part: 1 },
+    { id: "storage", name: "Storage", icon: "hard-drive", words: ["disk", "space"], part: 1 },
+    { id: "defaults", name: "Default apps", icon: "apps", words: ["browser", "open with"], part: 2 },
+    { id: "autostart", name: "Apps that start by themselves", icon: "rocket", words: ["autostart", "startup"], part: 2 },
+    { id: "datetime", name: "Date and time", icon: "clock", words: ["calendar", "week", "format"], part: 2 },
+    { id: "updates", name: "Updates", icon: "arrow-sync", words: ["version", "upgrade"], part: 2 },
+    { id: "about", name: "About", icon: "info", words: ["computer", "system", "version"], part: 2 }
+]
+
 var entries = [
     // THEME
     { key: "dark", value: true, page: "theme", group: "Colors", label: "Mode", type: "choice", options: pick({ value: false, text: "Light" }, { value: true, text: "Dark" }) },

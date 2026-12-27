@@ -82,6 +82,21 @@ Singleton {
         }
     }
 
+    // The keys that move windows move the control center while it's open. They stay Hyprland's, which asks a variable
+    readonly property bool controlOpen: Panels.open == "control"
+    onControlOpenChanged: tellControl()
+    function tellControl() { Quickshell.execDetached(["hyprctl", "eval", `szatomi_control = ${controlOpen}`]) }
+
+    Variants {
+        model: [["left", -1, 0], ["right", 1, 0], ["up", 0, -1], ["down", 0, 1]]
+        GlobalShortcut {
+            required property var modelData
+            appid: "quickshell"
+            name: "control" + modelData[0]
+            onPressed: Panels.move(modelData[1], modelData[2])
+        }
+    }
+
     Connections {
         target: Hyprland
 
@@ -115,7 +130,7 @@ Singleton {
         }
     }
 
-    Component.onCompleted: readBinds()
+    Component.onCompleted: { readBinds(); tellControl() }
 
     function readBinds() {
         bindsReader.running = true

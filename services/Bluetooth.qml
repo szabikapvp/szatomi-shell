@@ -85,6 +85,7 @@ Singleton {
 
     // Unpaired devices get paired and trusted first, the connect follows once pairing succeeds
     function connectDevice(device): void {
+        Habits.note("device:" + device.address)
         failedAddress = ""
 
         if (!device.paired) {

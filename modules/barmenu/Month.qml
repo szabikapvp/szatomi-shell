@@ -8,6 +8,10 @@ import qs.services
 Item {
     id: root
 
+    // On the board: no arrows, and the days fill the height there is
+    property bool small: false
+    property real tall: 0
+
     property date first: new Date(Clock.now.getFullYear(), Clock.now.getMonth(), 1)
     readonly property bool present: first.getMonth() == Clock.now.getMonth() && first.getFullYear() == Clock.now.getFullYear()
     readonly property int before: (first.getDay() - Settings.firstWeekday + 7) % 7
@@ -35,7 +39,7 @@ Item {
 
         Item {
             width: parent.width
-            height: Settings.control
+            height: root.tall > 0 ? Settings.line("action") : Settings.control
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 kind: "action"
@@ -43,6 +47,7 @@ Item {
                 TapHandler { onTapped: root.go(0) }
             }
             Row {
+                visible: root.tall == 0
                 anchors.right: parent.right
                 Button { kind: "quiet"; glyph: "chevron-left"; tip: "Last month"; onClicked: root.go(-1) }
                 Button { kind: "quiet"; glyph: "chevron-right"; tip: "Next month"; onClicked: root.go(1) }
@@ -62,10 +67,10 @@ Item {
                     readonly property bool inside: day.getMonth() == root.first.getMonth()
                     readonly property bool today: !heading && day.toDateString() == Clock.now.toDateString()
                     width: Math.floor(root.width / 7)
-                    height: Settings.line("bodySm") + Settings.space2
+                    height: root.tall > 0 ? Math.floor((root.tall - Settings.line("action") - Settings.space1) / (root.weeks + 1)) : Settings.line("bodySm") + Settings.space2
                     StyledText {
                         anchors.centerIn: parent
-                        kind: cell.heading ? "label" : cell.today ? "action" : "bodySm"
+                        kind: cell.heading || root.small ? "label" : cell.today ? "action" : "bodySm"
                         text: cell.heading ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][(cell.index + Settings.firstWeekday) % 7] : cell.day.getDate()
                         color: cell.heading ? Colors.muted : cell.today ? Colors.plain.accentText : cell.inside ? Colors.text : Colors.faint
                     }

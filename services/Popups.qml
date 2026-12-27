@@ -48,7 +48,7 @@ Singleton {
     onSinkChanged: { settled = false; resettle.restart() }
     Timer { id: resettle; interval: 1000; onTriggered: root.settled = true }
 
-    onVolumeTextChanged: if (settled && Panels.open != "volume") show(Audio.icon, volumeText, Audio.isMuted ? 0 : Audio.level / 100)
+    onVolumeTextChanged: if (settled && !["volume", "control"].includes(Panels.open)) show(Audio.icon, volumeText, Audio.isMuted ? 0 : Audio.level / 100)
 
     Connections {
         target: Audio
@@ -57,7 +57,7 @@ Singleton {
 
     Connections {
         target: Brightness
-        function onLevelChanged() { if (root.settled) root.show("weather-sunny", Brightness.level + "%", Brightness.level / 100) }
+        function onLevelChanged() { if (root.settled && Panels.open != "control") root.show("weather-sunny", Brightness.level + "%", Brightness.level / 100) }
     }
 
     Connections {

@@ -1,11 +1,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 import qs.services
 // Lets the test scripts look at values and change made-up ones: qs ipc call test read "Audio.level"
 IpcHandler {
     target: "test"
-    readonly property var all: ({ Audio, Battery, Notifications, Panels, Popups, Playing, Timers, Network, Keyboard, Bluetooth, Music, Fullscreen, Displays, Shortcuts })
+    readonly property var all: ({ Audio, Battery, Notifications, Panels, Popups, Playing, Timers, Network, Keyboard, Bluetooth, Music, Fullscreen, Displays, Shortcuts, Processor, Memory, Gpu, Disk, Launcher, Assistant, Projects, Habits, Servers, Notes, Brightness, Settings })
     function read(path: string): string { return String(new Function("s", "return s." + path)(all)) }
     function run(code: string): void { new Function("s", code)(all) }
 }

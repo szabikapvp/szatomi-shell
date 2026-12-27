@@ -46,7 +46,8 @@ Singleton {
 
     // The loudness of the last moments, 0 to 1, newest last. Only measured while something shows it
     property int watchers: 0
-    property var levels: [0, 0, 0, 0, 0]
+    readonly property var silence: Array(48).fill(0)
+    property var levels: silence
 
     PwNodePeakMonitor {
         id: monitor
@@ -60,6 +61,6 @@ Singleton {
         running: monitor.enabled
         // Loudness is heard in steps, so the square root is closer to it than the peak
         onTriggered: root.levels = root.levels.slice(1).concat([Math.min(1, Math.sqrt(monitor.peak) * 1.1)])
-        onRunningChanged: if (!running) root.levels = [0, 0, 0, 0, 0]
+        onRunningChanged: if (!running) root.levels = root.silence
     }
 }

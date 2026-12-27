@@ -11,6 +11,12 @@ Singleton {
     property string open: ""
     property string display: ""
 
+    // Asks for the settings window at a page, or at the last one with ""
+    signal settings(string page)
+    // The keyboard moves the control center to its next place, or starts rearranging its boxes
+    signal move(int dx, int dy)
+    signal rearrange()
+
     function show(name, screen) { display = screen; open = name }
     function close(name) { if (name === undefined || open == name) open = "" }
     function toggle(name, screen) { open == name && display == screen ? close() : show(name, screen) }

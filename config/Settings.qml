@@ -109,7 +109,8 @@ QtObject {
     readonly property int iconSizeTitle: Math.round(18 * textFactor)
     readonly property int iconSizeAlone: px(24)
 
-    readonly property int cell: px(Szatomi.cell)
+    // The text inside needs more room when it is larger, about half as much
+    readonly property int cell: px(Szatomi.cell * (1 + (textScale - 100) / 200))
     readonly property int bar: Math.max(px(Szatomi.bar), control + px(8))
     // A floating bar stands as far from the edge as windows do from each other, times two
     readonly property int barGap: barFloating ? space1 : 0
@@ -215,6 +216,7 @@ QtObject {
     readonly property int batteryLow: 15
     readonly property int batteryCritical: 5
     readonly property int processorHot: 85
+    readonly property int graphicsHot: 95
     readonly property int statusInterval: 2000
 
     // DISPLAYS

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 import qs.config
 
@@ -49,6 +50,11 @@ Singleton {
         return DesktopEntries.heuristicLookup(key)
             ?? DesktopEntries.applications.values.find(entry => entry.id.toLowerCase().startsWith(key.toLowerCase()))
             ?? null
+    }
+
+    function isOpen(id) {
+        const name = id.toLowerCase().split(".").pop()
+        return ToplevelManager.toplevels.values.some(window => window.appId.toLowerCase() == id.toLowerCase() || window.appId.toLowerCase().split(".").pop() == name)
     }
 
     function count(id) {

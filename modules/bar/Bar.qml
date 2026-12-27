@@ -78,7 +78,7 @@ PanelWindow {
             Pressable {
                 id: control
                 focusPolicy: Qt.NoFocus
-                tip: "Control center"
+                tip: Panels.isOpen("control", bar.display) ? "" : "Control center"
                 tipKeys: Shortcuts.keys(Settings.value("shortcutControlCenter"))
                 width: Settings.px(30)
                 height: Settings.control

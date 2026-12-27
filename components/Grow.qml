@@ -35,7 +35,29 @@ Item {
         epsilon: 0.002
     }
 
-    component Side: Spring { kind: root.bounces ? "bounce" : "panel"; instant: Settings.still || part.value == 0 }
+    // While a hand holds it, it follows the hand. Let go, it flies to its goal with the hand's speed
+    property bool held: false
+    property string landing: ""
+    readonly property point at: Qt.point(left.value, up.value)
+
+    function carry(x, y) {
+        held = true
+        left.stop(); up.stop()
+        left.value = x; up.value = y
+    }
+
+    function release(speedX, speedY, thrown) {
+        held = false
+        landing = thrown ? "toss" : "panel"
+        left.velocity = thrown ? speedX : 0; up.velocity = thrown ? speedY : 0
+        left.animate(); up.animate()
+    }
+
+    component Side: Spring {
+        kind: root.landing || (root.bounces ? "bounce" : "panel")
+        instant: Settings.still || part.value == 0
+        onSettled: if (!root.held && !left.running && !up.running) root.landing = ""
+    }
     Side { id: left; to: root.goal.x }
     Side { id: up; to: root.goal.y }
     Side { id: wide; to: root.goal.width }

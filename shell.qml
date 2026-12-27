@@ -3,11 +3,13 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 
 import qs.config
 import qs.services
 import "modules/bar"
 import "modules/barmenu"
+import "modules/controlcenter"
 
 ShellRoot {
     id: shell
@@ -19,6 +21,14 @@ ShellRoot {
 
     LazyLoader { active: Power.test; source: "tests/ipc.qml" }
 
+    // The bar of each display, by its name
+    property var bars: ({})
+
+    Variants {
+        model: Quickshell.screens
+        ControlCenter { bar: shell.barScreens.includes(modelData) ? shell.bars[modelData.name] ?? null : null }
+    }
+
     Variants {
         model: shell.barScreens
         Scope {
@@ -26,6 +36,7 @@ ShellRoot {
             required property var modelData
             Bar { id: bar; modelData: place.modelData }
             BarMenu { bar: bar }
+            Component.onCompleted: shell.bars = Object.assign({}, shell.bars, { [modelData.name]: bar })
         }
     }
 
@@ -37,7 +48,9 @@ ShellRoot {
     Connections {
         target: Shortcuts
         function onTriggered(action) {
-            if (action == "notification" && Notifications.line) Notifications.focused = true
+            const display = Hyprland.focusedMonitor?.name ?? Displays.mainScreen?.name ?? ""
+            if (action == "controlcenter") Panels.toggle("control", display)
+            else if (action == "notification" && Notifications.line) Notifications.focused = true
         }
     }
 }

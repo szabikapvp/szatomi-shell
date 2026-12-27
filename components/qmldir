@@ -38,3 +38,8 @@ Grow Grow.qml
 Divider Divider.qml
 ListRow ListRow.qml
 Cover Cover.qml
+Dashed Dashed.qml
+Dimension Dimension.qml
+Signal Signal.qml
+Group Group.qml
+SetRow SetRow.qml

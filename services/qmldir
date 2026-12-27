@@ -27,3 +27,10 @@ singleton Updates Updates.qml
 singleton Clock Clock.qml
 singleton Live Live.qml
 singleton Keyboard Keyboard.qml
+singleton Disk Disk.qml
+singleton Servers Servers.qml
+singleton Notes Notes.qml
+singleton Habits Habits.qml
+singleton Assistant Assistant.qml
+singleton Launcher Launcher.qml
+singleton Projects Projects.qml

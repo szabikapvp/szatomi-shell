@@ -61,7 +61,7 @@ Item {
         visible: root.number != ""
         anchors.centerIn: parent
         scale: Math.min(1, root.width * 0.72 / Math.max(1, width))
-        StyledText { anchors.horizontalCenter: parent.horizontalCenter; kind: root.width >= Settings.px(240) ? "numLg" : "num"; tone: root.tone; text: root.number }
+        StyledText { anchors.horizontalCenter: parent.horizontalCenter; kind: root.width >= Settings.px(240) ? "numLg" : root.width >= Settings.px(180) ? "num" : "h2"; tone: root.tone; text: root.number }
         StyledText { visible: root.word != ""; anchors.horizontalCenter: parent.horizontalCenter; kind: "label"; quiet: true; tone: root.tone; text: root.word }
     }
 
