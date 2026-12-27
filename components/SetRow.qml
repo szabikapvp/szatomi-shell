@@ -23,7 +23,7 @@ Item {
     signal reset()
 
     width: parent?.width ?? 0
-    implicitHeight: (under ? words.height + Settings.space2 + place.height + Settings.space2 : Math.max(detail != "" ? Settings.rowTall : Settings.row, words.height, place.height + Settings.space1))
+    implicitHeight: under ? words.height + place.height + Settings.space2 * 3 : Math.max(detail != "" ? Settings.rowTall : Settings.row, words.height + Settings.space2, place.height + Settings.space1)
 
     Divider { visible: root.line; width: parent.width }
 

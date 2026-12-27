@@ -50,7 +50,18 @@ QtObject {
 
     // The board of a new user, with four columns as the guidebook draws it
     readonly property string second: Brightness.available ? "brightness" : "microphone"
-    readonly property var stock: columns == 3 ? [
+    // What this computer lacks leaves no hole: something of the same size has its place
+    readonly property var stock: {
+        const used = drawn.map(box => box.type)
+        return drawn.map(box => {
+            if (find(box.type)) return box
+            const other = ["timer", "notes", "heat", "dark", "record", "memory", "disk"].find(type => !used.includes(type) && find(type).sizes.some(size => size[0] == box.w && size[1] == box.h))
+            if (other) used.push(other)
+            return other ? Object.assign({}, box, { type: other }) : box
+        })
+    }
+    readonly property bool wide: columns == 5
+    readonly property var drawn: columns == 3 ? [
         { type: "clock", x: 0, y: 0, w: 2, h: 2 },
         { type: "wifi", x: 2, y: 0, w: 1, h: 1 },
         { type: "bluetooth", x: 2, y: 1, w: 1, h: 1 },
@@ -68,8 +79,8 @@ QtObject {
     ] : [
         { type: "clock", x: 0, y: 0, w: 2, h: 2 },
         { type: "wifi", x: 2, y: 0, w: 2, h: 1 },
-        { type: "bluetooth", x: 2, y: 1, w: 1, h: 1 },
-        { type: "disturb", x: 3, y: 1, w: columns == 5 ? 2 : 1, h: 1 },
+        { type: "bluetooth", x: 2, y: 1, w: wide && !Bluetooth.available ? 2 : 1, h: 1 },
+        { type: "disturb", x: wide && !Bluetooth.available ? 4 : 3, y: 1, w: wide && Bluetooth.available ? 2 : 1, h: 1 },
         { type: "volume", x: 0, y: 2, w: 1, h: 2 },
         { type: second, x: 1, y: 2, w: 1, h: 2 },
         { type: "processor", x: 2, y: 2, w: 2, h: 2 },
@@ -78,7 +89,7 @@ QtObject {
         { type: "screenshot", x: 1, y: 6, w: 1, h: 1 },
         { type: "clicker", x: 2, y: 6, w: 1, h: 1 },
         { type: "power", x: 3, y: 6, w: 1, h: 1 }
-    ].concat(columns == 5 ? [
+    ].concat(wide ? [
         { type: "dark", x: 4, y: 0, w: 1, h: 1 },
         { type: "memory", x: 4, y: 2, w: 1, h: 1 },
         { type: "disk", x: 4, y: 3, w: 1, h: 1 },

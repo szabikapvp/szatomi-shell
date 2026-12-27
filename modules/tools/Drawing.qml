@@ -40,7 +40,7 @@ FloatingWindow {
         const out = root.file.replace(/( edited)?\.png$/, " edited.png")
         sheet.grabToImage(result => { if (result.saveToFile(out)) then(out) }, Qt.size(picture.implicitWidth, picture.implicitHeight))
     }
-    function copy() { render(out => { Quickshell.execDetached(["sh", "-c", "wl-copy --type image/png < \"$1\"", "sh", out]); copier.say("Copied") }) }
+    function copy() { render(out => { Clipboard.hush(); Quickshell.execDetached(["sh", "-c", "wl-copy --type image/png < \"$1\"", "sh", out]); copier.say("Copied") }) }
     function save() { render(out => { Capture.save(out); saver.say("Saved") }) }
 
     Item {

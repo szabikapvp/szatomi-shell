@@ -37,10 +37,15 @@ Singleton {
     }
     Timer { id: again; interval: 2000; onTriggered: watcher.running = true }
 
+    // What the shell puts there itself is said by the place that did it
+    property double hushed: 0
+    function hush() { hushed = Date.now() }
+    function say() { if (Popups.settled && Date.now() - hushed > 1500) Popups.state("clipboard", "Copied", true) }
+
     property bool secret: false
     function hear(line) {
         const [kind, id] = line.split(" ", 2)
-        if (kind == "secret" || kind == "cleared") { secret = true; return }
+        if (kind == "secret" || kind == "cleared") { secret = true; if (kind == "secret") say(); return }
         // The program that had it was closed. It's offered again, so it can still be pasted
         if (kind == "gone") { if (!secret && saved.entries.length > 0) copy(Array.from(saved.entries).sort((a, b) => b.time - a.time)[0]); return }
         if (!id) return
@@ -50,6 +55,7 @@ Singleton {
         if (kind == "text" && text.trim() == "") { forget([id]); return }
         const old = Array.from(saved.entries), known = old.find(entry => entry.id == id)
         keep([{ id: id, kind: kind, text: text, time: Date.now(), pinned: known?.pinned ?? false }].concat(old.filter(entry => entry.id != id)))
+        say()
     }
 
     function keep(list) {
@@ -69,6 +75,7 @@ Singleton {
     }
 
     function copy(entry) {
+        hush()
         const type = entry.kind == "picture" ? entry.text : entry.kind == "files" ? "text/uri-list" : "text/plain"
         Quickshell.execDetached(["sh", "-c", "wl-copy --type \"$1\" < \"$2\"", "sh", type, folder + "/" + entry.id])
     }
@@ -94,6 +101,7 @@ Singleton {
 
     function useSign(sign) {
         saved.emoji = [sign].concat(Array.from(saved.emoji).filter(one => one[0] != sign[0])).slice(0, 22)
+        hush()
         Quickshell.execDetached(["wl-copy", "--", sign[0]])
         paste()
     }

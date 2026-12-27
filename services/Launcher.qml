@@ -35,7 +35,6 @@ Singleton {
 
     function copy(text) {
         Quickshell.execDetached(["wl-copy", "--", text])
-        Popups.state("clipboard", "Copied", true)
     }
     function terminal(folder) { Quickshell.execDetached({ command: Settings.terminal, workingDirectory: folder }) }
 

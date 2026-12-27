@@ -21,5 +21,5 @@ Page {
             SetRow { required property var modelData; required property int index; line: index > 0; label: modelData[0]; StyledText { quiet: true; text: modelData[1]; width: Math.min(implicitWidth, box.inner * 0.65); elide: Text.ElideRight } }
         }
     }
-    Button { id: copy; tone: Colors.ground; glyph: "copy"; text: "Copy all"; onClicked: { Quickshell.execDetached(["wl-copy", "--", System.facts.map(fact => fact[0] + ": " + fact[1]).join("\n")]); say("Copied") } }
+    Button { id: copy; tone: Colors.ground; glyph: "copy"; text: "Copy all"; onClicked: { Clipboard.hush(); Quickshell.execDetached(["wl-copy", "--", System.facts.map(fact => fact[0] + ": " + fact[1]).join("\n")]); say("Copied") } }
 }

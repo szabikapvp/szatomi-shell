@@ -45,10 +45,11 @@ Singleton {
     readonly property string volumeText: Audio.isMuted ? "Muted" : Audio.level + "%"
     readonly property var sink: Pipewire.defaultAudioSink
     // Another output has another volume, which nobody changed
-    onSinkChanged: { settled = false; resettle.restart() }
-    Timer { id: resettle; interval: 1000; onTriggered: root.settled = true }
+    property bool sameSink: true
+    onSinkChanged: { sameSink = false; resettle.restart() }
+    Timer { id: resettle; interval: 1000; onTriggered: root.sameSink = true }
 
-    onVolumeTextChanged: if (settled && !["volume", "control"].includes(Panels.open)) show(Audio.icon, volumeText, Audio.isMuted ? 0 : Audio.level / 100)
+    onVolumeTextChanged: if (settled && sameSink && !["volume", "control"].includes(Panels.open)) show(Audio.icon, volumeText, Audio.isMuted ? 0 : Audio.level / 100)
 
     Connections {
         target: Audio
@@ -76,13 +77,16 @@ Singleton {
         function onCodeChanged() { if (root.settled && Keyboard.layouts.length > 1) root.state("keyboard", Keyboard.name, true) }
     }
 
-    Connections {
-        target: Bluetooth
-        property var last: null
-        function onConnectedDeviceChanged() {
-            const device = Bluetooth.connectedDevice ?? last
-            if (device && root.settled) root.state(Bluetooth.deviceIcon(device), Bluetooth.connectedDevice ? device.name : "Disconnected", Bluetooth.connectedDevice != null)
-            last = Bluetooth.connectedDevice
-        }
+    // One can come while another stays, so it's about all of them, not only the first
+    property var known: []
+    readonly property var connected: Bluetooth.connected.map(device => ({ address: device.address, name: device.name, icon: Bluetooth.deviceIcon(device) }))
+    onConnectedChanged: compare(connected)
+    function compare(now) {
+        const came = now.find(one => !known.some(other => other.address == one.address))
+        const went = known.find(one => !now.some(other => other.address == one.address))
+        known = now
+        if (!settled || !came && !went) return
+        state((came ?? went).icon, came ? came.name : "Disconnected", came != null)
+        Sounds.play(came ? "connecting" : "disconnecting")
     }
 }

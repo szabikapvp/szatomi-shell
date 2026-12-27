@@ -123,6 +123,7 @@ Singleton {
         root.kind = ""
         root.ready = false
         cutter.running = true
+        Clipboard.hush()
     }
 
     Process {
@@ -135,9 +136,11 @@ Singleton {
         stdout: SplitParser { onRead: line => cutter.said += line + "\n" }
         onStarted: said = ""
         onExited: code => {
+            Clipboard.hush()
             if (code != 0) { Notifications.send({ app: "Screenshot", glyph: "screenshot", title: "Screenshot", body: "The picture couldn't be made." }); return }
             const words = said.trim()
             if (what == "text" || what == "code") {
+                Clipboard.hush()
                 if (words != "") Quickshell.execDetached(["wl-copy", "--", words])
                 root.waiting = { display: display, text: words, title: words == "" ? (what == "text" ? "No text there" : "No QR code there") : (what == "text" ? "Text copied" : "QR code copied") }
             } else {

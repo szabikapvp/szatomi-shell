@@ -21,7 +21,8 @@ Singleton {
         .filter(d => d.paired || d.deviceName.length > 0)
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
 
-    readonly property var connectedDevice: devices.find(d => d.connected) ?? null
+    readonly property var connected: devices.filter(d => d.connected)
+    readonly property var connectedDevice: connected[0] ?? null
 
     // Address of the last device that failed to pair or connect
     property string failedAddress: ""
@@ -43,7 +44,7 @@ Singleton {
         if (type === "audio-headphones") return "headphones"
         if (type.startsWith("audio")) return "speaker-box"
         if (type === "input-keyboard") return "keyboard"
-        if (type === "input-mouse" || type === "input-tablet") return "mouse"
+        if (type === "input-mouse" || type === "input-tablet") return "cursor"
         if (type === "input-gaming") return "games"
         if (type === "phone") return "phone"
         if (type === "computer") return "desktop"

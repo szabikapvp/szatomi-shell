@@ -24,6 +24,7 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **Menus are wider with larger text**, half as much as the text grows.
 - **Several messages in the line** say who they are from when it's one person, otherwise the program: "3 messages from Anna", "3 messages from Mail".
 - **A tooltip isn't shown** for an icon whose menu is open, because it would lie on the menu.
+- **A device connecting** means Bluetooth, with its sound and the quick pop-up. A USB stick or mouse has neither, the guidebook has no picture for that.
 - **At 5% the battery's line goes ahead** of a notification that is there. That one comes back after it.
 
 ## 22 Control center and launcher: missing or decided while building
@@ -34,7 +35,7 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **A box from the list** takes the first of its sizes that has room where you drop it.
 - **The free row and the list** come when you let go of the first box, not while you hold it. The panel would move away under your hand.
 - **Rearranging with the keyboard:** "> rearrange boxes" starts it, Tab chooses, arrows move, + and - change the size, Delete takes off.
-- **Brightness without a backlight:** the microphone has its place.
+- **Brightness without a backlight:** the microphone has its place. Without Wi-Fi or Bluetooth something else of the same size is there, like the timer, so the board has no hole.
 - **The page behind processor and memory** isn't drawn. Made: the three charts and the six busiest programs.
 - **Music in three columns** has no cover, there is no room for the buttons beside it.
 - **Order of results:** a name that starts with the words, a word in the name or a keyword of a page, then the rest. Files come after programs, settings and commands.
