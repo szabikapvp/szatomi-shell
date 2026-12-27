@@ -34,6 +34,7 @@ main() {
         echo "The shell is already in $shell"
     else
         # Beside it first, so nothing changes when the download fails
+        mkdir -p "$(dirname "$shell")"
         new=$(mktemp -d "$shell.new-XXXXXX")
         trap 'rm -rf "${new:?}"; echo "The shell could not be downloaded. Nothing was changed, so try again later." >&2' EXIT
         git clone --quiet "$repo" "$new"
