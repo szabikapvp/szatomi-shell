@@ -108,3 +108,13 @@ Everything the shell needed that the guidebook doesn't say. Each one took the cl
 - **What other apps looked like before** is kept, and comes back when "Other apps follow" is switched off.
 - **The first start** leaves out Wi-Fi on a computer that has none, so it has three squares there. It shows six wallpapers, the rest is in the selector.
 - **Another lock screen** can be used instead of the shell's own, with the hidden setting `lockCommand`. Then the computer isn't locked before it sleeps.
+
+## 23 Settings, Updates (added with the installer)
+
+- **What is in the list:** the shell first, then the system, then the AUR, which is marked. The first 12 are shown, the rest behind "Show all".
+- **What is new in a version of the shell** has a box of its own, from `CHANGELOG.md`. The guidebook only has name, old and new version.
+- **One notification for each version of the shell.** Packages have new versions every day, so for them the black square is enough.
+- **A failed update:** the shell goes back to the version before and says so. Packages can't be taken back like that, there the page says that it didn't finish and Details has the reason.
+- **The password prompt was closed:** nothing more is installed, also not the shell, and no notification.
+- **Files of the shell changed by hand** are never overwritten. The update of the shell stops and says why.
+- **The installer** has no look in the guidebook. It is plain text in the terminal, red only for what failed.

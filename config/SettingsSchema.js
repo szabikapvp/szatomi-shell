@@ -167,7 +167,8 @@ var entries = [
     { key: "updateChecks", value: true, page: "updates", group: "Looking for updates", label: "Look for updates", description: "At login and every 6 hours. Nothing installs by itself.", type: "bool" },
 
     // NOT ON A PAGE
-    { key: "firstStartDone", value: false, label: "First start", type: "bool", hidden: true }
+    { key: "firstStartDone", value: false, label: "First start", type: "bool", hidden: true },
+    { key: "updateTold", value: "", label: "Version that was announced", type: "text", hidden: true }
 ]
 
 function minutes() {
