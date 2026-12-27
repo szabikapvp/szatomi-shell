@@ -181,16 +181,6 @@ ColumnLayout {
                 }
 
                 Button {
-                    icon: "play"
-                    text: "Play"
-                    size: "sm"
-                    disabled: root.songs.length == 0
-                    Layout.fillWidth: false
-
-                    onClicked: root.playAll(false)
-                }
-
-                Button {
                     icon: "shuffle"
                     iconOnly: true
                     size: "sm"
@@ -200,6 +190,16 @@ ColumnLayout {
                     Layout.fillWidth: false
 
                     onClicked: root.playAll(true)
+                }
+            
+                Button {
+                    icon: "play"
+                    size: "sm"
+                    iconOnly: true
+                    disabled: root.songs.length == 0
+                    Layout.fillWidth: false
+
+                    onClicked: root.playAll(false)
                 }
             }
 

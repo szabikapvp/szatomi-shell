@@ -79,37 +79,49 @@ PanelWindow {
             }
 
             // CENTER
-            RowLayout {
-                id: workspaceRow
+            // Centered by the resting width, not the row's own, so the dots don't shift while two of them animate
+            Item {
+                id: workspaces
+
+                readonly property int dotSize: Settings.px(10)
+                readonly property int activeWidth: Settings.px(30)
+
                 anchors.centerIn: parent
-                
-                Repeater {
-                    model: Settings.workspaceCount // Number of workspaces
+                width: activeWidth + (Settings.workspaceCount - 1) * (dotSize + workspaceRow.spacing)
+                height: dotSize
 
-                    Rectangle {
+                Row {
+                    id: workspaceRow
+                    spacing: Settings.px(5)
 
-                        property var ws: Hyprland.workspaces.values.find(w => w.id === index + 1)
-                        property bool isActive: Hyprland.focusedWorkspace?.id === (index + 1)
+                    Repeater {
+                        model: Settings.workspaceCount // Number of workspaces
 
-                        Layout.preferredWidth: isActive ? Settings.px(30) : Settings.px(10)
-                        Layout.preferredHeight: Settings.px(10)
-                        radius: Settings.px(5)
-                        color: isActive ? Colors.primary : (ws ? Colors.text : Qt.alpha(Colors.text, 0.2))
+                        Rectangle {
 
-                        Behavior on Layout.preferredWidth { Anim {} }
+                            property var ws: Hyprland.workspaces.values.find(w => w.id === index + 1)
+                            property bool isActive: Hyprland.focusedWorkspace?.id === (index + 1)
 
-                        Behavior on color {
-                            ColorAnim {}
-                        }
+                            width: isActive ? workspaces.activeWidth : workspaces.dotSize
+                            height: workspaces.dotSize
+                            radius: height / 2
+                            color: isActive ? Colors.primary : (ws ? Colors.text : Qt.alpha(Colors.text, 0.2))
 
-                        MouseArea {
-                            // Cover the gaps between dots and the full bar height
-                            anchors.centerIn: parent
-                            width: parent.width + workspaceRow.spacing
-                            height: Settings.barHeight
-                            cursorShape: Qt.PointingHandCursor
-                            // Lua config only accepts Lua dispatchers, not the legacy "workspace N"
-                            onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${index + 1} })`)
+                            Behavior on width { Anim {} }
+
+                            Behavior on color {
+                                ColorAnim {}
+                            }
+
+                            MouseArea {
+                                // Cover the gaps between dots and the full bar height
+                                anchors.centerIn: parent
+                                width: parent.width + workspaceRow.spacing
+                                height: Settings.barHeight
+                                cursorShape: Qt.PointingHandCursor
+                                // Lua config only accepts Lua dispatchers, not the legacy "workspace N"
+                                onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${index + 1} })`)
+                            }
                         }
                     }
                 }
