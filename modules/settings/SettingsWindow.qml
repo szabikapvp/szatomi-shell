@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import Quickshell.Hyprland
 
@@ -83,7 +84,7 @@ FloatingWindow {
                 Keys.onUpPressed: root.step(-1)
 
                 // Has the keyboard when the search doesn't
-                Item { id: home; focus: true; activeFocusOnTab: true }
+                T.Control { id: home; focus: true; focusPolicy: Qt.TabFocus }
 
                 Column {
                     id: names
@@ -111,6 +112,7 @@ FloatingWindow {
                             width: names.width
                             height: Settings.row + (gap ? Settings.space4 : 0)
                             ListRow {
+                                id: line
                                 y: parent.height - height
                                 width: parent.width
                                 tone: Colors.ground
@@ -126,6 +128,8 @@ FloatingWindow {
                                 onClicked: { root.page = row.modelData.id; root.subject = ""; field.text = ""; home.forceActiveFocus() }
                                 Mark { visible: row.modelData.id == "updates" && Updates.count > 0; anchors.verticalCenter: parent.verticalCenter }
                             }
+                            // The keyboard is on the whole list, the ring on the page it is at
+                            Item { anchors.fill: line; FocusRing { targetRadius: Settings.radiusLg; tone: Colors.ground; shown: home.visualFocus && row.current } }
                             onYChanged: reveal()
                             readonly property bool current: root.page == modelData.id
                             onCurrentChanged: reveal()

@@ -24,7 +24,7 @@ Singleton {
     property var able: ({})
 
     function refresh() { reader.running = true }
-    function nameOf(id) { return DesktopEntries.applications.values.find(entry => entry.id == id)?.name ?? id }
+    function nameOf(id) { return DesktopEntries.applications.values.find(entry => entry.id == id)?.name ?? DesktopEntries.byId(id)?.name ?? id }
 
     function set(kind, id) {
         const next = Object.assign({}, current)

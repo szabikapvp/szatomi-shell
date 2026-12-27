@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 
 import qs.components
@@ -76,7 +77,8 @@ FocusScope {
             .concat(own ? [{ icon: "delete", text: "Take out of the playlist", keys: ["Delete"], danger: true, run: () => Music.removeSong(opened, track.path) }] : [])
     }
 
-    Item { id: keys; focus: true; activeFocusOnTab: true; Keys.onPressed: event => { if (root.press(event)) event.accepted = true } }
+    // Has the keyboard for the rows. Reached with Tab it marks one, so you see where you are
+    T.Control { id: keys; focus: true; focusPolicy: Qt.TabFocus; onVisualFocusChanged: if (visualFocus && root.marked < 0 && root.rows.length > 0) root.mark(0); Keys.onPressed: event => { if (root.press(event)) event.accepted = true } }
 
     Rectangle { anchors.fill: parent; radius: Settings.radiusBox; color: Colors.surface }
 
