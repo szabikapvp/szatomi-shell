@@ -11,6 +11,8 @@ Pressable {
     property string glyph: ""
     property string detail: ""
     property string side: ""
+    // How large the name is
+    property string kind: "bodySm"
     property bool on: false
     property bool danger: false
     // Marked with the keyboard, which stays in the list
@@ -41,7 +43,7 @@ Pressable {
             x: icon.visible ? icon.width + Settings.space2 : front.width > 0 ? front.width + Settings.space3 : 0
             width: trail.x - x - (trail.width > 0 ? Settings.space2 : 0)
             anchors.verticalCenter: parent.verticalCenter
-            StyledText { width: parent.width; elide: Text.ElideRight; text: root.text; color: root.ink }
+            StyledText { width: parent.width; elide: Text.ElideRight; kind: root.kind; text: root.text; color: root.ink }
             StyledText { visible: root.detail != ""; width: parent.width; elide: Text.ElideRight; kind: "label"; text: root.detail; color: root.on ? root.tone.mutedOnSelected : root.tone.muted }
         }
         Row {

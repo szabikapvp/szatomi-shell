@@ -58,7 +58,8 @@ Item {
                     leftPadding: Settings.px(14)
                     rightPadding: Settings.space4
                     glyph: picture == "" ? modelData.glyph : ""
-                    text: modelData.large ? "" : modelData.name
+                    text: modelData.name
+                    kind: modelData.large ? "num" : "bodySm"
                     side: modelData.kind
                     on: root.active && index == root.marked
                     lead: Item {
@@ -68,8 +69,6 @@ Item {
                         Image { x: (Settings.iconSize - width) / 2; y: x; width: Settings.px(18); height: width; source: row.picture; sourceSize: Qt.size(36, 36) }
                     }
                     onClicked: { root.marked = index; root.picked(index) }
-
-                    StyledText { visible: row.modelData.large ?? false; x: Settings.px(14) + Settings.iconSize + Settings.space2; anchors.verticalCenter: parent.verticalCenter; kind: "num"; text: row.modelData.name; color: row.ink; parent: row }
                 }
             }
         }
