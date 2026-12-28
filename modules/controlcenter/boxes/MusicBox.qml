@@ -15,14 +15,12 @@ Box {
     component Tool: Pressable {
         id: tool
         property string glyph
-        property int size: Settings.iconSize
-        // Play is what the box is for, so it's in the opposite color
-        property bool main: false
+        property int size: Settings.iconSizeAlone
         tone: Colors.black
         width: Settings.control
         height: Settings.control
-        background: Rectangle { radius: tool.radius; color: tool.main ? (tool.lit ? Colors.black.selectedHover : Colors.black.selected) : tool.lit ? Colors.black.controlHover : "transparent" }
-        contentItem: Item { Icon { anchors.centerIn: parent; name: tool.glyph; filled: true; size: tool.size; color: tool.main ? Colors.black.textOnSelected : Colors.black.text } }
+        background: Rectangle { radius: tool.radius; color: tool.lit ? Colors.black.controlHover : "transparent" }
+        contentItem: Item { Icon { anchors.centerIn: parent; name: tool.glyph; filled: true; size: tool.size; tone: Colors.black } }
     }
 
     contentItem: Item {
@@ -49,12 +47,11 @@ Box {
 
         Row {
             id: tools
-            spacing: Settings.space1
             x: root.h > 1 ? words.x - Settings.px(5) : parent.width - width - Settings.space2
             y: root.h > 1 ? parent.height - height - Settings.space2 : (parent.height - height) / 2
-            Tool { visible: root.w > 2 || root.h > 1; glyph: "previous"; tip: "Back"; onClicked: Playing.previous() }
-            Tool { main: true; glyph: Playing.playing ? "pause" : "play"; tip: Playing.playing ? "Pause" : "Play"; onClicked: Playing.toggle() }
-            Tool { visible: root.w > 2 || root.h > 1; glyph: "next"; tip: "Next"; onClicked: Playing.next() }
+            Tool { visible: root.w > 2 || root.h > 1; glyph: "previous"; tip: "Back"; size: Settings.iconSize; onClicked: Playing.previous() }
+            Tool { glyph: Playing.playing ? "pause" : "play"; tip: Playing.playing ? "Pause" : "Play"; onClicked: Playing.toggle() }
+            Tool { visible: root.w > 2 || root.h > 1; glyph: "next"; tip: "Next"; size: Settings.iconSize; onClicked: Playing.next() }
         }
     }
 }
