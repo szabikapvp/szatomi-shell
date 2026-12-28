@@ -2,6 +2,20 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.1
+
+- New: every external device has a sound when it connects and disconnects: keyboards, USB sticks, speakers, displays.
+- New: boxes and widgets one cell high or wide can fill a whole row or column. All sliders show their percentage.
+- New: a timer has an hourglass on the bar and the stopwatch its own icon. Only recording and sharing are red.
+- Recordings are in Videos/Recordings, and their time on the bar keeps counting.
+- One notch of the wheel scrolls three rows in every list, also in the emoji panel.
+- A new wallpaper appears without a black moment, and another icon in square dots doesn't reload the pictures.
+- The screenshot tool takes the pointer at once, and never shows after picking a color.
+- A floating bar is as far from everything as a window. The control center sits at the edge when there is no bar.
+- The control center is only dragged by its ground, not by a box in it.
+- The assistant only suggests what your computer can do.
+- Many smaller things: square bar buttons, even spaces in tooltips and on the widget board, Clear all with one notification, clean slider corners.
+
 ## 1.0.0
 
 - The whole shell is rebuilt by the szatomi guidebook: bar, control center with the launcher in it, settings, and all windows of the shell.
