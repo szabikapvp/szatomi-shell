@@ -2,6 +2,10 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.4
+
+- The desktop no longer flashes for a moment after unlocking when the graphics chip is slow or asleep.
+
 ## 1.0.3
 
 - The Updates page no longer offers a version that is already installed.

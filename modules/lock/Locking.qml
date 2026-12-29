@@ -114,8 +114,11 @@ Scope {
             mask: Region {}
             Connections {
                 id: first
+                property int frames: 0
                 target: view.Window.window
-                function onFrameSwapped() { first.enabled = false; root.drawn() }
+                // Hyprland shows a frame only once the graphics chip is done with it, but unlocks at once. A second frame
+                // is only drawn after the first was shown
+                function onFrameSwapped() { if (++frames == 1) target.update(); else { first.enabled = false; root.drawn() } }
             }
             Squares {
                 anchors.fill: parent
