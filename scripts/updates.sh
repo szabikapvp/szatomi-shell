@@ -14,7 +14,11 @@ has() { command -v "$1" > /dev/null 2>&1; }
 # arch, fedora or nothing, from the name the system gives itself. pacman can be installed on Fedora too
 family() { case " $(. /etc/os-release; echo "${ID:-} ${ID_LIKE:-}") " in *" arch "*) echo arch ;; *" fedora "*) echo fedora ;; esac; }
 repo() { git -C "$here" "$@"; }
-version() { tr -cd '0-9.' < "$here/VERSION"; }
+# The release that is here. Its tag decides, as it does for what is published, so the two can't disagree. Without git it's in the file
+version() {
+    local tag
+    if [ -e "$here/.git" ] && tag=$(repo describe --tags --abbrev=0 --match 'v[0-9]*' 2> /dev/null); then echo "${tag#v}"; else tr -cd '0-9.' < "$here/VERSION"; fi
+}
 newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]; }
 # Only whole, published versions, never something like v2.0.0-beta
 published() { timeout 30 git -C "$here" ls-remote --tags --refs origin 'v*' | sed -n 's/.*refs\/tags\/v\([0-9][0-9.]*\)$/\1/p' | sort -V | tail -n 1; }
@@ -76,7 +80,7 @@ own() {
         tr '\0' '\n' < "/proc/$one/environ" 2> /dev/null | grep -qxF "HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE" && echo "$one"
     done
 }
-# Starts the shell again. It writes its version into the file alive once it has been up for a moment
+# Starts the shell again. It writes what is in VERSION into the file alive once it has been up for a moment
 again() {
     local one i
     # git doesn't wait for the disk, and a power cut right after would leave the new files empty
@@ -87,7 +91,7 @@ again() {
     for one in $(own); do kill "$one"; done
     for i in 1 2 3 4 5 6 7 8 9 10; do [ -n "$(own)" ] || break; sleep 0.3; done
     start
-    for i in $(seq 50); do [ "$(cat "$run/alive" 2> /dev/null)" = "$(version)" ] && return 0; sleep 0.5; done
+    for i in $(seq 50); do [ "$(cat "$run/alive" 2> /dev/null)" = "$(tr -cd '0-9.' < "$here/VERSION")" ] && return 0; sleep 0.5; done
     return 1
 }
 shell() {
