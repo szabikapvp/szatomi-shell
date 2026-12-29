@@ -45,6 +45,7 @@ Page {
                 required property var modelData
                 width: parent.width
                 height: Settings.row
+                readonly property int spare: (height - numbers.height) / 2
                 StyledText { anchors.verticalCenter: parent.verticalCenter; width: parent.width - numbers.width - Settings.space2; elide: Text.ElideRight; text: program.modelData.name }
                 Row {
                     id: numbers

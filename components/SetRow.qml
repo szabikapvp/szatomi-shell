@@ -20,6 +20,9 @@ Item {
     // The name needs its line, an explanation can wrap
     readonly property real wanted: Math.max(name.implicitWidth, Math.min(why.implicitWidth, Settings.px(200)))
 
+    // Free above and below the words and the control, which a box counts as its padding
+    readonly property int spare: under ? Settings.space2 : (height - Math.max(words.height, place.height)) / 2
+
     signal reset()
 
     width: parent?.width ?? 0
