@@ -79,6 +79,8 @@ own() {
 # Starts the shell again. It writes its version into the file alive once it has been up for a moment
 again() {
     local one i
+    # git doesn't wait for the disk, and a power cut right after would leave the new files empty
+    sync -f "$here"
     [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || return 0
     rm -f "${run:?}/alive"
     hyprctl reload > /dev/null
