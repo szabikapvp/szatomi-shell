@@ -2,8 +2,9 @@ import QtQuick
 
 import qs.config
 
-// Columns of square dots, the newest on the right. As many columns as fit, never stretched. `values` are 0 to `limit`
-Canvas {
+// Columns of square dots, the newest on the right. As many columns as fit, never stretched. `values` are 0 to `limit`.
+// Made of rectangles, because a Canvas can be empty for a frame each time it's painted again
+Item {
     id: root
 
     property var values: []
@@ -20,22 +21,25 @@ Canvas {
 
     implicitHeight: rows * cell - Settings.dot(gap)
 
-    onValuesChanged: requestPaint()
-    onInkChanged: requestPaint()
-    onLimitChanged: requestPaint()
-    onCellChanged: requestPaint()
+    Repeater {
+        model: root.columns
+        Item {
+            id: column
+            required property int index
+            readonly property real value: root.values[root.values.length - root.columns + index] ?? 0
+            readonly property int on: value <= 0 ? 0 : Math.max(1, Math.min(root.rows, Math.round(value / root.limit * root.rows)))
+            x: index * root.cell
 
-    onPaint: {
-        const context = getContext("2d")
-        context.reset()
-        const first = values.length - columns
-        for (let x = 0; x < columns; x++) {
-            const value = values[first + x] ?? 0
-            const on = value <= 0 ? 0 : Math.max(1, Math.min(rows, Math.round(value / limit * rows)))
-            context.fillStyle = now && x == columns - 1 ? Colors.accent : ink
-            for (let y = 0; y < rows; y++) {
-                context.globalAlpha = y < on ? 1 : 0.14
-                context.fillRect(x * cell, (rows - 1 - y) * cell, square, square)
+            Repeater {
+                model: root.rows
+                Rectangle {
+                    required property int index
+                    y: (root.rows - 1 - index) * root.cell
+                    width: root.square
+                    height: root.square
+                    color: root.now && column.index == root.columns - 1 ? Colors.accent : root.ink
+                    opacity: index < column.on ? 1 : 0.14
+                }
             }
         }
     }
