@@ -2,6 +2,19 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.3
+
+- The Updates page no longer offers a version that is already installed.
+
+## 1.0.2
+
+- Boxes in the settings have the same space on every side.
+- A click on an empty part of the bar closes the open menu or the control center.
+- The control center is at the edge of the screen while a wallpaper is chosen.
+- The dot charts no longer flash, and the desktop doesn't show for a moment before the unlock animation.
+- Dolphin follows the theme, also when other colors were chosen in its own menu.
+- An update reaches the disk before the shell starts again, so a power cut can't leave empty files.
+
 ## 1.0.1
 
 - New: every external device has a sound when it connects and disconnects: keyboards, USB sticks, speakers, displays.
