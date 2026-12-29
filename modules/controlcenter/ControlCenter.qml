@@ -21,8 +21,7 @@ PanelWindow {
     readonly property string display: modelData.name
     readonly property bool open: Panels.isOpen("control", display)
     readonly property int away: Settings.panelGap
-    // Fullscreen has no bar
-    readonly property bool besideBar: bar != null && !Fullscreen.active(modelData)
+    readonly property bool besideBar: bar != null && !Fullscreen.coversBar(modelData)
     readonly property int barred: besideBar ? Settings.barGap + Settings.bar : 0
     readonly property rect room: Qt.rect(away, Settings.barOnTop ? barred + away : away, width - away * 2, height - barred - away * 2)
 
@@ -53,11 +52,13 @@ PanelWindow {
         active: root.open && !pause.running
         windows: root.bar ? [root, root.bar] : [root]
         // A click outside first ends rearranging, the next one closes
-        onCleared: {
-            if (!root.open) return
-            if (board.arranging) { board.arranging = false; pause.restart() }
-            else Panels.close("control")
-        }
+        onCleared: root.left()
+    }
+    Connections { target: Panels; function onOutside() { root.left() } }
+    function left() {
+        if (!open) return
+        if (board.arranging) { board.arranging = false; pause.restart() }
+        else Panels.close("control")
     }
     Timer { id: pause; interval: 50 }
 
