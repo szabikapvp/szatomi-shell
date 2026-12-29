@@ -6,13 +6,13 @@ import qs.config
 import qs.services
 import qs.utils
 
-// The small piece of bar that carries the quick pop-up where there is no bar: in fullscreen, and on other displays
+// The small piece of bar that carries the quick pop-up where there is no bar: in fullscreen, while a wallpaper is chosen, and on other displays
 PanelWindow {
     id: root
 
     required property var modelData
     property bool barred: false
-    readonly property bool wanted: Popups.shown && Popups.display == modelData.name && (!barred || Fullscreen.active(modelData))
+    readonly property bool wanted: Popups.shown && Popups.display == modelData.name && (!barred || Fullscreen.coversBar(modelData))
 
     screen: modelData
     visible: wanted || rise.value > 0

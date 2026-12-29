@@ -13,6 +13,8 @@ Singleton {
 
     // Asks for the settings window at a page, or at the last one with ""
     signal settings(string page)
+    // Someone clicked beside the open panel, on the bar
+    signal outside()
     // The keyboard moves the control center to its next place, or starts rearranging its boxes
     signal move(int dx, int dy)
     signal rearrange()

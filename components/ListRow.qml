@@ -17,6 +17,8 @@ Pressable {
     property bool danger: false
     // Marked with the keyboard, which stays in the list
     property bool highlighted: false
+    // Its highlight is closer to the edge of a box than text is
+    readonly property int spare: Settings.space4 - Settings.space1
     readonly property bool shines: lit || highlighted && enabled
     // Something else than an icon in front
     property alias lead: front.data

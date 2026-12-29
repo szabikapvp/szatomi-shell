@@ -47,8 +47,10 @@ PanelWindow {
     HyprlandFocusGrab {
         active: root.open
         windows: [root, root.bar]
-        onCleared: if (root.open) Panels.close()
+        onCleared: root.left()
     }
+    Connections { target: Panels; function onOutside() { root.left() } }
+    function left() { if (open) Panels.close() }
 
     Grow {
         id: grow

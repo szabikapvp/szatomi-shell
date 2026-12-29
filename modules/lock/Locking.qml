@@ -50,7 +50,11 @@ Scope {
         }
         onExited: lock.locked = true
     }
-    Component.onCompleted: if (!moves) lock.locked = true
+    Component.onCompleted: {
+        // Hyprland fades new layers in, which would show the desktop through the picture that covers it after unlocking
+        Quickshell.execDetached(["hyprctl", "eval", `hl.layer_rule({ name = "szatomi-unlock", match = { namespace = "szatomi-unlock" }, no_anim = true })`])
+        if (!moves) lock.locked = true
+    }
 
     FileView { id: state; path: Settings.runtime + "/state"; blockWrites: true; printErrors: false }
 
@@ -84,11 +88,15 @@ Scope {
     function leave() {
         if (Settings.still) { unlock(); Qt.callLater(Qt.quit); return }
         open = true
-        uncover.start()
+        patience.start()
     }
     function unlock() { state.setText("open"); lock.locked = false }
-    // Until the picture is drawn
-    Timer { id: uncover; interval: 80; onTriggered: { root.unlock(); root.leaving = true } }
+    // Only once the picture is on every display, or the desktop would show for a moment before it
+    property int covered: 0
+    function drawn() { if (++covered >= Quickshell.screens.length) uncover() }
+    function uncover() { if (leaving) return; unlock(); leaving = true }
+    // A display that sleeps never draws it, and a right password always opens
+    Timer { id: patience; interval: 1000; onTriggered: root.uncover() }
 
     Variants {
         model: root.open ? Quickshell.screens : []
@@ -96,12 +104,19 @@ Scope {
             id: picture
             required property var modelData
             screen: modelData
+            // Its first frame is the one that covers, so it waits until everything is in it
+            visible: view.ready
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             anchors { left: true; right: true; top: true; bottom: true }
-            WlrLayershell.namespace: "quickshell"
+            WlrLayershell.namespace: "szatomi-unlock"
             WlrLayershell.layer: WlrLayer.Overlay
             mask: Region {}
+            Connections {
+                id: first
+                target: view.Window.window
+                function onFrameSwapped() { first.enabled = false; root.drawn() }
+            }
             Squares {
                 anchors.fill: parent
                 shown: !root.leaving

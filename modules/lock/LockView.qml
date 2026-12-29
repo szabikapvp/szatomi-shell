@@ -19,6 +19,8 @@ FocusScope {
     property alias corners: corners.data
     property alias people: people.data
     readonly property bool writing: typed.text != "" || typed.problem != "" || typed.busy || typed.ask != "Password"
+    // Everything in it is read, so it looks as it will stay
+    readonly property bool ready: picture.ready && (picture.drawn || ground.colors.length > 0) && (!box.music || cover.ready)
     // Where the squares start when it opens
     readonly property point center: Qt.point(place.x + Settings.px(160), place.y + place.height - Settings.px(60))
     readonly property int margin: Settings.px(48)

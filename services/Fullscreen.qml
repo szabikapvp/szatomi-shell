@@ -14,6 +14,9 @@ Singleton {
         return (workspace?.hasFullscreen ?? false) && workspace.toplevels.values.some(window => window.wayland?.fullscreen ?? false)
     }
 
+    // Whether something lies over the bar: a fullscreen window, or the wallpaper while it's chosen
+    function coversBar(screen) { return Wallpaper.front || active(screen) }
+
     // The bar is covered in fullscreen, so its reserved space would leave a gap
     function exclusionMode(screen) {
         return active(screen) ? ExclusionMode.Ignore : ExclusionMode.Normal

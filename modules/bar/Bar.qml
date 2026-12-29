@@ -16,7 +16,7 @@ PanelWindow {
     required property var modelData
     readonly property string display: screen?.name ?? ""
     readonly property bool main: display == Displays.mainScreen?.name
-    readonly property bool covered: Fullscreen.active(screen)
+    readonly property bool covered: Fullscreen.coversBar(screen)
 
     // Where a menu grows out of: its button, in the coordinates of the screen
     readonly property var buttons: ({ time: clock, battery: battery, volume: volume, network: network, music: music, control: control })
@@ -46,6 +46,21 @@ PanelWindow {
         anchors.fill: parent
         color: Colors.bg
         radius: Settings.barFloating ? Settings.windowRadius : 0
+    }
+
+    // A click on the bar is one outside of what is open, unless it's on a button that opens something itself. It only
+    // watches, so what is under it still gets the click
+    Item {
+        anchors.fill: parent
+        z: 1
+        PointHandler {
+            acceptedButtons: Qt.AllButtons
+            onActiveChanged: {
+                if (!active || Panels.open == "") return
+                const at = point.position
+                if (!Object.values(bar.buttons).some(button => button.visible && button.contains(parent.mapToItem(button, at.x, at.y)))) Panels.outside()
+            }
+        }
     }
 
     FocusScope {
