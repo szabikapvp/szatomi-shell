@@ -11,6 +11,8 @@ ClippingRectangle {
     property int size: Settings.cell
     property var tone: Colors.plain
 
+    readonly property bool ready: picture.status != Image.Loading
+
     implicitWidth: size
     implicitHeight: size
     radius: Settings.px(4)
