@@ -33,7 +33,7 @@ Singleton {
             echo "gpu=$(lspci 2>/dev/null | sed -n 's/.*\\(VGA compatible\\|3D\\) controller: //p' | head -1 | sed 's/.*\\[\\(.*\\)\\].*/\\1/')"
             echo "hyprland=$(hyprctl version -j | sed -n 's/.*"tag": "v\\{0,1\\}\\([^"-]*\\).*/\\1/p')"
             echo "quickshell=$(qs --version | sed -n 's/^[^0-9]*\\([0-9.]*\\).*/\\1/p')"
-            echo "shell=$([ ! -e "$1/.git" ] || git -C "$1" describe --tags --abbrev=0 --match "v[0-9]*" 2>/dev/null | sed s/^v// | grep . || cat "$1/VERSION" 2>/dev/null)"`, "sh", Quickshell.shellDir]
+            echo "shell=$({ [ -e "$1/.git" ] && git -C "$1" describe --tags --abbrev=0 --match "v[0-9]*" 2>/dev/null; } | sed s/^v// | grep . || cat "$1/VERSION" 2>/dev/null)"`, "sh", Quickshell.shellDir]
         stdout: StdioCollector { onStreamFinished: { const read = {}; for (const line of text.trim().split("\n")) read[line.slice(0, line.indexOf("="))] = line.slice(line.indexOf("=") + 1).trim(); root.read = read } }
     }
 }
