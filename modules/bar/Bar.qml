@@ -127,7 +127,9 @@ PanelWindow {
                 visible: Settings.barMusic && Playing.there && !line.visible && !middle.popup
                 focusPolicy: Qt.NoFocus
                 tip: Panels.isOpen("music", bar.display) ? "" : title.truncated ? Playing.title : Playing.artist
-                width: song.width + Settings.space2 * 2
+                leftPadding: Settings.space2
+                rightPadding: Settings.padding
+                width: song.width + leftPadding + rightPadding
                 height: Settings.control
                 onClicked: Panels.toggle("music", bar.display)
                 onMiddleClicked: Playing.toggle()
@@ -174,7 +176,9 @@ PanelWindow {
                     required property var modelData
                     focusPolicy: Qt.NoFocus
                     tip: modelData.name
-                    width: words.width + Settings.space2 * 2
+                    leftPadding: Settings.space2
+                    rightPadding: Settings.padding
+                    width: words.width + leftPadding + rightPadding
                     height: Settings.control
                     onClicked: modelData.open()
                     onMiddleClicked: modelData.stop()
@@ -218,7 +222,7 @@ PanelWindow {
 
             BarButton {
                 visible: Settings.barLanguage && Keyboard.layouts.length > 1
-                implicitWidth: Math.max(Settings.control, code.width + Settings.space2 * 2)
+                implicitWidth: Math.max(Settings.control, code.width + Settings.padding * 2)
                 says: Keyboard.name
                 onClicked: Keyboard.next()
                 StyledText { id: code; anchors.centerIn: parent; kind: "label"; tone: Colors.ground; text: Keyboard.code }
@@ -262,11 +266,14 @@ PanelWindow {
             BarButton {
                 id: clock
                 open: Panels.isOpen("time", bar.display)
-                implicitWidth: when.width + Settings.space2 * 2
+                leftPadding: Notifications.unseen ? Settings.space2 : Settings.padding
+                rightPadding: Settings.padding
+                implicitWidth: when.width + leftPadding + rightPadding
                 onClicked: Panels.toggle("time", bar.display)
                 Row {
                     id: when
-                    anchors.centerIn: parent
+                    x: clock.leftPadding
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: Settings.space2
                     Mark { anchors.verticalCenter: parent.verticalCenter; visible: Notifications.unseen; tone: clock.open ? Colors.black : Colors.ground }
                     StyledText { visible: Settings.barDate; anchors.verticalCenter: parent.verticalCenter; text: Clock.date; color: clock.open ? Colors.black.muted : Colors.ground.muted }

@@ -5,6 +5,7 @@ The Updates page shows the part of the version it offers.
 ## 1.0.4
 
 - The desktop no longer flashes for a moment after unlocking when the graphics chip is slow or asleep.
+- The time, music and other texts on the bar have more space beside them, like every other button.
 
 ## 1.0.3
 
