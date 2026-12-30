@@ -278,7 +278,14 @@ PanelWindow {
                     spacing: Settings.space2
                     Mark { anchors.verticalCenter: parent.verticalCenter; visible: Notifications.unseen; tone: clock.open ? Colors.black : Colors.ground }
                     StyledText { visible: Settings.barDate; anchors.verticalCenter: parent.verticalCenter; text: Clock.dateShort; color: clock.open ? Colors.black.muted : Colors.ground.muted }
-                    StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "time"; text: Clock.time; color: clock.ink }
+                    // Narrow figures, always in the room of zeros, the widest ones, so nothing beside it moves with the minutes
+                    Item {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: room.implicitWidth
+                        height: room.implicitHeight
+                        StyledText { id: room; visible: false; kind: "time"; tabular: false; text: Clock.time.replace(/\d/g, "0") }
+                        StyledText { anchors.right: parent.right; kind: "time"; tabular: false; text: Clock.time; color: clock.ink }
+                    }
                 }
             }
         }

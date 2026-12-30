@@ -81,6 +81,17 @@ PanelWindow {
         Shade { visible: root.any; y: root.chosen.y + root.chosen.height; width: parent.width; height: parent.height - y }
         Shade { visible: root.any; y: root.chosen.y; width: root.chosen.x; height: root.chosen.height }
         Shade { visible: root.any; x: root.chosen.x + root.chosen.width; y: root.chosen.y; width: parent.width - x; height: root.chosen.height }
+        // Around it, because on something black the darkening can't be seen. On something white the line can't, but the darkening can
+        Rectangle {
+            visible: root.any
+            x: root.chosen.x - border.width
+            y: root.chosen.y - border.width
+            width: root.chosen.width + border.width * 2
+            height: root.chosen.height + border.width * 2
+            color: "transparent"
+            border.width: Settings.px(2)
+            border.color: Colors.veil.text
+        }
 
         MouseArea {
             anchors.fill: parent
