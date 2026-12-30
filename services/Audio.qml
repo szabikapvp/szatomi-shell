@@ -16,8 +16,9 @@ Singleton {
     readonly property var audioNodes: Pipewire.nodes.values.filter(node => node.audio)
     readonly property var outputs: audioNodes.filter(node => node.isSink && !node.isStream)
     readonly property var inputs: audioNodes.filter(node => !node.isSink && !node.isStream)
-    // Playback only, recording streams are left out
-    readonly property var streams: audioNodes.filter(node => node.type == PwNodeType.AudioOutStream)
+    // Playback only, recording streams are left out. So are the shell's own, Music and Sounds have their volumes themselves
+    readonly property var streams: audioNodes.filter(node => node.type == PwNodeType.AudioOutStream
+        && node.properties["application.name"] != Sounds.stream && node.properties["application.process.id"] != Quickshell.processId)
 
     // Binaries of the apps connected to the sound server, which can start playing any time.
     // Pipewire only lists these through pw-dump, so they're read on refreshClients()
@@ -74,6 +75,8 @@ Singleton {
         id: appFile
 
         path: Quickshell.statePath("audio.json")
+        // The first sound already needs its volume
+        blockLoading: true
         // Drags change it many times a second
         onAdapterUpdated: saveLater.restart()
 

@@ -43,7 +43,7 @@ Singleton {
     readonly property bool shuffle: saved.shuffle
     // "off", "playlist" or "song"
     readonly property string loop: saved.loop
-    // The player's own volume, 0 to 1, set in the volume mixer
+    // The player's own volume, 0 to 1, set in the mixer on the Audio page
     readonly property real volume: saved.volume
     readonly property bool muted: saved.muted
 

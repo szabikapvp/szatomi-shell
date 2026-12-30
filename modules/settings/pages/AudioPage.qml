@@ -87,39 +87,56 @@ Page {
         StyledText { visible: Audio.inputs.length == 0; quiet: true; text: "No microphone." }
     }
 
+    // Everything that plays, each with its own volume. Pressing the number mutes
+    component Source: Row {
+        id: played
+        property string name
+        property string glyph: "app-generic"
+        property string image: ""
+        property real volume
+        property bool muted
+        signal moved(real volume)
+        signal toggled()
+        width: parent.width
+        spacing: Settings.space3
+        Item {
+            id: icon
+            width: Settings.control
+            height: width
+            Image { id: picture; anchors.centerIn: parent; width: Settings.px(24); height: width; source: played.image; sourceSize: Qt.size(48, 48); visible: status == Image.Ready }
+            Icon { anchors.centerIn: parent; visible: !picture.visible; name: played.glyph }
+        }
+        Column {
+            width: parent.width - icon.width - number.width - Settings.space3 * 2
+            StyledText { width: parent.width; elide: Text.ElideRight; text: played.name }
+            Ruler { width: parent.width; value: Math.round(played.volume * 100); normal: 100; onMoved: value => played.moved(value / 100); Accessible.name: played.name }
+        }
+        Button {
+            id: number
+            width: Settings.px(56)
+            kind: "quiet"
+            anchors.verticalCenter: parent.verticalCenter
+            text: played.muted ? "Muted" : Math.round(played.volume * 100) + "%"
+            tip: played.muted ? "Unmute" : "Mute"
+            onClicked: played.toggled()
+        }
+    }
+
     Group {
-        visible: Audio.apps.length > 0
-        title: "Apps"
+        title: "Mixer"
         spacing: Settings.space2
+        Source { name: "Music player"; glyph: "music-note-2"; volume: Music.volume; muted: Music.muted; onMoved: volume => Music.setVolume(volume); onToggled: Music.setMuted(!muted) }
+        Source { name: "System sounds"; glyph: "alert"; volume: Sounds.volume; muted: Sounds.muted; onMoved: volume => Sounds.setVolume(volume); onToggled: Sounds.setMuted(!muted) }
         Repeater {
             model: Audio.apps
-            Row {
-                id: app
+            Source {
                 required property var modelData
-                width: parent.width
-                spacing: Settings.space3
-                Item {
-                    id: icon
-                    width: Settings.control
-                    height: width
-                    Image { id: picture; anchors.centerIn: parent; width: Settings.px(24); height: width; source: Audio.appIcon(app.modelData); sourceSize: Qt.size(48, 48); visible: status == Image.Ready }
-                    Icon { anchors.centerIn: parent; visible: !picture.visible; name: "app-generic" }
-                }
-                Column {
-                    width: parent.width - icon.width - number.width - Settings.space3 * 2
-                    StyledText { width: parent.width; elide: Text.ElideRight; text: Audio.appName(app.modelData) }
-                    Ruler { width: parent.width; value: Math.round(Audio.appVolume(app.modelData) * 100); normal: 100; onMoved: value => Audio.setAppVolume(app.modelData, value / 100) }
-                }
-                Button {
-                    id: number
-                    width: Settings.px(56)
-                    kind: "quiet"
-                    anchors.verticalCenter: parent.verticalCenter
-                    readonly property bool off: Audio.appMuted(app.modelData)
-                    text: off ? "Muted" : Math.round(Audio.appVolume(app.modelData) * 100) + "%"
-                    tip: off ? "Unmute" : "Mute"
-                    onClicked: Audio.setAppMuted(app.modelData, !off)
-                }
+                name: Audio.appName(modelData)
+                image: Audio.appIcon(modelData)
+                volume: Audio.appVolume(modelData)
+                muted: Audio.appMuted(modelData)
+                onMoved: volume => Audio.setAppVolume(modelData, volume)
+                onToggled: Audio.setAppMuted(modelData, !muted)
             }
         }
     }
