@@ -44,6 +44,15 @@ Singleton {
             .sort((a, b) => b.streams.length - a.streams.length || appName(a).localeCompare(appName(b)))
     }
 
+    // Everything with a volume of its own, for the mixers. The volumes are functions, so a change doesn't rebuild the list
+    readonly property var mixer: [
+        { name: "Music player", glyph: "music-note-2", image: "", volume: () => Music.volume, muted: () => Music.muted, setVolume: volume => Music.setVolume(volume), setMuted: muted => Music.setMuted(muted) },
+        { name: "System sounds", glyph: "alert", image: "", volume: () => Sounds.volume, muted: () => Sounds.muted, setVolume: volume => Sounds.setVolume(volume), setMuted: muted => Sounds.setMuted(muted) }
+    ].concat(apps.map(app => ({
+        name: appName(app), glyph: "app-generic", image: appIcon(app).toString(), volume: () => appVolume(app), muted: () => appMuted(app),
+        setVolume: volume => setAppVolume(app, volume), setMuted: muted => setAppMuted(app, muted)
+    })))
+
     Process {
         id: clientDump
 

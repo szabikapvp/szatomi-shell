@@ -12,6 +12,8 @@ T.Control {
     property real value: 0
     property bool standing: false
     property string glyph: ""
+    // A picture in place of the icon, like an app's. It keeps its colors
+    property string image: ""
     property string words: ""
     // What isn't filled. White on a board, control gray elsewhere
     property color rest: tone.control
@@ -53,6 +55,8 @@ T.Control {
         Rectangle { anchors.fill: parent; radius: root.radius; color: face.ground }
 
         Icon {
+            id: icon
+            visible: !picture.visible
             readonly property real edge: root.standing ? (root.width - width) / 2 : (root.height - height) / 2
             x: edge
             y: root.standing ? root.height - height - edge : edge
@@ -60,6 +64,17 @@ T.Control {
             name: root.glyph
             filled: face.filled
             color: face.ink
+        }
+
+        Image {
+            id: picture
+            visible: status == Image.Ready
+            x: icon.x
+            y: icon.y
+            width: icon.width
+            height: icon.height
+            source: root.image
+            sourceSize: Qt.size(48, 48)
         }
 
         // At the other end, as far from it as from the edges beside it. Measured at the figures, not at their line
