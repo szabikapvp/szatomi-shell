@@ -21,8 +21,7 @@ Text {
     renderType: Text.NativeRendering
     font.family: style.font.family == "Geist Mono" ? Fonts.mono.name : Fonts.sans.name
     font.pixelSize: Math.round(size)
-    // Qt doesn't pick the weight of a variable font that is loaded from a file, so the axis is set too
-    font.weight: style.font.weight
+    // The weight only goes through the font's own axis. Qt smears a font.weight of 700 sideways on top of it
     font.variableAxes: ({ wght: style.font.weight })
     font.letterSpacing: style.font.letterSpacing * Settings.textFactor
     font.features: tabular ? { "tnum": 1 } : {}

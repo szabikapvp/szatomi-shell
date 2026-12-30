@@ -99,6 +99,7 @@ Scope {
             WlrLayershell.keyboardFocus: modelData == Quickshell.screens[0] ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             LockView {
+                id: view
                 anchors.fill: parent
                 focus: true
                 wallpaper: root.wallpapers[window.modelData.name] ?? Object.values(root.wallpapers)[0] ?? "ascii"
@@ -109,29 +110,22 @@ Scope {
                     Button {
                         required property var modelData
                         text: modelData.shown
-                        kind: modelData.name == root.person ? "main" : "normal"
+                        kind: "quiet"
+                        tone: view.tone
+                        glyph: modelData.name == root.person ? "checkmark" : ""
                         focusPolicy: Qt.NoFocus
                         onClicked: root.choose(modelData.name)
                     }
                 }
-                corners: Rectangle {
-                    x: parent.width - width - Settings.px(48)
-                    y: Settings.px(48)
-                    width: row.width + Settings.space2 * 2
-                    height: row.height + Settings.space2 * 2
-                    radius: Settings.radiusBox
-                    color: Colors.surface
-                    Row {
-                        id: row
-                        x: Settings.space2
-                        y: Settings.space2
-                        spacing: Settings.space1
-                        // A click goes to the next one, a list would need the keyboard
-                        Button { visible: root.sessions.length > 1; focusPolicy: Qt.NoFocus; kind: "quiet"; text: root.chosen?.name ?? ""; tip: "Another session"; onClicked: root.session = root.sessions[(root.sessions.indexOf(root.chosen) + 1) % root.sessions.length].id }
-                        Button { focusPolicy: Qt.NoFocus; kind: "quiet"; glyph: "weather-moon"; tip: "Sleep"; onClicked: Power.run("sleep") }
-                        Button { focusPolicy: Qt.NoFocus; kind: "quiet"; glyph: "arrow-clockwise"; tip: "Restart"; onClicked: Power.run("restart") }
-                        Button { focusPolicy: Qt.NoFocus; kind: "quiet"; glyph: "power"; tip: "Shut down"; onClicked: Power.run("off") }
-                    }
+                corners: Row {
+                    x: parent.width - width - view.margin
+                    y: view.margin
+                    spacing: Settings.space1
+                    // A click goes to the next one, a list would need the keyboard
+                    Button { visible: root.sessions.length > 1; focusPolicy: Qt.NoFocus; kind: "quiet"; tone: view.tone; text: root.chosen?.name ?? ""; tip: "Another session"; onClicked: root.session = root.sessions[(root.sessions.indexOf(root.chosen) + 1) % root.sessions.length].id }
+                    Button { focusPolicy: Qt.NoFocus; kind: "quiet"; tone: view.tone; glyph: "weather-moon"; tip: "Sleep"; onClicked: Power.run("sleep") }
+                    Button { focusPolicy: Qt.NoFocus; kind: "quiet"; tone: view.tone; glyph: "arrow-clockwise"; tip: "Restart"; onClicked: Power.run("restart") }
+                    Button { focusPolicy: Qt.NoFocus; kind: "quiet"; tone: view.tone; glyph: "power"; tip: "Shut down"; onClicked: Power.run("off") }
                 }
             }
         }

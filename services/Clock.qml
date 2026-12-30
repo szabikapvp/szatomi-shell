@@ -13,6 +13,8 @@ Singleton {
     readonly property date now: clock.date
     readonly property string time: Qt.locale("en_US").toString(now, Settings.timeFormat)
     readonly property string date: Qt.locale("en_US").toString(now, Settings.dateFormat)
+    // With the day in three letters, for the bar
+    readonly property string dateShort: Qt.locale("en_US").toString(now, Settings.dateFormat.replace("dddd", "ddd"))
 
     SystemClock { id: clock; precision: root.watchers > 0 ? SystemClock.Seconds : SystemClock.Minutes }
 

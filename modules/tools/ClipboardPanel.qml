@@ -9,6 +9,7 @@ PointerPanel {
     id: root
 
     property string page: "clipboard"
+    lends: Clipboard.giving
     high: content.implicitHeight + Settings.space3 * 2
 
     FocusScope {
@@ -61,7 +62,7 @@ PointerPanel {
             height: copied.height
             search: copied.search
             active: visible
-            onPicked: sign => { Clipboard.useSign(sign); root.leave() }
+            onPicked: (sign, last) => { Clipboard.useSign(sign); if (last) root.leave() }
         }
     }
 }

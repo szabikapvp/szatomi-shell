@@ -147,6 +147,36 @@ QtObject {
         ring: Szatomi.szatomiWhite
     }
 
+    // Right on a wallpaper, white or black. One color for everything, because gray can't be read on every picture
+    readonly property Tone overDark: Tone {
+        fill: Szatomi.szatomiBlack
+        hover: Qt.alpha(Szatomi.szatomiWhite, 0.14)
+        text: Szatomi.szatomiWhite
+        muted: Szatomi.szatomiWhite
+        control: Qt.alpha(Szatomi.szatomiWhite, 0.14)
+        controlHover: Qt.alpha(Szatomi.szatomiWhite, 0.22)
+        errorText: "#ff8a8e"
+        ring: Szatomi.szatomiWhite
+    }
+    readonly property Tone overLight: Tone {
+        fill: Szatomi.szatomiWhite
+        hover: Qt.alpha(Szatomi.szatomiBlack, 0.1)
+        text: Szatomi.szatomiBlack
+        muted: Szatomi.szatomiBlack
+        control: Qt.alpha(Szatomi.szatomiBlack, 0.1)
+        controlHover: Qt.alpha(Szatomi.szatomiBlack, 0.16)
+        errorText: "#98090f"
+        ring: Szatomi.szatomiBlack
+    }
+
+    // How much of a tone's ground has to lie over these colors until its text can be read on the hardest of them
+    function cover(tone, colors) {
+        const readable = part => colors.every(color => contrast(Qt.tint(color, Qt.alpha(tone.fill, part)), tone.text) >= 7)
+        let part = 0
+        while (part < 1 && !readable(part)) part += 0.02
+        return part
+    }
+
     // The stock red text, or the user's accent moved lighter or darker until it can be read on the ground
     function readable(stock, ground) {
         if (stockAccent) return stock

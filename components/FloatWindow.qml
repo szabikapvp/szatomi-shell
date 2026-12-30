@@ -41,7 +41,16 @@ PopupWindow {
         color: Colors.floating.fill
     }
 
-    Timer { id: back; interval: 50; onTriggered: if (Hyprland.activeToplevel) Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${Hyprland.activeToplevel.address}" })`) }
+    // Focusing a window also moves the pointer to its middle, which nobody asked for here
+    Timer {
+        id: back
+        interval: 50
+        onTriggered: if (Hyprland.activeToplevel) Quickshell.execDetached(["hyprctl", "eval", `
+            local was = hl.get_config("cursor.no_warps")
+            hl.config({ cursor = { no_warps = true } })
+            hl.dispatch(hl.dsp.focus({ window = "address:0x${Hyprland.activeToplevel.address}" }))
+            hl.config({ cursor = { no_warps = was } })`])
+    }
 
     HyprlandFocusGrab {
         active: root.open && root.grabs
