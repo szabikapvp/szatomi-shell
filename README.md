@@ -45,7 +45,7 @@ Then log out, choose Hyprland and log in. A few questions on the first start set
 | `Super Enter`, `Super E`, `Super Q` | Terminal, files, close the window |
 | `Super C`, `Super` and the mouse | Let a window float, move it or change its size |
 
-The keys of the shell can be changed in Settings, on the Shortcuts page.
+The keys of the shell can be changed in Settings, on the Shortcuts page. The side buttons of a mouse work there too.
 
 ## Your own Hyprland settings
 

@@ -101,15 +101,15 @@ SetRow {
         Pressable {
             id: caps
             readonly property bool listening: Shortcuts.recording == root.entry.key
-            width: Math.max(Settings.px(88), inside.implicitWidth + Settings.space2 * 2)
+            width: inside.implicitWidth + edge * 2
             height: Settings.control
-            tip: listening ? "" : "Click and press the new keys. A right click takes them away"
+            tip: listening ? "" : "Click and press new keys or a side button. A right click takes them away"
             Accessible.name: root.label
             onClicked: listening ? Shortcuts.stopRecording() : Shortcuts.startRecording(root.entry.key)
             onRightClicked: { Shortcuts.stopRecording(); root.put("") }
             onActiveFocusChanged: if (!activeFocus && listening) Shortcuts.stopRecording()
             background: Rectangle { radius: caps.radius; color: caps.listening ? Colors.inverse : caps.lit ? Colors.plain.controlHover : "transparent" }
-            // Below its name the words line up with it, not the box around them
+            // As much beside the keys as above them. Below its name the words line up with it, not the box around them
             readonly property int edge: listening || root.value == "" ? Settings.padding : Settings.space1
             x: root.under ? -edge : 0
             contentItem: Item {

@@ -6,6 +6,7 @@ Adopted: the whole list up to version 1.0.1 is in the guidebook since December 2
 
 | Chapter | What is missing | What the shell does now |
 | --- | --- | --- |
+| 14 | How a mouse button in a shortcut is written. | In a key's box, counted like games do: Mouse 4 and Mouse 5 are the side buttons. |
 | 21 | The date on the bar is "Dec 25, Friday". Tomi wants the day in three letters. | "Dec 25, Fri" on the bar. The full name stays in the time panel and on the lock screen. |
 | 21 | How far the squares of the music are from the side of their button. | As far as from the top and the bottom, like the battery. |
 | 23 | "The page's title is in the list, so it isn't repeated." Tomi wants titles. | The title is above the boxes, 27 px, in line with the text in them. |
