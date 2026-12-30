@@ -12,4 +12,4 @@ Adopted: the whole list up to version 1.0.1 is in the guidebook since December 2
 | 24 | Music and battery, what is said about the password, and the buttons of the login screen are in white boxes. Tomi wants none. | Everything is right on the wallpaper, in black or white. The wallpaper gets lighter or darker until its hardest part has a contrast of 7:1. A wrong password is in a lighter or darker red. |
 | 21 | The time has equally wide figures. Tomi wants the font's own narrow ones. | Narrow figures at the right end of the room four zeros need, so nothing beside them moves. |
 | 25 | The selected area only stays bright, so its edge can't be seen on something black. | A white line of 2 px around it, on Tomi's choice. |
-| 25 | What a click on an emoji does with the panel. | It stays open. Enter puts one in and closes it. |
+| 25 | What a click on an emoji does with the panel. | It stays open. Enter puts one in and closes it. What was copied before is back a second later. |

@@ -43,9 +43,14 @@ Singleton {
     function say() { if (Popups.settled && Date.now() - hushed > 1500) Popups.state("clipboard", "Copied", true) }
 
     property bool secret: false
+    // The entry that can be pasted now, empty when it's something that isn't remembered
+    property string current: ""
     function hear(line) {
         const [kind, id] = line.split(" ", 2)
         closed.stop()
+        // An emoji on its way into a window. It's marked as secret, so no program remembers it
+        if (kind == "secret" && giving) return
+        if (kind != "gone") { back.stop(); current = id ?? "" }
         if (kind == "secret" || kind == "cleared") { secret = true; if (kind == "secret") say(); return }
         if (kind == "gone") { closed.restart(); return }
         if (!id) return
@@ -111,6 +116,7 @@ Singleton {
 
     function useSign(sign) {
         saved.emoji = [sign].concat(Array.from(saved.emoji).filter(one => one[0] != sign[0])).slice(0, 22)
+        back.stop()
         waiting = waiting.concat([sign[0]])
         if (!giving) give()
     }
@@ -120,10 +126,19 @@ Singleton {
     readonly property bool giving: giver.running || presser.running || resting.running
     function give() {
         hush()
-        giver.command = ["sh", "-c", "wl-copy -- \"$1\" > /dev/null 2>&1", "sh", waiting[0]]
+        giver.command = ["sh", "-c", "wl-copy --sensitive -- \"$1\" > /dev/null 2>&1", "sh", waiting[0]]
         waiting = waiting.slice(1)
         giver.running = true
     }
     Process { id: giver; onExited: root.paste() }
-    Timer { id: resting; interval: 120; onTriggered: if (root.waiting.length > 0) root.give() }
+    Timer { id: resting; interval: 120; onTriggered: if (root.waiting.length > 0) root.give(); else back.restart() }
+    // What was copied before comes back, once even a slow window has read the emoji
+    Timer {
+        id: back
+        interval: 1000
+        onTriggered: {
+            const entry = saved.entries.find(one => one.id == root.current)
+            if (entry) root.offer(entry, ""); else Quickshell.execDetached(["wl-copy", "--clear"])
+        }
+    }
 }
