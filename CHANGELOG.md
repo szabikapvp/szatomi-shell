@@ -7,6 +7,7 @@ The Updates page shows the part of the version it offers.
 - The extra buttons of a mouse can be shortcuts, alone or with Super, Ctrl, Alt or Shift.
 - The box behind a shortcut has the same space on every side when you point at it.
 - The apps on the Audio page are called Mixer now, and the music player and the system sounds have their volumes there too.
+- The mixer is also in the volume panel of the bar, one click away: a block for every app with its icon. A middle click mutes.
 
 ## 1.0.5
 
