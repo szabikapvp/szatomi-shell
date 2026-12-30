@@ -19,6 +19,8 @@ PanelWindow {
     property point pointer
     property bool placed: false
     property bool open: false
+    // Without the keyboard for a moment, so the window behind it gets a key
+    property bool lends: false
     readonly property int away: Settings.space3
     default property alias inside: grow.content
 
@@ -30,7 +32,7 @@ PanelWindow {
     anchors { left: true; right: true; top: true; bottom: true }
     WlrLayershell.namespace: "quickshell"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open || !placed ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (open || !placed) && !lends ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     function leave() { open = false }
 

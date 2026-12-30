@@ -49,6 +49,7 @@ Page {
                     onRightClicked: device.open = !device.open
                     Pressable {
                         id: more
+                        visible: details.any
                         anchors.verticalCenter: parent.verticalCenter
                         width: Settings.controlSmall
                         height: width
@@ -58,7 +59,7 @@ Page {
                         contentItem: Item { Icon { anchors.centerIn: parent; name: device.open ? "chevron-up" : "chevron-down"; color: more.tone.text } }
                     }
                 }
-                Loader { active: device.open; width: parent.width; source: "AudioDevice.qml"; onLoaded: { item.width = Qt.binding(() => device.width); item.node = device.modelData } }
+                AudioDevice { id: details; visible: device.open && any; width: parent.width; node: device.modelData }
             }
         }
     }

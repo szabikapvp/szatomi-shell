@@ -21,8 +21,18 @@ WheelHandler {
     // Qt calls every wheel on Wayland a touchpad, and its pixels come late. Only the angle is right: 120 for a notch, 8 for
     // each pixel of two fingers. Those rarely make exactly 120, and never without other numbers just before
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-    onWheel: event => {
-        const angle = sideways && event.angleDelta.x != 0 ? event.angleDelta.x : event.angleDelta.y
+    onWheel: event => { if (!sideways || event.angleDelta.x == 0) turn(event.angleDelta.y) }
+
+    // A handler only hears one direction, so two fingers that move sideways need one of their own
+    readonly property WheelHandler across: WheelHandler {
+        parent: root.parent
+        enabled: root.enabled && root.sideways
+        orientation: Qt.Horizontal
+        acceptedDevices: root.acceptedDevices
+        onWheel: event => root.turn(event.angleDelta.x)
+    }
+
+    function turn(angle) {
         const now = Date.now(), at = sideways ? view.contentX : view.contentY
         if (angle % 120 != 0 || now - touched < 150) {
             touched = now

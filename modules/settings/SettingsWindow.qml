@@ -165,6 +165,16 @@ FloatingWindow {
                 width: view.width - x - Settings.space3
                 spacing: Settings.space3
 
+                StyledText {
+                    visible: root.search == ""
+                    width: parent.width
+                    leftPadding: Settings.space4
+                    elide: Text.ElideRight
+                    kind: "h2"
+                    tone: Colors.ground
+                    text: Settings.schema.pages.find(one => one.id == root.page)?.name ?? ""
+                }
+
                 Loader {
                     id: loader
                     visible: root.search == ""

@@ -2,6 +2,17 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.5
+
+- Copying twice from the same program keeps the second copy. The shell used to put the first one back.
+- Choosing from a dropdown list no longer moves the pointer to the middle of the window.
+- Two fingers sideways scroll the wallpapers and every other row that goes sideways.
+- A closed audio device leaves no empty space, and one without options has no arrow.
+- The lock and login screen have no boxes. The wallpaper gets darker or lighter until everything on it can be read.
+- Every page of the settings has its title.
+- A click on an emoji keeps the panel open for more. Enter puts one in and closes it.
+- The day on the bar has three letters, the time is no longer smeared sideways, and the squares of the music have the same space on every side.
+
 ## 1.0.4
 
 - The desktop no longer flashes for a moment after unlocking when the graphics chip is slow or asleep.

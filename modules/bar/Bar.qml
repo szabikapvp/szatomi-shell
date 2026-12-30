@@ -127,7 +127,8 @@ PanelWindow {
                 visible: Settings.barMusic && Playing.there && !line.visible && !middle.popup
                 focusPolicy: Qt.NoFocus
                 tip: Panels.isOpen("music", bar.display) ? "" : title.truncated ? Playing.title : Playing.artist
-                leftPadding: Settings.space2
+                // The squares are as far from the side as from the top and the bottom
+                leftPadding: Math.round((height - dots.height) / 2)
                 rightPadding: Settings.padding
                 width: song.width + leftPadding + rightPadding
                 height: Settings.control
@@ -139,7 +140,7 @@ PanelWindow {
                         id: song
                         anchors.centerIn: parent
                         spacing: Settings.space2
-                        MusicDots { anchors.verticalCenter: parent.verticalCenter; visible: music.visible }
+                        MusicDots { id: dots; anchors.verticalCenter: parent.verticalCenter; visible: music.visible }
                         StyledText { id: title; anchors.verticalCenter: parent.verticalCenter; tone: Colors.ground; width: Math.min(implicitWidth, Settings.px(200)); elide: Text.ElideRight; text: Playing.title }
                     }
                 }
@@ -276,7 +277,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Settings.space2
                     Mark { anchors.verticalCenter: parent.verticalCenter; visible: Notifications.unseen; tone: clock.open ? Colors.black : Colors.ground }
-                    StyledText { visible: Settings.barDate; anchors.verticalCenter: parent.verticalCenter; text: Clock.date; color: clock.open ? Colors.black.muted : Colors.ground.muted }
+                    StyledText { visible: Settings.barDate; anchors.verticalCenter: parent.verticalCenter; text: Clock.dateShort; color: clock.open ? Colors.black.muted : Colors.ground.muted }
                     StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "time"; text: Clock.time; color: clock.ink }
                 }
             }

@@ -21,6 +21,10 @@ Column {
     readonly property var routes: (params.EnumRoute ?? []).filter(entry => entry.direction == (input ? "Input" : "Output") && entry.devices.includes(cardDevice) && entry.profiles.includes(profile))
     readonly property int route: (params.Route ?? []).find(entry => entry.device == cardDevice)?.index ?? -1
 
+    readonly property var channels: (node?.audio?.channels.length ?? 0) > 1 ? node.audio.channels : []
+    // Many devices have none of it
+    readonly property bool any: channels.length > 0 || profiles.length > 1 || routes.length > 1
+
     topPadding: Settings.space2
     bottomPadding: Settings.space2
     spacing: Settings.space2
@@ -36,7 +40,7 @@ Column {
     Timer { id: later; interval: 300; onTriggered: root.read() }
 
     Repeater {
-        model: (root.node?.audio?.channels.length ?? 0) > 1 ? root.node.audio.channels : []
+        model: root.channels
         Row {
             id: channel
             required property int index
