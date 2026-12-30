@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 
 import qs.config
 
-// The shell's keyboard shortcuts. They're bound in Hyprland at runtime, so they can change without touching
+// The shell's shortcuts, on keys or the extra buttons of a mouse. They're bound in Hyprland at runtime, so they can change without touching
 // its config, and each one fires a global shortcut Quickshell listens to. A config reload drops runtime binds,
 // so they're bound again after every one. Combos Hyprland's own config already uses are left unbound
 Singleton {
@@ -186,6 +186,13 @@ Singleton {
         take(modifiersOf(event.modifiers).concat([keyName(event)]).join(" + "))
     }
 
+    // Hyprland counts mouse buttons like the kernel, where the first one after left, right and middle is 275
+    function pressButton(event) {
+        recordTimeout.restart()
+        heldModifier = 0
+        take(modifiersOf(event.modifiers).concat(["mouse:" + (275 + Math.log2(event.button / Qt.ExtraButton1))]).join(" + "))
+    }
+
     function release(event) {
         if (event.key != heldModifier) return
         heldModifier = 0
@@ -215,10 +222,11 @@ Singleton {
         const parts = combo.split(" + ")
         const name = parts[parts.length - 1]
         const bare = parts.length == 1
+        const typed = !name.startsWith("mouse:")
 
         if (name == "") return "That key can't be used in a shortcut"
-        if (bare && !/^F[0-9]+$|^Print$/.test(name)) return "Add Super, Ctrl or Alt, so typing " + display(name) + " still works"
-        if (parts.length == 2 && parts[0] == "SHIFT") return "Shift alone would get in the way of typing, add Super, Ctrl or Alt"
+        if (typed && bare && !/^F[0-9]+$|^Print$/.test(name)) return "Add Super, Ctrl or Alt, so typing " + display(name) + " still works"
+        if (typed && parts.length == 2 && parts[0] == "SHIFT") return "Shift alone would get in the way of typing, add Super, Ctrl or Alt"
 
         const other = Object.values(actions).find(other => other != key && Settings.value(other) == combo)
         if (other) return format(combo) + " is already the shortcut for " + Settings.schema.entries.find(entry => entry.key == other).label.toLowerCase()
@@ -303,6 +311,8 @@ Singleton {
             semicolon: ";", apostrophe: "'", bracketleft: "[", bracketright: "]", backslash: "\\", grave: "`"
         }
         if (names[name]) return names[name]
+        // Counted like games and mouse makers do, so the first side button is 4
+        if (name.startsWith("mouse:")) return "Mouse " + (name.slice(6) - 271)
         if (name.startsWith("code:")) return "Key " + name.slice(5)
         return name.length == 1 ? name.toUpperCase() : name
     }

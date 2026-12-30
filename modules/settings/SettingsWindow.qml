@@ -204,6 +204,14 @@ FloatingWindow {
             }
         }
 
+        // The side buttons of the mouse can be shortcuts too
+        MouseArea {
+            anchors.fill: parent
+            enabled: Shortcuts.recording != ""
+            acceptedButtons: Qt.AllButtons & ~(Qt.LeftButton | Qt.RightButton | Qt.MiddleButton)
+            onPressed: mouse => Shortcuts.pressButton(mouse)
+        }
+
         // Font files dropped anywhere on the window
         DropArea {
             anchors.fill: parent

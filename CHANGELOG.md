@@ -2,6 +2,11 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.7
+
+- The extra buttons of a mouse can be shortcuts, alone or with Super, Ctrl, Alt or Shift.
+- The box behind a shortcut has the same space on every side when you point at it.
+
 ## 1.0.5
 
 - Copying twice from the same program keeps the second copy. The shell used to put the first one back.

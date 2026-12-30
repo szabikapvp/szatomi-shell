@@ -11,7 +11,7 @@
 //   format    a Qt date or time format
 //   path      a file or folder, ~ allowed
 //   color     #rrggbb
-//   shortcut  a key combo the way Hyprland binds it, "" for none
+//   shortcut  a key combo or mouse button the way Hyprland binds it, "" for none
 //   data      anything else, checked by whoever uses it
 // hidden settings are saved like the rest, but a page of their own or no page at all shows them.
 
@@ -183,7 +183,7 @@ function find(key) {
 }
 
 // Modifiers, then one key: a name like I, F5 or Page_Up, or code:N for a raw keycode
-const shortcutPattern = /^((SUPER|CTRL|ALT|SHIFT) \+ )*([A-Za-z0-9_]+|code:[0-9]+)$/
+const shortcutPattern = /^((SUPER|CTRL|ALT|SHIFT) \+ )*([A-Za-z0-9_]+|(code|mouse):[0-9]+)$/
 
 // The value made safe for its setting, or undefined when there's nothing usable to make of it
 function sanitize(entry, value) {
