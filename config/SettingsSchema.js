@@ -39,7 +39,7 @@ var pages = [
     { id: "lock", name: "Lock and login", icon: "lock-closed", words: ["screensaver", "idle", "password"] },
     { id: "network", name: "Wi-Fi", icon: "wifi-1", words: ["network", "internet", "cable"], part: 1 },
     { id: "bluetooth", name: "Bluetooth", icon: "bluetooth", words: ["headphones", "devices"], part: 1 },
-    { id: "audio", name: "Audio", icon: "speaker-2", words: ["sound", "volume", "microphone", "output"], part: 1 },
+    { id: "audio", name: "Audio", icon: "speaker-2", words: ["sound", "volume", "microphone", "output", "mixer", "apps", "music"], part: 1 },
     { id: "input", name: "Input", icon: "keyboard", words: ["mouse", "touchpad", "layout", "pointer"], part: 1 },
     { id: "shortcuts", name: "Shortcuts", icon: "keyboard-shift", words: ["keys", "keyboard"], part: 1 },
     { id: "power", name: "Battery and power", icon: "battery-5", words: ["sleep", "performance", "energy"], part: 1 },

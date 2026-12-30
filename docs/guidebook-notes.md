@@ -10,6 +10,7 @@ Adopted: the whole list up to version 1.0.1 is in the guidebook since December 2
 | 21 | The date on the bar is "Dec 25, Friday". Tomi wants the day in three letters. | "Dec 25, Fri" on the bar. The full name stays in the time panel and on the lock screen. |
 | 21 | How far the squares of the music are from the side of their button. | As far as from the top and the bottom, like the battery. |
 | 23 | "The page's title is in the list, so it isn't repeated." Tomi wants titles. | The title is above the boxes, 27 px, in line with the text in them. |
+| 23 | The volumes of the shell's own sounds, and what the group is called. | Called Mixer, on Tomi's word. The music player and the system sounds are its first two rows, always there, with their icon from the list. |
 | 24 | Music and battery, what is said about the password, and the buttons of the login screen are in white boxes. Tomi wants none. | Everything is right on the wallpaper, in black or white. The wallpaper gets lighter or darker until its hardest part has a contrast of 7:1. A wrong password is in a lighter or darker red. |
 | 21 | The time has equally wide figures. Tomi wants the font's own narrow ones. | Narrow figures at the right end of the room four zeros need, so nothing beside them moves. |
 | 25 | The selected area only stays bright, so its edge can't be seen on something black. | A white line of 2 px around it, on Tomi's choice. |
