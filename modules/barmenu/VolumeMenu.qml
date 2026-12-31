@@ -9,6 +9,9 @@ MenuPage {
 
     // The mixer takes the place of the rest
     property bool mixing: false
+    // As wide as its blocks. Five of them are as wide as the rest of the panel
+    readonly property int block: Math.floor((usual - Settings.space4 * 2 - Settings.space3 * 4) / 5)
+    wide: mixing ? mixer.columns * (block + Settings.space3) - Settings.space3 + Settings.space4 * 2 : usual
     onMixingChanged: {
         if (mixing) Audio.refreshClients()
         const next = mixing ? back : more
@@ -63,10 +66,11 @@ MenuPage {
         StyledText { anchors.verticalCenter: parent.verticalCenter; kind: "h3"; text: "Mixer" }
     }
 
-    // Five in a row, only with their icons. A middle click mutes, like on the bar
+    // At most five in a row and the rows about as long, only with their icons. A middle click mutes, like on the bar
     Grid {
+        id: mixer
         visible: root.mixing
-        columns: 5
+        columns: Math.ceil(Audio.mixer.length / Math.ceil(Audio.mixer.length / 5))
         spacing: Settings.space3
         Repeater {
             model: root.mixing ? Audio.mixer : []
@@ -74,7 +78,7 @@ MenuPage {
                 id: block
                 required property var modelData
                 readonly property bool muted: modelData.muted()
-                width: Math.floor((root.inner - Settings.space3 * 4) / 5)
+                width: root.block
                 standing: true
                 glyph: modelData.glyph
                 image: modelData.image
