@@ -48,7 +48,9 @@ Singleton {
     // Binaries and window classes don't always match their desktop entry, like brave for brave-origin
     function findEntry(key) {
         return DesktopEntries.heuristicLookup(key)
-            ?? DesktopEntries.applications.values.find(entry => entry.id.toLowerCase().startsWith(key.toLowerCase()))
+            ?? DesktopEntries.applications.values.find(entry => entry.name.toLowerCase() == key.toLowerCase())
+            // Only whole words, or st would be stoken
+            ?? DesktopEntries.applications.values.find(entry => entry.id.toLowerCase().startsWith(key.toLowerCase()) && !/[a-z0-9]/i.test(entry.id.charAt(key.length)))
             ?? null
     }
 

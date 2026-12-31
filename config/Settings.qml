@@ -37,6 +37,7 @@ QtObject {
     readonly property bool barFloating: value("barFloating")
     readonly property bool barEverywhere: value("barEverywhere")
     readonly property bool barMusic: value("barMusic")
+    readonly property bool barTray: value("barTray")
     readonly property bool barWifi: value("barWifi")
     readonly property bool barBluetooth: value("barBluetooth")
     readonly property bool barVolume: value("barVolume")

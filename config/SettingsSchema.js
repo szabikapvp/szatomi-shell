@@ -78,6 +78,7 @@ var entries = [
     { key: "barFloating", value: false, page: "bar", group: "Place", label: "Floating", description: "Leaves a little space between the bar and the edge of the screen.", type: "bool" },
     { key: "barEverywhere", value: false, page: "bar", group: "Place", label: "On every display", description: "Otherwise it is only on the main one.", type: "bool" },
     { key: "barMusic", value: true, page: "bar", group: "What it shows", label: "Music", type: "bool" },
+    { key: "barTray", value: true, page: "bar", group: "What it shows", label: "Apps in the background", type: "bool" },
     { key: "barWifi", value: true, page: "bar", group: "What it shows", label: "Network", type: "bool" },
     { key: "barBluetooth", value: false, page: "bar", group: "What it shows", label: "Bluetooth", type: "bool" },
     { key: "barVolume", value: true, page: "bar", group: "What it shows", label: "Volume", type: "bool" },
