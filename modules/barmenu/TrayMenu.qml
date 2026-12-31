@@ -23,6 +23,8 @@ MenuPage {
     readonly property var rows: entries.filter(entry => entry != own && !(entry.text == "" && !entry.isSeparator) && !(entry.text == app?.name && !entry.enabled))
         .filter((entry, i, all) => !entry.isSeparator || i > 0 && i < all.length - 1 && !all[i - 1].isSeparator && all.slice(i).some(one => !one.isSeparator))
 
+    readonly property real gap: Settings.space2 + Settings.hairline
+
     function choose(app) { chosen = app.item; inside = [] }
 
     wide: Math.round(usual * 248 / 320)
@@ -30,12 +32,17 @@ MenuPage {
     // So a change in the list doesn't move the choice
     Component.onCompleted: chosen = app?.item ?? null
 
-    // One for each level, because a menu loses its entries once nothing holds it open
-    Instantiator {
-        id: openers
-        model: ScriptModel { values: [root.app?.item.menu ?? null].concat(root.inside).filter(menu => menu) }
+    // A menu is only sent once something holds it open, and it's lost when nothing does. So every level that was opened is
+    // held, and all that a click can lead to, or the panel would be empty for a moment and shrink
+    component Held: Instantiator {
+        id: held
+        property var menus: []
+        model: ScriptModel { values: held.menus.filter(menu => menu) }
         QsMenuOpener { required property var modelData; menu: modelData }
     }
+    Held { id: openers; menus: [root.app?.item.menu ?? null].concat(root.inside) }
+    Held { menus: root.apps.map(app => app.item.menu) }
+    Held { menus: root.entries.filter(entry => entry.hasChildren) }
 
     // At most four in a row, which share the width
     Grid {
@@ -77,32 +84,48 @@ MenuPage {
         }
     }
 
-    Column {
+    // Eight rows, and half of one more to show that it goes on
+    Scroller {
+        id: view
         visible: root.rows.length > 0
         x: -Settings.space3
         width: parent.width + Settings.space3 * 2
-        Repeater {
-            model: root.rows
-            Item {
-                id: entry
-                required property var modelData
-                width: parent.width
-                height: modelData.isSeparator ? Settings.space2 + Settings.hairline : row.height
-                Divider { visible: entry.modelData.isSeparator; x: Settings.space3; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter }
-                ListRow {
-                    id: row
-                    visible: !entry.modelData.isSeparator
+        height: {
+            let high = 0, count = 0
+            for (const entry of root.rows) {
+                if (!entry.isSeparator && ++count > 8) return high + Settings.row / 2
+                high += entry.isSeparator ? root.gap : Settings.row
+            }
+            return high
+        }
+        contentHeight: list.height
+        Connections { target: root; function onChosenChanged() { view.contentY = 0 } function onInsideChanged() { view.contentY = 0 } }
+        Column {
+            id: list
+            width: parent.width
+            Repeater {
+                model: root.rows
+                Item {
+                    id: entry
+                    required property var modelData
                     width: parent.width
-                    enabled: entry.modelData.enabled
-                    text: entry.modelData.text
-                    onClicked: {
-                        if (entry.modelData.hasChildren) { root.inside = root.inside.concat([entry.modelData]); return }
-                        entry.modelData.triggered()
-                        // A switch stays in view
-                        if (entry.modelData.buttonType == QsMenuButtonType.None) Panels.close()
+                    height: modelData.isSeparator ? root.gap : row.height
+                    Divider { visible: entry.modelData.isSeparator; x: Settings.space3; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter }
+                    ListRow {
+                        id: row
+                        visible: !entry.modelData.isSeparator
+                        width: parent.width
+                        enabled: entry.modelData.enabled
+                        text: entry.modelData.text
+                        onClicked: {
+                            if (entry.modelData.hasChildren) { root.inside = root.inside.concat([entry.modelData]); return }
+                            entry.modelData.triggered()
+                            // A switch stays in view
+                            if (entry.modelData.buttonType == QsMenuButtonType.None) Panels.close()
+                        }
+                        Icon { visible: entry.modelData.checkState == Qt.Checked; anchors.verticalCenter: parent.verticalCenter; name: "checkmark"; color: row.ink }
+                        Icon { visible: entry.modelData.hasChildren; anchors.verticalCenter: parent.verticalCenter; name: "chevron-right"; color: row.ink }
                     }
-                    Icon { visible: entry.modelData.checkState == Qt.Checked; anchors.verticalCenter: parent.verticalCenter; name: "checkmark"; color: row.ink }
-                    Icon { visible: entry.modelData.hasChildren; anchors.verticalCenter: parent.verticalCenter; name: "chevron-right"; color: row.ink }
                 }
             }
         }

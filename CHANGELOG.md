@@ -4,7 +4,7 @@ The Updates page shows the part of the version it offers.
 
 ## 1.0.8
 
-- Apps that run in the background are behind a "..." on the bar. It opens a panel with their icons, and the chosen one can be opened, quit, or used through its own menu.
+- Apps that run in the background are behind a "..." on the bar. It opens a panel with their icons, and the chosen one can be opened, quit, or used through its own menu. A long menu scrolls.
 - The mixer in the volume panel is only as wide as its blocks.
 
 ## 1.0.7
