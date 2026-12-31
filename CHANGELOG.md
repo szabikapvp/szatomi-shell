@@ -2,6 +2,11 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.9
+
+- When the display goes off and on while you type your password, the login and lock screen keep the letters you already typed. They used to stay on the screen but were left out of the check, so the right password was refused.
+- After a wrong password the login screen says so, instead of "unable to send message: Connection refused (os error 111)". The login screen has its own copy of the shell, so run `sudo ~/.config/quickshell/login/on.sh` once after this update.
+
 ## 1.0.8
 
 - Apps that run in the background are behind a "..." on the bar. It opens a panel with their icons, and the chosen one can be opened, quit, or used through its own menu. A long menu scrolls.

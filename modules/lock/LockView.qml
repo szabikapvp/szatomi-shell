@@ -75,6 +75,8 @@ FocusScope {
         inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
         readOnly: root.typed.busy
         onTextChanged: if (text != root.typed.text) root.typed.text = text
+        // A display that wakes or comes back gets a new field, which goes on with what is already typed
+        Component.onCompleted: text = root.typed.text
         onAccepted: root.typed.enter()
         Keys.onEscapePressed: root.typed.clear()
         Accessible.name: "Password"
