@@ -19,7 +19,7 @@ PanelWindow {
     readonly property bool covered: Fullscreen.coversBar(screen)
 
     // Where a menu grows out of: its button, in the coordinates of the screen
-    readonly property var buttons: ({ time: clock, battery: battery, volume: volume, network: network, music: music, control: control })
+    readonly property var buttons: ({ time: clock, battery: battery, volume: volume, network: network, music: music, tray: tray, control: control })
 
     function rectOf(name) {
         // By its middle, which stays where it is while the button is pressed and a little smaller
@@ -205,6 +205,16 @@ PanelWindow {
                 height: Settings.control
                 onClicked: Shortcuts.triggered("updates")
                 contentItem: Item { Mark { anchors.centerIn: parent; tone: Colors.ground } }
+            }
+
+            BarButton {
+                id: tray
+                visible: Settings.barTray && Tray.apps.length > 0
+                glyph: "more-horizontal"
+                open: Panels.isOpen("tray", bar.display)
+                says: Tray.apps.length == 1 ? Tray.apps[0].name : Tray.apps.length + " apps in the background"
+                onClicked: Panels.toggle("tray", bar.display)
+                Mark { visible: Tray.wants && !tray.open; tone: Colors.ground; anchors { right: parent.right; top: parent.top; margins: Settings.px(3) } }
             }
 
             BarButton {

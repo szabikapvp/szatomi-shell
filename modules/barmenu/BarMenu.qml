@@ -12,7 +12,7 @@ PanelWindow {
     id: root
 
     required property var bar
-    readonly property var pages: ({ time: timePage, battery: batteryPage, volume: volumePage, network: networkPage, music: musicPage })
+    readonly property var pages: ({ time: timePage, battery: batteryPage, volume: volumePage, network: networkPage, music: musicPage, tray: trayPage })
     readonly property bool open: Panels.display == bar.display && pages[Panels.open] !== undefined
     // The page stays while the panel closes
     property string page: ""
@@ -85,4 +85,5 @@ PanelWindow {
     Component { id: volumePage; VolumeMenu {} }
     Component { id: networkPage; NetworkMenu {} }
     Component { id: musicPage; MusicMenu {} }
+    Component { id: trayPage; TrayMenu {} }
 }

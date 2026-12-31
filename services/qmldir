@@ -49,3 +49,4 @@ singleton Sharing Sharing.qml
 singleton Scene Scene.qml
 singleton Locker Locker.qml
 singleton Idle Idle.qml
+singleton Tray Tray.qml
