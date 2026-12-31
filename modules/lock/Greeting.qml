@@ -59,11 +59,12 @@ Scope {
             if (Greetd.state == GreetdState.Authenticating) root.reply()
             else Greetd.createSession(root.person)
         }
-        onCleared: { if (Greetd.state != GreetdState.Inactive) Greetd.cancelSession(); ask = "Password"; note = ""; busy = false }
+        // A check that has begun can't be called back, and its answer would be taken for the next password's
+        onCleared: { if (busy) return; if (Greetd.state != GreetdState.Inactive) Greetd.cancelSession(); ask = "Password"; note = ""; busy = false }
     }
     function reply() { const text = answer; answer = ""; Greetd.respond(text) }
     function wrong(text) { answer = ""; words.busy = false; words.text = ""; words.ask = "Password"; words.problem = text }
-    function choose(name) { if (name != person) { person = name; words.clear() } }
+    function choose(name) { if (name != person && !words.busy) { person = name; words.clear() } }
 
     Connections {
         target: Greetd
@@ -75,7 +76,14 @@ Scope {
             words.busy = false
         }
         function onAuthFailure(message) { root.wrong("That's not it. Try again.") }
-        function onError(message) { root.wrong(message) }
+        // After a wrong password Quickshell still calls the session off. If greetd's helper has ended by then, that fails with
+        // "Connection refused (os error 111)", which nobody waits for. Any other error leaves the session open, so it's called
+        // off here, and what went wrong is in the journal
+        function onError(message) {
+            if (!words.busy) return
+            root.wrong("The login didn't work. Try again.")
+            Greetd.cancelSession()
+        }
         function onReadyToLaunch() {
             last.person = root.person
             last.session = root.chosen?.id ?? ""
