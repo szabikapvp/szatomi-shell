@@ -2,6 +2,12 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.10
+
+- OBS, Discord and other programs can show your screen. The question what they may see never opened, so they were always refused. Log out and back in once after this update.
+- You can share a whole screen, a single workspace or a single window. A workspace is shared also while you are on another one.
+- Without "Only this once", a program that can remember your choice doesn't ask again.
+
 ## 1.0.9
 
 - When the display goes off and on while you type your password, the login and lock screen keep the letters you already typed. They used to stay on the screen but were left out of the check, so the right password was refused.
