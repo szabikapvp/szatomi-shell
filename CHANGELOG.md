@@ -2,6 +2,10 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.8
+
+- The mixer in the volume panel is only as wide as its blocks.
+
 ## 1.0.7
 
 - The extra buttons of a mouse can be shortcuts, alone or with Super, Ctrl, Alt or Shift.

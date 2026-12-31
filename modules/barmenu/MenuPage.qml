@@ -7,7 +7,8 @@ import qs.config
 FocusScope {
     id: root
 
-    property int wide: Math.round(Settings.px(320) * (1 + (Settings.textScale - 100) / 200))
+    readonly property int usual: Math.round(Settings.px(320) * (1 + (Settings.textScale - 100) / 200))
+    property int wide: usual
     readonly property int inner: wide - Settings.space4 * 2
     default property alias content: column.data
 
