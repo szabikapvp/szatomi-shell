@@ -68,7 +68,7 @@ Singleton {
     }
 
     // An app's own way to quit, which the panel has a button for
-    function quits(entry) { return !entry.isSeparator && !entry.hasChildren && /^(quit|exit|kilép)/i.test(entry.text) }
+    function quits(entry) { return !entry.isSeparator && !entry.hasChildren && /^(quit|exit|kilép)|(kilépés|elhagyása|bezárása)$/i.test(entry.text) }
     function quit(app, own) {
         if (own) own.triggered()
         else if (app.about?.pid > 1) Quickshell.execDetached(["kill", app.about.pid])
