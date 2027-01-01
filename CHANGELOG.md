@@ -2,6 +2,11 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.11
+
+- The bar only says you're connected with a cable when the internet really comes through one. A small computer on a USB port, like a Raspberry Pi, counted as one before.
+- The name beside the Wi-Fi is always the Wi-Fi's own. It could be the name of another connection.
+
 ## 1.0.10
 
 - OBS, Discord and other programs can show your screen. The question what they may see never opened, so they were always refused. Log out and back in once after this update.
