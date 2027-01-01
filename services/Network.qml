@@ -9,6 +9,7 @@ import qs.services.network
 Singleton {
     id: root
 
+    // The internet comes through a cable. Not every cable brings it: a small computer on a USB port looks like one too
     property bool ethernet: false
 
     property bool wifiEnabled: false
@@ -18,7 +19,7 @@ Singleton {
     readonly property Connection active: wifiNetworks.find(n => n.active) ?? null
     property string wifiStatus: "disconnected"
 
-    property string networkName: ""
+    readonly property string networkName: active?.ssid ?? ""
     property int networkStrength
 
     // Whether there is anything to connect with at all
@@ -120,8 +121,8 @@ Singleton {
     function update() {
         updateConnectionType.startCheck();
         wifiStatusProcess.running = true
-        updateNetworkName.running = true;
         updateNetworkStrength.running = true;
+        getNetworks.running = true;
     }
 
     Process {
@@ -137,7 +138,9 @@ Singleton {
     Process {
         id: updateConnectionType
         property string buffer
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE d status && nmcli -t -f CONNECTIVITY g"]
+        command: ["sh", "-c", "ip route show default; ip -6 route show default; nmcli -t -f DEVICE,TYPE,STATE d status && nmcli -t -f CONNECTIVITY g"]
+        // The states are translated otherwise
+        environment: ({ LC_ALL: "C.UTF-8" })
         running: true
 
         function startCheck() {
@@ -156,17 +159,20 @@ Singleton {
             const lines = updateConnectionType.buffer.trim().split('\n');
             const connectivity = lines.pop() // none, limited, full
 
-            let hasEthernet = false;
+            const types = {};
             let wifiStatus = "disconnected";
             let hasWifi = false;
 
-            // TYPE:STATE per device. States can carry a note, like "connected (externally)", and "disconnected"
+            // default via 192.168.0.1 dev wlan0 proto dhcp metric 600, one per way to the internet. The lowest metric is used
+            const ways = lines.filter(line => line.startsWith("default ")).map(line => ({ device: line.match(/ dev (\S+)/)?.[1], metric: Number(line.match(/ metric (\d+)/)?.[1] ?? 0) }))
+
+            // DEVICE:TYPE:STATE per device. States can carry a note, like "connected (externally)", and "disconnected"
             // contains "connected", so they're matched from the start
             lines.forEach(line => {
-                const [type, state] = line.split(":")
-                if (type == "ethernet") {
-                    if (state.startsWith("connected")) hasEthernet = true
-                } else if (type == "wifi") {
+                if (line.startsWith("default ")) return
+                const [device, type, state] = line.split(":")
+                types[device] = type
+                if (type == "wifi") {
                     hasWifi = true
                     if (state.startsWith("connected")) wifiStatus = connectivity == "limited" ? "limited" : "connected"
                     else if (state.startsWith("connecting")) wifiStatus = "connecting"
@@ -176,18 +182,10 @@ Singleton {
 
             root.wifiStatus = wifiStatus;
             root.hasWifi = hasWifi;
-            root.ethernet = hasEthernet;
-        }
-    }
-
-    Process {
-        id: updateNetworkName
-        command: ["sh", "-c", "nmcli -t -f NAME c show --active | head -1"]
-        running: true
-        stdout: SplitParser {
-            onRead: data => {
-                root.networkName = data;
-            }
+            // A VPN runs on top of one of these, so it isn't asked
+            const cables = ["ethernet", "bridge", "bond", "team", "vlan"]
+            const way = ways.filter(one => types[one.device] == "wifi" || cables.includes(types[one.device])).sort((a, b) => a.metric - b.metric)[0]
+            root.ethernet = cables.includes(types[way?.device]);
         }
     }
 
