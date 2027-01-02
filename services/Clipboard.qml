@@ -15,8 +15,10 @@ Singleton {
     readonly property int most: 100
     readonly property string folder: Quickshell.statePath("clipboard")
     readonly property string script: decodeURIComponent(Qt.resolvedUrl("clipboard-watch.sh").toString().replace(/^file:\/\//, ""))
-    // { id, kind: "text" | "picture" | "files", text, time, pinned }, the pinned ones first, then the newest
-    readonly property var entries: Array.from(saved.entries).sort((a, b) => (b.pinned ?? false) - (a.pinned ?? false) || b.time - a.time)
+    // { id, kind: "text" | "picture" | "files", text, time, pinned }, the pinned ones first. Saved with the newest first, and
+    // that order counts, not the time: the clock can jump back
+    readonly property var entries: list().filter(entry => entry.pinned).concat(list().filter(entry => !entry.pinned))
+    function list() { return Array.from(saved.entries ?? []) }
     readonly property var recentEmoji: saved.emoji
 
     FileView {
@@ -27,7 +29,12 @@ Singleton {
         onAdapterUpdated: Qt.callLater(file.writeAdapter)
         adapter: JsonAdapter { id: saved; property var entries: []; property var emoji: [] }
     }
-    Component.onCompleted: { file.text(); watcher.running = true }
+    Component.onCompleted: {
+        file.text()
+        watcher.running = true
+        // Halves of what was being read when the computer went off
+        Quickshell.execDetached(["find", folder, "-name", ".new.*", "-mmin", "+2", "-delete"])
+    }
 
     Process {
         id: watcher
@@ -45,8 +52,14 @@ Singleton {
     property bool secret: false
     // The entry that can be pasted now, empty when it's something that isn't remembered
     property string current: ""
+    // When the last thing was copied, and by its id everything since the start. Each is read on its own, so a large one
+    // can arrive after what was copied later
+    property double newest: 0
+    property var heard: ({})
     function hear(line) {
-        const [kind, id] = line.split(" ", 2)
+        const [kind, when, id] = line.split(" ", 3), at = Number(when)
+        if (at < newest) { if (id) remember(line, kind, id, at); return }
+        newest = at
         closed.stop()
         // An emoji on its way into a window. It's marked as secret, so no program remembers it
         if (kind == "secret" && giving) return
@@ -55,12 +68,19 @@ Singleton {
         if (kind == "gone") { closed.restart(); return }
         if (!id) return
         secret = false
+        if (remember(line, kind, id, at)) say()
+    }
+    function remember(line, kind, id, at) {
         // Lines are joined by a sign nobody types, and the last letter may be cut in half
-        const text = line.slice(kind.length + id.length + 2).replace(/\x1f/g, "\n").replace(/\ufffd+$/, "")
-        if (kind == "text" && text.trim() == "") { forget([id]); return }
-        const old = Array.from(saved.entries), known = old.find(entry => entry.id == id)
-        keep([{ id: id, kind: kind, text: text, time: Date.now(), pinned: known?.pinned ?? false }].concat(old.filter(entry => entry.id != id)))
-        say()
+        const text = line.split(" ").slice(3).join(" ").replace(/\x1f/g, "\n").replace(/\ufffd+$/, "")
+        if (kind == "text" && text.trim() == "") { forget([id]); return false }
+        if (heard[id] > at) return false
+        heard[id] = at
+        const old = list(), known = old.find(entry => entry.id == id), rest = old.filter(entry => entry.id != id)
+        // Behind what was copied after it
+        const place = rest.map(entry => heard[entry.id] > at).lastIndexOf(true) + 1
+        keep(rest.slice(0, place).concat([{ id: id, kind: kind, text: text, time: Date.now(), pinned: known?.pinned ?? false }], rest.slice(place)))
+        return true
     }
 
     // The program that had it was closed. It's offered again, so it can still be pasted. A program that copies a second
@@ -68,21 +88,20 @@ Singleton {
     Timer {
         id: closed
         interval: 300
-        onTriggered: if (!root.secret && saved.entries.length > 0) root.offer(Array.from(saved.entries).sort((a, b) => b.time - a.time)[0], "wl-paste -l > /dev/null 2>&1 ||")
+        onTriggered: if (!root.secret && root.list().length > 0) root.offer(root.list()[0], "wl-paste -l > /dev/null 2>&1 ||")
     }
 
-    function keep(list) {
-        const free = list.filter(entry => !entry.pinned).sort((a, b) => b.time - a.time)
-        const gone = free.slice(most)
-        saved.entries = list.filter(entry => !gone.includes(entry))
+    function keep(all) {
+        const gone = all.filter(entry => !entry.pinned).slice(most)
+        saved.entries = all.filter(entry => !gone.includes(entry))
         forget(gone.map(entry => entry.id))
     }
     function forget(ids) { if (ids.length > 0) Quickshell.execDetached(["rm", "-f", "--"].concat(ids.map(id => folder + "/" + id))) }
 
-    function pin(entry) { saved.entries = Array.from(saved.entries).map(one => one.id == entry.id ? Object.assign({}, one, { pinned: !one.pinned }) : one) }
+    function pin(entry) { saved.entries = list().map(one => one.id == entry.id ? Object.assign({}, one, { pinned: !one.pinned }) : one) }
     function remove(entry) {
-        const was = Array.from(saved.entries).sort((a, b) => b.time - a.time)[0]?.id == entry.id
-        saved.entries = Array.from(saved.entries).filter(one => one.id != entry.id)
+        const was = list()[0]?.id == entry.id
+        saved.entries = list().filter(one => one.id != entry.id)
         forget([entry.id])
         if (was) Quickshell.execDetached(["wl-copy", "--clear"])
     }
@@ -110,9 +129,9 @@ Singleton {
     // EMOJI
 
     property var signs: null
-    FileView { id: list; path: decodeURIComponent(Qt.resolvedUrl("../assets/emoji.json").toString().replace(/^file:\/\//, "")); preload: false; blockLoading: true }
+    FileView { id: signList; path: decodeURIComponent(Qt.resolvedUrl("../assets/emoji.json").toString().replace(/^file:\/\//, "")); preload: false; blockLoading: true }
     // The list is only read once somebody wants it
-    function loadSigns() { if (!signs) signs = JSON.parse(list.text()) }
+    function loadSigns() { if (!signs) signs = JSON.parse(signList.text()) }
 
     function useSign(sign) {
         saved.emoji = [sign].concat(Array.from(saved.emoji).filter(one => one[0] != sign[0])).slice(0, 22)
@@ -137,7 +156,7 @@ Singleton {
         id: back
         interval: 1000
         onTriggered: {
-            const entry = saved.entries.find(one => one.id == root.current)
+            const entry = root.list().find(one => one.id == root.current)
             if (entry) root.offer(entry, ""); else Quickshell.execDetached(["wl-copy", "--clear"])
         }
     }

@@ -148,7 +148,7 @@ Singleton {
     // The link you just copied, if it is one
     Process {
         id: clip
-        command: ["sh", "-c", "wl-paste -n -t text/plain 2>/dev/null | head -c 2000"]
+        command: ["sh", "-c", "timeout 2 wl-paste -n -t text/plain 2>/dev/null | head -c 2000"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const text = this.text.trim()

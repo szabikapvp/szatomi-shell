@@ -2,6 +2,12 @@
 
 The Updates page shows the part of the version it offers.
 
+## 1.0.11
+
+- The clipboard history no longer stops. A screenshot or another large copy could freeze it until the shell started again, and sometimes right at the start.
+- A program that hangs can't hold up the history anymore, and copies made meanwhile are all kept.
+- New copies are always on top, also when the computer's clock was set back.
+
 ## 1.0.10
 
 - The bar only says you're connected with a cable when the internet really comes through one. A small computer on a USB port, like a Raspberry Pi, counted as one before.
